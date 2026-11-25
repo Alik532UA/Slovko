@@ -41,11 +41,17 @@ service cloud.firestore {
      * прогрес потрібен комусь іншому.
      */
     match /users/{uid} {
-      allow read, write: if isOwner(uid);
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+                            && request.resource.data.keys().hasOnly([
+                                 'settings', 'progress', 'playlists', 'lastSync', 'migrationV2At'
+                               ]);
 
       /** Історія по днях: `users/{uid}/history/{YYYY-MM-DD}`. */
       match /history/{day} {
-        allow read, write: if isOwner(uid);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+                              && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
       }
 
       /** Плейлісти (схема v2, винесені з поля документа в підколекцію). */
@@ -62,7 +68,9 @@ service cloud.firestore {
        * одного лічильника (CLOUD-DATABASE-v8 § 6.2).
        */
       match /words/{shard} {
-        allow read, write: if isOwner(uid);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+                              && shard.matches('^shard-[0-9a-f]{2}$');
       }
 
       /**
@@ -74,7 +82,10 @@ service cloud.firestore {
        */
       match /following/{targetUid} {
         allow read: if signedIn();
-        allow create, update: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+                              && targetUid != uid
+                              && request.resource.data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'followedAt'])
+                              && (!('uid' in request.resource.data) || request.resource.data.uid == targetUid);
         allow delete: if isOwner(uid) || isOwner(targetUid);
       }
 
@@ -86,7 +97,10 @@ service cloud.firestore {
        */
       match /followers/{followerUid} {
         allow read: if signedIn();
-        allow create, update: if isOwner(followerUid);
+        allow create, update: if isOwner(followerUid)
+                              && followerUid != uid
+                              && request.resource.data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'followedAt'])
+                              && (!('uid' in request.resource.data) || request.resource.data.uid == followerUid);
         allow delete: if isOwner(followerUid) || isOwner(uid);
       }
 
@@ -124,7 +138,52 @@ service cloud.firestore {
     match /profiles/{uid} {
       allow get: if signedIn();
       allow list: if signedIn() && request.query.limit <= 50;
-      allow write: if isOwner(uid);
+      allow delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+                            && !('searchableEmail' in request.resource.data)
+                            && (!('displayName' in request.resource.data)
+                                || (request.resource.data.displayName is string
+                                    && request.resource.data.displayName.size() <= 60))
+                            && (!('displayNameLower' in request.resource.data)
+                                || (request.resource.data.displayNameLower is string
+                                    && request.resource.data.displayNameLower.size() <= 60))
+                            && (!('photoURL' in request.resource.data)
+                                || request.resource.data.photoURL == null
+                                || (request.resource.data.photoURL is string
+                                    && request.resource.data.photoURL.size() <= 512))
+                            && (!('isAnonymous' in request.resource.data)
+                                || request.resource.data.isAnonymous is bool)
+                            && (!('totalCorrect' in request.resource.data)
+                                || (request.resource.data.totalCorrect is number
+                                    && request.resource.data.totalCorrect >= 0
+                                    && request.resource.data.totalCorrect <= 10000000))
+                            && (!('totalAttempts' in request.resource.data)
+                                || (request.resource.data.totalAttempts is number
+                                    && request.resource.data.totalAttempts >= 0
+                                    && request.resource.data.totalAttempts <= 100000000))
+                            && (!('bestStreak' in request.resource.data)
+                                || (request.resource.data.bestStreak is number
+                                    && request.resource.data.bestStreak >= 0
+                                    && request.resource.data.bestStreak <= 1000000))
+                            && (!('bestCorrectStreak' in request.resource.data)
+                                || (request.resource.data.bestCorrectStreak is number
+                                    && request.resource.data.bestCorrectStreak >= 0
+                                    && request.resource.data.bestCorrectStreak <= 1000000))
+                            && (!('accuracy' in request.resource.data)
+                                || (request.resource.data.accuracy is number
+                                    && request.resource.data.accuracy >= 0
+                                    && request.resource.data.accuracy <= 100))
+                            && (!('privacy' in request.resource.data)
+                                || (request.resource.data.privacy is map
+                                    && request.resource.data.privacy.keys().hasOnly([
+                                         'showInSearch', 'allowFriendRequests', 'shareStats'
+                                       ])
+                                    && (!('showInSearch' in request.resource.data.privacy)
+                                        || request.resource.data.privacy.showInSearch is bool)
+                                    && (!('allowFriendRequests' in request.resource.data.privacy)
+                                        || request.resource.data.privacy.allowFriendRequests is bool)
+                                    && (!('shareStats' in request.resource.data.privacy)
+                                        || request.resource.data.privacy.shareStats is bool)));
     }
 
     /*

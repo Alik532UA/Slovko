@@ -202,6 +202,12 @@ const CASES = [
 	{ name: 'відгук із текстом на межі мегабайта', allowed: false, run: () => fsCreate('feedback/bug/messages', 'long', { message: 'я'.repeat(4001) }, null) },
 	{ name: 'читання кореня RTDB', allowed: false, run: () => dbRead('', me.token) },
 	{ name: 'довільна нова гілка RTDB', allowed: false, run: () => dbWrite('hackers/pwn', { any: 1 }, me.token) },
+	{ name: 'профіль із відкритим searchableEmail', allowed: false, run: () => fsUpdate(`profiles/${me.uid}`, { searchableEmail: 'leak@example.com' }, me.token) },
+	{ name: 'профіль із відʼємним totalCorrect', allowed: false, run: () => fsUpdate(`profiles/${me.uid}`, { totalCorrect: -5 }, me.token) },
+	{ name: 'самопідписка в following', allowed: false, run: () => fsCreate(`users/${me.uid}/following`, me.uid, { uid: me.uid }, me.token) },
+	{ name: 'підписка з підробленим uid у following', allowed: false, run: () => fsCreate(`users/${me.uid}/following`, other.uid, { uid: 'forged' }, me.token) },
+	{ name: 'невалідний ключ історії history/{bad}', allowed: false, run: () => fsCreate(`users/${me.uid}/history`, 'not-a-date', { totalCorrect: 1 }, me.token) },
+	{ name: 'невалідний ключ шарду words/{bad}', allowed: false, run: () => fsCreate(`users/${me.uid}/words`, 'shard-zz', {}, me.token) },
 
 	// --- прибирання останнє ---
 	{ name: 'власник зносить свій профіль', allowed: true, run: () => fsDelete(`profiles/${me.uid}`, me.token) }
