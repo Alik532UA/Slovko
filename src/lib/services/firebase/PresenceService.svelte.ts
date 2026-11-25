@@ -154,9 +154,7 @@ class PresenceServiceClass {
 
 		// Налаштування відстеження видимості вкладки
 		if (typeof document !== "undefined") {
-			if (this.boundHandleVisibilityChange) {
-				document.removeEventListener("visibilitychange", this.boundHandleVisibilityChange);
-			}
+			if (this.boundHandleVisibilityChange) document.removeEventListener("visibilitychange", this.boundHandleVisibilityChange);
 			this.boundHandleVisibilityChange = () => this.handleVisibilityChange();
 			document.addEventListener("visibilitychange", this.boundHandleVisibilityChange);
 		}
@@ -182,10 +180,8 @@ class PresenceServiceClass {
 	 * Використовує серверний запит для отримання лише нових повідомлень.
 	 */
 	private listenForSignals(uid: string) {
-		if (this.signalUnsubscribe) {
-			this.signalUnsubscribe();
-			this.signalUnsubscribe = null;
-		}
+		this.signalUnsubscribe?.();
+		this.signalUnsubscribe = null;
 
 		logService.log("interaction", "Setting up server-side signal listener for:", uid);
 
@@ -224,8 +220,8 @@ class PresenceServiceClass {
 	 */
 	async sendWave(targetUid: string, senderProfile: { name: string; photoURL: string | null }, eventId?: string) {
 		const currentUser = auth().currentUser;
-		if (!currentUser) {
-			logService.error("interaction", "Cannot send wave: No authenticated user found in Firebase Auth");
+		if (!currentUser || !targetUid || targetUid === currentUser.uid) {
+			logService.error("interaction", "Cannot send wave: invalid sender or target");
 			return;
 		}
 
@@ -249,6 +245,8 @@ class PresenceServiceClass {
 			});
 			logService.log("interaction", "Wave successfully sent");
 		} catch (error) {
+			this.lastSignalSentAt.delete(targetUid);
+			if (eventId) this.updateInteractionState(eventId, 'expanded');
 			logService.error("interaction", "Failed to send wave", error);
 		}
 	}
@@ -325,10 +323,14 @@ class PresenceServiceClass {
 	private resumeListeners() {
 		if (!this.currentUid) return;
 
-		// Відновлюємо відстеження статусів друзів
-		const uids = Array.from(this.statusUnsubscribers.keys());
+		// Відновлюємо відстеження статусів друзів зі збереженням refcount
+		const entries = Array.from(this.statusUnsubscribers.entries());
 		this.statusUnsubscribers.clear();
-		uids.forEach(uid => this.trackFriendStatus(uid));
+		for (const [uid, prev] of entries) {
+			this.trackFriendStatus(uid);
+			const restored = this.statusUnsubscribers.get(uid);
+			if (restored) restored.count = prev.count;
+		}
 
 		// Відновлюємо сигнали
 		this.listenForSignals(this.currentUid);
@@ -374,12 +376,11 @@ class PresenceServiceClass {
 	}
 
 	subscribeToDiscovery(callback: (users: DiscoveryUser[]) => void): () => void {
+		this.discoveryUnsubscribe?.();
 		this.discoveryUnsubscribe = watchDiscovery(this.currentUid, callback);
 		return () => {
-			if (this.discoveryUnsubscribe) {
-				this.discoveryUnsubscribe();
-				this.discoveryUnsubscribe = null;
-			}
+			this.discoveryUnsubscribe?.();
+			this.discoveryUnsubscribe = null;
 		};
 	}
 
@@ -437,13 +438,9 @@ class PresenceServiceClass {
 
 	private untrackFriendStatus(uid: string) {
 		const entry = this.statusUnsubscribers.get(uid);
-		if (entry) {
-			entry.count--;
-			if (entry.count <= 0) {
-				entry.unsub();
-				this.statusUnsubscribers.delete(uid);
-			}
-		}
+		if (!entry || --entry.count > 0) return;
+		entry.unsub();
+		this.statusUnsubscribers.delete(uid);
 	}
 
 	/**

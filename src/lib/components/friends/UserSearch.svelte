@@ -17,93 +17,81 @@
 	import FollowButton from "./FollowButton.svelte";
 	import { onDestroy } from "svelte";
 	import { flip } from "svelte/animate";
+	import {
+		createLatestRequestTracker,
+		resolveDiscoveryDisplayName,
+	} from "./userSearchHelpers";
 
 	let { onfollow }: { onfollow?: () => void } = $props();
 
-	// Discovery State
 	let isDiscoveryMode = $state(false);
 	let discoveryUsers = $state<DiscoveryUser[]>([]);
 	let discoveryUnsub: (() => void) | null = null;
-
-	// Search State
 	let searchQuery = $state("");
 	let searchResults = $state<UserProfile[]>([]);
 	let isSearching = $state(false);
-
-	// Debounce search
 	let searchTimeout: ReturnType<typeof setTimeout>;
+	const searchRequests = createLatestRequestTracker();
 
 	function handleSearchInput() {
 		clearTimeout(searchTimeout);
-		if (searchQuery.length < 2) {
+		if (searchQuery.trim().length < 2) {
+			searchRequests.invalidate();
 			searchResults = [];
+			isSearching = false;
 			return;
 		}
-
-		searchTimeout = setTimeout(() => {
-			performSearch();
-		}, 500);
+		searchTimeout = setTimeout(() => { performSearch(); }, 500);
 	}
-	
+
 	async function pasteFromClipboard() {
 		try {
 			const text = await navigator.clipboard.readText();
-			if (text) {
-				searchQuery = text.trim();
-				handleSearchInput();
-			}
+			if (text) { searchQuery = text.trim(); handleSearchInput(); }
 		} catch (err) {
 			logService.error("ui", "Failed to read clipboard:", err);
 		}
 	}
 
 	async function performSearch() {
-		if (!searchQuery.trim()) return;
-
+		const query = searchQuery.trim();
+		if (query.length < 2) { searchRequests.invalidate(); searchResults = []; isSearching = false; return; }
+		const requestId = searchRequests.next();
 		isSearching = true;
 		try {
-			searchResults = await FriendsService.searchUsers(searchQuery);
+			const results = await FriendsService.searchUsers(query);
+			if (searchRequests.isCurrent(requestId)) searchResults = results;
 		} catch (error) {
-			logService.error("sync", "Search failed", error);
+			if (searchRequests.isCurrent(requestId)) logService.error("sync", "Search failed", error);
 		} finally {
-			isSearching = false;
+			if (searchRequests.isCurrent(requestId)) isSearching = false;
 		}
 	}
 
 	async function toggleDiscoveryMode() {
-		isDiscoveryMode = !isDiscoveryMode;
-		
-		if (isDiscoveryMode) {
-			// Включаємо
-			if (authStore.user && authStore.user.displayName) {
-				await PresenceService.enterDiscoveryMode({
-					displayName: authStore.user.displayName,
-					photoURL: authStore.user.photoURL
-				});
-				
-				// Підписуємося на оновлення списку
-				discoveryUnsub = PresenceService.subscribeToDiscovery((users) => {
-					discoveryUsers = users;
-				});
-			}
-		} else {
-			// Вимикаємо
-			await PresenceService.leaveDiscoveryMode();
-			if (discoveryUnsub) {
-				discoveryUnsub();
-				discoveryUnsub = null;
-			}
+		const nextMode = !isDiscoveryMode;
+		isDiscoveryMode = nextMode;
+		if (!nextMode) {
+			discoveryUnsub?.();
+			discoveryUnsub = null;
 			discoveryUsers = [];
+			await PresenceService.leaveDiscoveryMode();
+			return;
 		}
+		if (!authStore.user?.uid) { isDiscoveryMode = false; return; }
+		await PresenceService.enterDiscoveryMode({
+			displayName: resolveDiscoveryDisplayName(authStore.user),
+			photoURL: authStore.user.photoURL,
+		});
+		if (!isDiscoveryMode) { await PresenceService.leaveDiscoveryMode(); return; }
+		discoveryUnsub?.();
+		discoveryUnsub = PresenceService.subscribeToDiscovery((users) => { discoveryUsers = users; });
 	}
 
 	onDestroy(() => {
-		if (isDiscoveryMode) {
-			PresenceService.leaveDiscoveryMode();
-		}
-		if (discoveryUnsub) {
-			discoveryUnsub();
-		}
+		clearTimeout(searchTimeout);
+		if (isDiscoveryMode) PresenceService.leaveDiscoveryMode();
+		discoveryUnsub?.();
 	});
 </script>
 

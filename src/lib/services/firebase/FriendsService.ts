@@ -678,16 +678,16 @@ export const FriendsService = {
 		cefrLevel: string = "all",
 		limitCount: number = 20,
 	): Promise<LeaderboardEntry[]> {
-		const cacheKey = `${metric}_${cefrLevel}_${limitCount}`;
+		const currentUid = authStore.user?.uid || auth().currentUser?.uid;
+		if (!currentUid || authStore.isGuest) return [];
+
+		const cacheKey = `${currentUid}_${metric}_${cefrLevel}_${limitCount}`;
 		const now = Date.now();
 
 		if (LEADERBOARD_CACHE[cacheKey] && (now - LEADERBOARD_CACHE[cacheKey].timestamp < CACHE_TTL)) {
 			logService.log("presence", "Returning cached leaderboard");
 			return LEADERBOARD_CACHE[cacheKey].data;
 		}
-
-		const currentUid = authStore.user?.uid || auth().currentUser?.uid;
-		if (!currentUid || authStore.isGuest) return [];
 
 		try {
 			const profilesRef = collection(db(), COLLECTIONS.PROFILES);

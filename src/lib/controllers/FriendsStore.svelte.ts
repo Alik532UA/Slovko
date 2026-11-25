@@ -31,12 +31,10 @@ class FriendsStoreClass {
 		$effect.root(() => {
 			$effect(() => {
 				const uids = this.mutualFriends.map(f => f.uid);
-				if (uids.length > 0) {
-					// Використовуємо динамічний імпорт або відкладений доступ, щоб уникнути ReferenceError при ініціалізації
-					import("../services/firebase/PresenceService.svelte").then(({ PresenceService }) => {
-						PresenceService.limitBackgroundTracking(uids, 20);
-					});
-				}
+				// Використовуємо динамічний імпорт або відкладений доступ, щоб уникнути ReferenceError при ініціалізації
+				import("../services/firebase/PresenceService.svelte").then(({ PresenceService }) => {
+					PresenceService.limitBackgroundTracking(uids, 20);
+				});
 			});
 		});
 	}

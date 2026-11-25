@@ -91,22 +91,20 @@
 
 	let isLoading = $state(true);
 	let leaderboardData = $state<(LeaderboardEntry & { _shuffleWeight?: number })[]>([]);
+	let latestRequestId = 0;
 
 	$effect(() => {
-		loadLeaderboard();
+		loadLeaderboard(selectedMetric, selectedLevel);
 	});
 
-	async function loadLeaderboard() {
+	async function loadLeaderboard(metric: typeof selectedMetric, level: typeof selectedLevel) {
+		const requestId = ++latestRequestId;
 		isLoading = true;
 		try {
 			// Запускаємо оновлення профілю у фоні, тільки якщо користувач залогінений
-			if (!authStore.isGuest && authStore.user?.uid) {
-				FriendsService.updatePublicProfile().catch((e) => logService.error("debug", "Promise rejection:", e));
-			}
-			const data = await FriendsService.getLeaderboard(
-				selectedMetric,
-				selectedLevel,
-			);
+			if (!authStore.isGuest && authStore.user?.uid) FriendsService.updatePublicProfile().catch((e) => logService.error("debug", "Promise rejection:", e));
+			const data = await FriendsService.getLeaderboard(metric, level);
+			if (requestId !== latestRequestId) return;
 
 			// System approach: shuffle users with identical scores on the client (Req 1B, 2A)
 			// We assign a temporary random weight to ensure the sort is stable but random for ties
