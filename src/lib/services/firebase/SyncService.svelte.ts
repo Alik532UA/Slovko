@@ -21,7 +21,12 @@ import {
 	splitIntoShards,
 	type WordMap,
 } from "./wordShards";
-import { isRetryable } from "./retryPolicy";
+import {
+	classifySyncFailure,
+	computeRetryDelay,
+	type SyncFailureKind,
+} from "./retryPolicy";
+import { errorToMessageKey } from "../../errors";
 /*
  * Ліниві акцесори до Firebase.
  *
@@ -41,15 +46,16 @@ import { localStorageProvider } from "../storage/storageProvider";
 import { statisticsState } from "../../controllers/StatisticsState.svelte";
 import { dev } from "$app/environment";
 import {
-	AppSettingsSchema,
+	mergePlaylists,
+	mergeProgress,
+	mergeSettings,
+} from "./syncMerge";
+import {
 	ProgressStateSchema,
-	PlaylistStateSchema,
 	type AppSettings,
 	type ProgressState,
 	type PlaylistState,
-	type LevelStats,
 	type Playlist,
-	type WordProgress,
 } from "../../data/schemas";
 
 /** Стани синхронізації */
@@ -90,6 +96,7 @@ class SyncServiceClass {
 	private unsubscribe: Unsubscribe | null = null;
 	private unsubscribePlaylists: Unsubscribe | null = null;
 	private uploadTimeout: ReturnType<typeof setTimeout> | null = null;
+	private retryTimeout: ReturnType<typeof setTimeout> | null = null;
 	private retryCount = 0;
 
 	private latestCloudMainDoc: UserCloudData | null = null;
@@ -105,6 +112,8 @@ class SyncServiceClass {
 
 	// Реактивні стани (Runes)
 	status = $state<SyncStatus>("idle");
+	lastFailureKind = $state<SyncFailureKind | null>(null);
+	lastErrorKey = $state<string | null>(null);
 	isOnline = $state(typeof navigator !== "undefined" ? navigator.onLine : true);
 	lastSyncAttempt = $state(0);
 	hasInitialData = $state(false);
@@ -124,16 +133,21 @@ class SyncServiceClass {
 		if (typeof window !== "undefined") {
 			window.addEventListener("online", () => this.handleNetworkChange(true));
 			window.addEventListener("offline", () => this.handleNetworkChange(false));
-
-			// Надійний спосіб збереження при закритті/згортанні
-			this.boundHandleVisibilityChange = () => {
-				if (document.visibilityState === "hidden" && (this.uploadTimeout || this.status === "syncing" || this.pendingUpload)) {
-					logService.log("sync", "App hidden, forcing immediate sync...");
-					this.performUpload();
-				}
-			};
-			document.addEventListener("visibilitychange", this.boundHandleVisibilityChange);
+			this.attachVisibilityListener();
 		}
+	}
+
+	private attachVisibilityListener() {
+		if (typeof document === "undefined" || this.boundHandleVisibilityChange) return;
+		this.boundHandleVisibilityChange = () => {
+			if (document.visibilityState === "hidden" && (this.uploadTimeout || this.status === "syncing" || this.pendingUpload)) {
+				logService.log("sync", "App hidden, forcing immediate sync...");
+				this.performUpload();
+			} else if (document.visibilityState === "visible" && this.currentUid && this.isOnline && (this.status === "error" || this.pendingUpload)) {
+				this.retrySync();
+			}
+		};
+		document.addEventListener("visibilitychange", this.boundHandleVisibilityChange);
 	}
 
 	private triggerCombinedCloudUpdate() {
@@ -245,9 +259,10 @@ class SyncServiceClass {
 		}
 
 		this.stop();
+		this.attachVisibilityListener();
 		this.currentUid = uid;
 		this.hasInitialData = false;
-		this.status = "syncing";
+		this.status = this.isOnline ? "syncing" : "offline";
 		this.latestCloudMainDoc = null;
 		this.latestCloudCustomPlaylists = null;
 
@@ -300,11 +315,7 @@ class SyncServiceClass {
 					this.checkForMissingActiveDays();
 				}
 			},
-			(error) => {
-				logService.error("sync", "Main doc listener error:", error);
-				this.status = "error";
-				if (this.isOnline && isRetryable(error)) this.scheduleRetry();
-			},
+			(error) => this.handleSyncError("Main doc listener error:", error),
 		);
 
 		this.unsubscribePlaylists = onSnapshot(
@@ -314,9 +325,7 @@ class SyncServiceClass {
 				this.latestCloudCustomPlaylists = customPlaylists;
 				this.triggerCombinedCloudUpdate();
 			},
-			(error) => {
-				logService.error("sync", "Playlists v2 listener error:", error);
-			}
+			(error) => this.handleSyncError("Playlists v2 listener error:", error),
 		);
 
 		logService.log("sync", `Sync initialized for user: ${uid}`);
@@ -336,18 +345,12 @@ class SyncServiceClass {
 	 * Зупинка синхронізації
 	 */
 	stop() {
-		if (this.unsubscribe) {
-			this.unsubscribe();
-			this.unsubscribe = null;
-		}
-		if (this.unsubscribePlaylists) {
-			this.unsubscribePlaylists();
-			this.unsubscribePlaylists = null;
-		}
-		if (this.uploadTimeout) {
-			clearTimeout(this.uploadTimeout);
-			this.uploadTimeout = null;
-		}
+		this.unsubscribe?.();
+		this.unsubscribe = null;
+		this.unsubscribePlaylists?.();
+		this.unsubscribePlaylists = null;
+		if (this.uploadTimeout) { clearTimeout(this.uploadTimeout); this.uploadTimeout = null; }
+		if (this.retryTimeout) { clearTimeout(this.retryTimeout); this.retryTimeout = null; }
 		if (typeof document !== "undefined" && this.boundHandleVisibilityChange) {
 			document.removeEventListener("visibilitychange", this.boundHandleVisibilityChange);
 			this.boundHandleVisibilityChange = null;
@@ -356,6 +359,9 @@ class SyncServiceClass {
 		this.isDownloading = false;
 		this.currentUid = null;
 		this.retryCount = 0;
+		this.consecutiveFailures = 0;
+		this.lastFailureKind = null;
+		this.lastErrorKey = null;
 		this.status = "idle";
 	}
 
@@ -363,11 +369,47 @@ class SyncServiceClass {
 		this.isOnline = online;
 		logService.log("sync", `Network: ${online ? "online" : "offline"}`);
 		if (online) {
-			this.retryCount = 0;
-			this.uploadAll();
-		} else {
-			this.status = "offline";
+			this.retrySync();
+			return;
 		}
+		if (this.retryTimeout) { clearTimeout(this.retryTimeout); this.retryTimeout = null; }
+		this.lastFailureKind = "offline";
+		this.lastErrorKey = "sync.status.offline";
+		this.status = "offline";
+	}
+
+	retrySync() {
+		if (this.retryTimeout) { clearTimeout(this.retryTimeout); this.retryTimeout = null; }
+		this.retryCount = 0;
+		this.consecutiveFailures = 0;
+		this.lastFailureKind = null;
+		this.lastErrorKey = null;
+		if (!this.isOnline) {
+			this.status = "offline";
+			return;
+		}
+		if (this.currentUid && !this.unsubscribe) {
+			this.init(this.currentUid);
+			return;
+		}
+		if (this.pendingUpload || this.status === "offline" || this.status === "error") {
+			this.uploadAll();
+		} else if (this.hasInitialData && this.status !== "syncing") {
+			this.status = "up-to-date";
+		}
+	}
+
+	private handleSyncError(label: string, error: unknown, countFailure = false) {
+		const code = (error as { code?: string } | null)?.code;
+		if (code !== "permission-denied" || auth().currentUser) {
+			logService.error("sync", label, error);
+		}
+		if (countFailure) this.consecutiveFailures++;
+		const { kind, retryable } = classifySyncFailure(error, this.isOnline);
+		this.lastFailureKind = kind;
+		this.lastErrorKey = errorToMessageKey(error);
+		this.status = !this.isOnline && kind === "offline" ? "offline" : "error";
+		if (retryable && this.isOnline) this.scheduleRetry();
 	}
 
 	private async checkForMissingActiveDays() {
@@ -491,9 +533,9 @@ class SyncServiceClass {
 			const localActivity = progressStore.todayActivity;
 			const localPlaylists = playlistStore.getSnapshotState();
 
-			const mergedProgress = this.mergeProgress(localProgress, (cloudData.progress || {}) as ProgressState);
-			const mergedSettings = this.mergeSettings(localSettings, cloudData.settings || null);
-			const mergedPlaylists = this.mergePlaylists(localPlaylists, (cloudData.playlists || {}) as PlaylistState);
+			const mergedProgress = mergeProgress(localProgress, (cloudData.progress || {}) as ProgressState);
+			const mergedSettings = mergeSettings(localSettings, cloudData.settings || null, (m, e) => logService.error("sync", m, e));
+			const mergedPlaylists = mergePlaylists(localPlaylists, (cloudData.playlists || {}) as PlaylistState, (m, e) => logService.error("sync", m, e));
 
 			if ((cloudData.progress?.totalCorrect || 0) > localProgress.totalCorrect) {
 				progressStore._internalSet(mergedProgress);
@@ -575,15 +617,12 @@ class SyncServiceClass {
 			// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
 			const user = auth().currentUser;
 			if (!user) return;
-			try {
-				await batch.commit();
-			} catch (err) {
-				this.consecutiveFailures++;
-				throw err;
-			}
+			await batch.commit();
 
 			this.retryCount = 0;
 			this.consecutiveFailures = 0;
+			this.lastFailureKind = null;
+			this.lastErrorKey = null;
 			this.lastSyncAttempt = Date.now();
 			this.status = "up-to-date";
 			logService.log("sync", "Upload successful");
@@ -594,13 +633,8 @@ class SyncServiceClass {
 				this.handleCloudUpdate(data);
 			}
 		} catch (e: unknown) {
-			const err = e as { code?: string };
-			if (err?.code !== 'permission-denied' || auth().currentUser) {
-				logService.error("sync", "Sync Upload Error:", e);
-			}
-			this.status = "error";
 			this.isUploading = false;
-			if (isRetryable(e)) this.scheduleRetry();
+			this.handleSyncError("Sync Upload Error:", e, true);
 		} finally {
 			this.isUploading = false;
 			if (this.pendingUpload) this.performUpload();
@@ -620,7 +654,7 @@ class SyncServiceClass {
 		try {
 			if (cloudData.settings) {
 				const localSettings = settingsStore.value;
-				const merged = this.mergeSettings(localSettings, cloudData.settings);
+				const merged = mergeSettings(localSettings, cloudData.settings, (m, e) => logService.error("sync", m, e));
 				if (JSON.stringify(merged) !== JSON.stringify(localSettings)) {
 					settingsStore._internalUpdate(merged);
 				}
@@ -629,14 +663,14 @@ class SyncServiceClass {
 			if (cloudData.progress) {
 				const result = ProgressStateSchema.safeParse(cloudData.progress);
 				if (result.success) {
-					const merged = this.mergeProgress(progressStore.value, result.data);
+					const merged = mergeProgress(progressStore.value, result.data);
 					progressStore._internalSet(merged);
 				}
 			}
 
 			if (cloudData.playlists) {
 				const localPlaylists = playlistStore.getSnapshotState();
-				const merged = this.mergePlaylists(localPlaylists, cloudData.playlists as PlaylistState);
+				const merged = mergePlaylists(localPlaylists, cloudData.playlists as PlaylistState, (m, e) => logService.error("sync", m, e));
 				if (merged.updatedAt > (localPlaylists.updatedAt || 0)) {
 					playlistStore._internalSet(merged);
 				}
@@ -647,78 +681,6 @@ class SyncServiceClass {
 		} finally {
 			this.isDownloading = false;
 		}
-	}
-
-	private mergeSettings(local: AppSettings, cloud: AppSettings | null): AppSettings {
-		if (!cloud) return local;
-		try {
-			const cloudSettings = AppSettingsSchema.parse(cloud);
-			if ((cloudSettings.updatedAt || 0) > (local.updatedAt || 0)) {
-				return this.deepMergeSettings(local, cloudSettings);
-			} else {
-				return this.deepMergeSettings(cloudSettings, local);
-			}
-		} catch (e) {
-			logService.error("sync", "Failed to parse cloud settings", e);
-			return local;
-		}
-	}
-
-	private deepMergeSettings(base: AppSettings, updates: AppSettings): AppSettings {
-		const result = { ...base, ...updates };
-		if (base.voicePreferences && updates.voicePreferences) {
-			result.voicePreferences = { ...base.voicePreferences, ...updates.voicePreferences };
-		}
-		result.lastSeenFollowerAt = Math.max(base.lastSeenFollowerAt || 0, updates.lastSeenFollowerAt || 0);
-		return result;
-	}
-
-	private mergeProgress(local: ProgressState, cloud: ProgressState): ProgressState {
-		const levelStats = this.mergeLevelStats(local.levelStats, cloud.levelStats || {});
-		const sumLevelCorrect = Object.values(levelStats).reduce((sum, s) => sum + s.totalCorrect, 0);
-		const baseTotalCorrect = Math.max(local.totalCorrect, cloud.totalCorrect || 0);
-		const restored = Math.max(local.restoredPoints || 0, cloud.restoredPoints || 0);
-		const validatedTotalCorrect = Math.max(baseTotalCorrect, sumLevelCorrect + restored);
-
-		return {
-			...local,
-			...cloud,
-			totalCorrect: validatedTotalCorrect,
-			totalAttempts: Math.max(local.totalAttempts, cloud.totalAttempts || 0),
-			restoredPoints: restored,
-			streak: Math.max(local.streak || 0, cloud.streak || 0),
-			dailyCorrect: Math.max(local.dailyCorrect || 0, cloud.dailyCorrect || 0),
-			lastCorrectDate: (local.lastCorrectDate || "") >= (cloud.lastCorrectDate || "") ? local.lastCorrectDate : cloud.lastCorrectDate,
-			lastStreakUpdateDate: (local.lastStreakUpdateDate || "") >= (cloud.lastStreakUpdateDate || "") ? local.lastStreakUpdateDate : cloud.lastStreakUpdateDate,
-			restorationHistory: this.mergeArrays(local.restorationHistory || [], cloud.restorationHistory || [], (i) => (i.timestamp + i.reason).toString()),
-			bestStreak: Math.max(local.bestStreak, cloud.bestStreak || 0),
-			bestCorrectStreak: Math.max(local.bestCorrectStreak, cloud.bestCorrectStreak || 0),
-			activeDaysCount: Math.max(local.activeDaysCount || 0, cloud.activeDaysCount || 0),
-			lastUpdated: Math.max(local.lastUpdated, cloud.lastUpdated || 0),
-			words: this.mergeWordProgress(local.words, cloud.words || {}),
-			levelStats: levelStats,
-		};
-	}
-
-	private mergeWordProgress(local: Record<string, WordProgress>, cloud: Record<string, WordProgress>): Record<string, WordProgress> {
-		const merged = { ...cloud };
-		for (const [key, lVal] of Object.entries(local)) {
-			const cVal = cloud[key];
-			if (!cVal || lVal.correctCount > cVal.correctCount) merged[key] = lVal;
-		}
-		return merged;
-	}
-
-	private mergeLevelStats(local: Record<string, LevelStats>, cloud: Record<string, LevelStats>) {
-		const merged = { ...cloud };
-		for (const key of Object.keys(merged)) {
-			if (key.includes(",") || key === "ALL") delete merged[key];
-		}
-		for (const [lvl, l] of Object.entries(local)) {
-			const c = merged[lvl];
-			if (!c || l.totalCorrect >= c.totalCorrect) merged[lvl] = l;
-		}
-		return merged;
 	}
 
 	async restorePoints(amount: number, reason: string) {
@@ -732,47 +694,6 @@ class SyncServiceClass {
 			restorationHistory: [...(current.restorationHistory || []), record].slice(-10)
 		});
 		this.uploadAll();
-	}
-
-	private mergePlaylists(local: PlaylistState, cloud: PlaylistState | null): PlaylistState {
-		if (!cloud) return local;
-		try {
-			const validCloud = PlaylistStateSchema.parse(cloud);
-			if ((validCloud.updatedAt || 0) > (local.updatedAt || 0)) return validCloud;
-			if ((local.updatedAt || 0) > (validCloud.updatedAt || 0)) return local;
-			return {
-				...local,
-				customPlaylists: this.mergeArrays(local.customPlaylists, validCloud.customPlaylists),
-				systemPlaylists: {
-					favorites: this.mergePlaylistObjects(local.systemPlaylists.favorites, validCloud.systemPlaylists.favorites),
-					extra: this.mergePlaylistObjects(local.systemPlaylists.extra, validCloud.systemPlaylists.extra),
-					mistakes: this.mergePlaylistObjects(local.systemPlaylists.mistakes, validCloud.systemPlaylists.mistakes),
-				},
-				mistakeMetadata: { ...validCloud.mistakeMetadata, ...local.mistakeMetadata }
-			};
-		} catch (e) {
-			logService.error("sync", "Failed to parse playlists", e);
-			return local;
-		}
-	}
-
-	private mergePlaylistObjects(local: Playlist, cloud: Playlist): Playlist {
-		return {
-			...cloud,
-			...local,
-			words: this.mergeArrays(local.words || [], cloud.words || [], (w) => typeof w === "string" ? w : w.id)
-		};
-	}
-
-	private mergeArrays<T>(local: T[], cloud: T[], getId: (item: T) => string = (i) => (i as unknown as { id: string }).id): T[] {
-		// Саме нереактивна: `Map` живе рівно всередині цього виклику й гине разом
-		// із ним, а назовні йде звичайний масив. `SvelteMap` тут — зайвий проксі
-		// на кожне злиття плейлистів.
-		// eslint-disable-next-line svelte/prefer-svelte-reactivity
-		const map = new Map<string, T>();
-		cloud.forEach((item) => map.set(getId(item), item));
-		local.forEach((item) => map.set(getId(item), item));
-		return Array.from(map.values());
 	}
 
 	private prepareProfileUpdate(progress: ProgressState) {
@@ -804,13 +725,23 @@ class SyncServiceClass {
 			this.status = "error";
 			return;
 		}
-		const delay = Math.min(RETRY_CONFIG.baseDelay * Math.pow(2, this.retryCount), RETRY_CONFIG.maxDelay);
+		if (this.retryTimeout) clearTimeout(this.retryTimeout);
+		const delay = computeRetryDelay(this.retryCount, RETRY_CONFIG.baseDelay, RETRY_CONFIG.maxDelay);
 		this.retryCount++;
-		setTimeout(() => { if (this.isOnline && auth().currentUser) this.performUpload(); }, delay);
+		this.retryTimeout = setTimeout(() => {
+			this.retryTimeout = null;
+			if (this.isOnline && auth().currentUser) this.performUpload();
+		}, delay);
 	}
 
 	getStatus() {
-		return { status: this.status, isOnline: this.isOnline, lastSync: this.lastSyncAttempt };
+		return {
+			status: this.status,
+			isOnline: this.isOnline,
+			lastSync: this.lastSyncAttempt,
+			failureKind: this.lastFailureKind,
+			errorKey: this.lastErrorKey,
+		};
 	}
 }
 

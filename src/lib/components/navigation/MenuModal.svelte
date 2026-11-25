@@ -194,12 +194,12 @@
 						{$_("sync.status.notLoggedIn")}
 					{:else if syncStatus === "syncing"}
 						{$_("sync.status.syncing")}
+					{:else if syncStatus === "offline"}
+						{$_("sync.status.offline")}
 					{:else if syncStatus === "error"}
-						{$_("sync.status.error")}
+						{$_(SyncService.lastErrorKey || "sync.status.error")}
 					{:else}
-						{authStore.displayName ||
-							authStore.email ||
-							$_("sync.status.synced")}
+						{authStore.displayName || authStore.email || $_("sync.status.synced")}
 					{/if}
 				</span>
 			</div>

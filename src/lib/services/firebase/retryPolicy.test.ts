@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { isRetryable, NON_RETRYABLE_CODES } from "./retryPolicy";
+import {
+	classifySyncFailure,
+	computeRetryDelay,
+	isRetryable,
+	NON_RETRYABLE_CODES,
+} from "./retryPolicy";
 
 /**
  * Канон називає цю перевірку прямо (ERROR-HANDLING-v8 § 7): «404 не
@@ -40,5 +45,45 @@ describe("політика повторів синхронізації (ERROR-HA
 		// Порожній перелік зробив би `isRetryable` тотожним `true`, і всі
 		// перевірки вище, крім негативних, лишилися б зеленими.
 		expect(NON_RETRYABLE_CODES.size).toBeGreaterThan(0);
+	});
+
+	it("класифікує офлайн, правила доступу, auth, дані та тимчасові збої", () => {
+		expect(classifySyncFailure({ code: "permission-denied" }, true)).toEqual({
+			kind: "rules",
+			retryable: false,
+		});
+		expect(classifySyncFailure({ code: "PERMISSION_DENIED" }, false)).toEqual({
+			kind: "rules",
+			retryable: false,
+		});
+		expect(classifySyncFailure({ code: "unauthenticated" }, true)).toEqual({
+			kind: "auth",
+			retryable: false,
+		});
+		expect(classifySyncFailure({ code: "invalid-argument" }, true)).toEqual({
+			kind: "data",
+			retryable: false,
+		});
+		expect(classifySyncFailure({ code: "unavailable" }, true)).toEqual({
+			kind: "offline",
+			retryable: true,
+		});
+		expect(classifySyncFailure(new Error("timeout"), false)).toEqual({
+			kind: "offline",
+			retryable: true,
+		});
+		expect(classifySyncFailure({ code: "deadline-exceeded" }, true)).toEqual({
+			kind: "transient",
+			retryable: true,
+		});
+	});
+
+	it("обмежує експоненційну затримку повтору та захищає від некоректних спроб", () => {
+		expect(computeRetryDelay(0, 1000, 10000)).toBe(1000);
+		expect(computeRetryDelay(1, 1000, 10000)).toBe(2000);
+		expect(computeRetryDelay(3, 1000, 10000)).toBe(8000);
+		expect(computeRetryDelay(5, 1000, 10000)).toBe(10000);
+		expect(computeRetryDelay(-2, 1000, 10000)).toBe(1000);
+		expect(computeRetryDelay(Number.NaN, 1000, 10000)).toBe(1000);
 	});
 });

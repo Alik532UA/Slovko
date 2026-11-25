@@ -68,6 +68,9 @@ const DB_CODE_TO_KEY: Record<string, string> = {
 	"permission-denied": "errors.authRequired",
 	PERMISSION_DENIED: "errors.authRequired",
 	unavailable: "sync.status.offline",
+	"deadline-exceeded": "sync.status.offline",
+	aborted: "sync.status.offline",
+	"resource-exhausted": "sync.status.error",
 	unauthenticated: "errors.authRequired",
 };
 
