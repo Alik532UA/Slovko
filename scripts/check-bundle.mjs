@@ -56,8 +56,8 @@ import { gzipSync } from 'node:zlib';
 const BUILD = 'build';
 const ENTRY = join(BUILD, 'index.html');
 
-/** Стеля КОДУ в критичному шляху, КБ gzip. Заміряно 2026-09-02: 208. */
-const LIMIT_CODE_KB = 228;
+/** Стеля КОДУ в критичному шляху, КБ gzip. Було 228 (219 КБ); після лінивих модалок +layout — 186. */
+const LIMIT_CODE_KB = 204;
 
 /** Стеля РЕЄСТРУ адрес контенту там само, КБ gzip. Заміряно 2026-09-02: 12. */
 const LIMIT_DATA_KB = 20;

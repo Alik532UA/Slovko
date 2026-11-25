@@ -14,7 +14,6 @@
 	import NetworkIndicator from "$lib/components/ui/NetworkIndicator.svelte";
 	import ToastContainer from "$lib/components/ui/ToastContainer.svelte";
 	import InteractionSystem from "$lib/components/interaction/InteractionSystem.svelte";
-	import OnboardingModal from "$lib/components/onboarding/OnboardingModal.svelte";
 	import MigrationOverlay from "$lib/components/ui/MigrationOverlay.svelte";
 	import { authStore } from "$lib/controllers/AuthStore.svelte";
 	import { logService } from "$lib/services/logService.svelte";
@@ -29,14 +28,6 @@
 	import { acceptsShortcut } from "$lib/services/keyboard";
 	import type { AppTheme } from "$lib/types/index";
 	import { migrateStorageKeys } from "$lib/utils/storageMigration";
-
-	// Modals
-	import LevelTopicModal from "$lib/components/navigation/LevelTopicModal.svelte";
-	import LanguageSettings from "$lib/components/settings/LanguageSettings.svelte";
-	import AboutModal from "$lib/components/settings/AboutModal.svelte";
-	import ThemeModal from "$lib/components/settings/ThemeModal.svelte";
-	import ProfileModal from "$lib/components/settings/ProfileModal.svelte";
-	import StatsModal from "$lib/components/settings/StatsModal.svelte";
 	import SpeechErrorModal from "$lib/components/ui/SpeechErrorModal.svelte";
 
 	import "../app.css";
@@ -623,29 +614,23 @@
 	{@render children()}
 
 	{#if !settingsStore.value.hasCompletedOnboarding}
-		<OnboardingModal />
+		{#await import("$lib/components/onboarding/OnboardingModal.svelte") then { default: OnboardingModal }}<OnboardingModal />{/await}
 	{/if}
 
 	{@const activeModal = page.url.searchParams.get("modal")}
 
 	{#if activeModal === "levels"}
-		<LevelTopicModal onclose={() => navigationState.closeModal()} />
+		{#await import("$lib/components/navigation/LevelTopicModal.svelte") then { default: LevelTopicModal }}<LevelTopicModal onclose={() => navigationState.closeModal()} />{/await}
 	{:else if activeModal === "languages"}
-		<LanguageSettings onclose={() => navigationState.closeModal()} />
+		{#await import("$lib/components/settings/LanguageSettings.svelte") then { default: LanguageSettings }}<LanguageSettings onclose={() => navigationState.closeModal()} />{/await}
 	{:else if activeModal === "about"}
-		<AboutModal onclose={() => navigationState.closeModal()} />
+		{#await import("$lib/components/settings/AboutModal.svelte") then { default: AboutModal }}<AboutModal onclose={() => navigationState.closeModal()} />{/await}
 	{:else if activeModal === "themes"}
-		<ThemeModal onclose={() => navigationState.closeModal()} />
+		{#await import("$lib/components/settings/ThemeModal.svelte") then { default: ThemeModal }}<ThemeModal onclose={() => navigationState.closeModal()} />{/await}
 	{:else if activeModal === "stats"}
-		<StatsModal
-			initialTab={page.url.searchParams.get("tab") as "leaderboard" | "stats"}
-			onclose={() => navigationState.closeModal()}
-		/>
+		{#await import("$lib/components/settings/StatsModal.svelte") then { default: StatsModal }}<StatsModal initialTab={page.url.searchParams.get("tab") as "leaderboard" | "stats"} onclose={() => navigationState.closeModal()} />{/await}
 	{:else if activeModal === "profile"}
-		<ProfileModal
-			initialTab={page.url.searchParams.get("tab") as "friends" | "account"}
-			onclose={() => navigationState.closeModal()}
-		/>
+		{#await import("$lib/components/settings/ProfileModal.svelte") then { default: ProfileModal }}<ProfileModal initialTab={page.url.searchParams.get("tab") as "friends" | "account"} onclose={() => navigationState.closeModal()} />{/await}
 	{/if}
 
 	<ToastContainer />

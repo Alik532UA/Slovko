@@ -1,8 +1,6 @@
-﻿import { logService } from "../services/logService.svelte";
+import { logService } from "../services/logService.svelte";
 import { AuthService } from "../services/firebase/AuthService";
 import { SyncService } from "../services/firebase/SyncService.svelte";
-import { PresenceService } from "../services/firebase/PresenceService.svelte";
-import { FriendsService } from "../services/firebase/FriendsService";
 import { friendsStore } from "./FriendsStore.svelte";
 import { statisticsState } from "./StatisticsState.svelte";
 import { notificationStore } from "./NotificationStore.svelte";
@@ -152,7 +150,9 @@ class AuthStore {
 		const oldUid = this._state.uid;
 		this.firebaseUser = user;
 
-		FriendsService.clearCache();
+		void import("../services/firebase/FriendsService").then(({ FriendsService }) =>
+			FriendsService.clearCache(),
+		);
 		statisticsState.clearCache();
 		notificationStore.clear();
 		settingsStore.resetUserSpecificData();
@@ -160,10 +160,16 @@ class AuthStore {
 		if (user) {
 			this._state = serializeUser(user);
 			SyncService.init(user.uid);
-			PresenceService.init(user.uid);
+			void import("../services/firebase/PresenceService.svelte").then(({ PresenceService }) =>
+				PresenceService.init(user.uid),
+			);
 			friendsStore.init(user.uid);
 		} else {
-			if (oldUid) PresenceService.goOffline(oldUid);
+			if (oldUid) {
+				void import("../services/firebase/PresenceService.svelte").then(({ PresenceService }) =>
+					PresenceService.goOffline(oldUid),
+				);
+			}
 			SyncService.stop();
 			friendsStore.stop();
 			friendsStore.reset();
@@ -262,6 +268,7 @@ class AuthStore {
 		try {
 			const updated = await AuthService.updateProfile(claimed);
 			if (updated) this.updateState(updated);
+			const { FriendsService } = await import("../services/firebase/FriendsService");
 			await FriendsService.updatePublicProfile();
 		} catch (error) {
 			logService.error("debug", "[AuthStore] Failed to claim guest name", error);
