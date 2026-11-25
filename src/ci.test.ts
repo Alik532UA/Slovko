@@ -598,4 +598,14 @@ describe('версія Node узгоджена в трьох місцях (§ 2.
 			`.nvmrc ${nvmrcMajor} не збігається з мажором engines.node "${engines}"`
 		).toBe(enginesMajor);
 	});
+
+	it('check:rules фіксує --config firebase.json, а деплой викладає й звіряє правила та індекси', () => {
+		expect(scripts['check:rules']).toContain('--config firebase.json');
+		const deploy = readWorkflow('deploy.yml');
+		expect(deploy).toContain('--only firestore:rules,firestore:indexes,database');
+		expect(deploy).toContain('verify-deployed-rules.mjs');
+		for (const wf of ['deploy.yml', 'deploy-dev.yml']) {
+			expect(readWorkflow(wf), `${wf} мусить запускати check:rules`).toContain('npm run check:rules');
+		}
+	});
 });

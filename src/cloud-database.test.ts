@@ -483,4 +483,26 @@ describe("хмарна база", () => {
 			/progress:\s*\{\s*words:\s*deleteField\(\)/,
 		);
 	});
+
+	it("композитні запити profiles мають індекси в firestore.indexes.json", () => {
+		const indexes = JSON.parse(readFileSync("firestore.indexes.json", "utf8")) as {
+			indexes?: Array<{ collectionGroup: string; fields: Array<{ fieldPath: string }> }>;
+		};
+		const profileIndexSets = (indexes.indexes ?? [])
+			.filter((entry) => entry.collectionGroup === "profiles")
+			.map((entry) => new Set(entry.fields.map((f) => f.fieldPath)));
+
+		expect(
+			profileIndexSets.some(
+				(fields) => fields.has("searchableEmailHash") && fields.has("privacy.showInSearch"),
+			),
+			"firestore.indexes.json бракує композитного індексу searchableEmailHash + privacy.showInSearch",
+		).toBe(true);
+		expect(
+			profileIndexSets.some(
+				(fields) => fields.has("displayNameLower") && fields.has("privacy.showInSearch"),
+			),
+			"firestore.indexes.json бракує композитного індексу displayNameLower + privacy.showInSearch",
+		).toBe(true);
+	});
 });

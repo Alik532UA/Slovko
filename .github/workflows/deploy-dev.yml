@@ -13,7 +13,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  rules:
+    name: Правила бази (емулятор)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "npm"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install dependencies
+        run: npm ci
+      - name: Перевірка правил доступу
+        run: npm run check:rules
+
   build-and-deploy:
+    needs: rules
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -58,7 +78,12 @@ jobs:
       # CI-CD-AND-TOOLS-v9 § 1.5 — те саме, що й у deploy.yml: артефакт збірки
       # не має права мовчки міняти відстежувані файли й у цій гілці теж.
       - name: Збірка не змінює відстежувані файли
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: git diff --exit-code
+
+      - name: Інваріанти зібраного виводу
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run check:build
 
       - name: Deploy to GitHub Pages (dev subfolder)
         uses: peaceiris/actions-gh-pages@v4

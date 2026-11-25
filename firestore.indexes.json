@@ -7,6 +7,14 @@
         { "fieldPath": "searchableEmailHash", "order": "ASCENDING" },
         { "fieldPath": "privacy.showInSearch", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "profiles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "privacy.showInSearch", "order": "ASCENDING" },
+        { "fieldPath": "displayNameLower", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []
