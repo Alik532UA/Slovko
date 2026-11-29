@@ -7,11 +7,18 @@
 	interface Props {
 		selectedForms: TenseForm[];
 		quantity: "1" | "3" | "many";
+		allowMany?: boolean;
 		onToggleForm: (form: TenseForm) => void;
 		onChangeQuantity: (qty: "1" | "3" | "many") => void;
 	}
 
-	let { selectedForms, quantity, onToggleForm, onChangeQuantity }: Props = $props();
+	let {
+		selectedForms,
+		quantity,
+		allowMany = false,
+		onToggleForm,
+		onChangeQuantity,
+	}: Props = $props();
 
 	const FORMS: { id: TenseForm; label: string; icon: typeof Plus }[] = [
 		{ id: "aff", label: "tenses.forms.aff", icon: Plus },
@@ -31,7 +38,13 @@
 			options={[
 				{ id: '1', label: 'tenses.qty1', testId: 'tense-qty-1' },
 				{ id: '3', label: 'tenses.qty3', testId: 'tense-qty-3' },
-				{ id: 'many', label: 'tenses.qtyMany', testId: 'tense-qty-many', disabled: true, title: 'tenses.underConstruction' }
+				{
+					id: "many",
+					label: "tenses.qtyMany",
+					testId: "tense-qty-many",
+					disabled: !allowMany,
+					title: allowMany ? undefined : "tenses.underConstruction",
+				}
 			]}
 			value={quantity}
 			onchange={(id) => onChangeQuantity(id as "1" | "3" | "many")}

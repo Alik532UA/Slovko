@@ -8,6 +8,7 @@
 	import GameBoard from "$lib/components/game/GameBoard.svelte";
 	import GameStats from "$lib/components/game/GameStats.svelte";
 	import SwipeDeck from "$lib/components/game/swipe/SwipeDeck.svelte";
+	import FlowDeck from "$lib/components/game/flow/FlowDeck.svelte";
 	import TopBar from "$lib/components/navigation/TopBar.svelte";
 	import BottomBar from "$lib/components/navigation/BottomBar.svelte";
 	import ErrorFallback from "$lib/components/ui/ErrorFallback.svelte";
@@ -100,6 +101,8 @@
 			{:else if data.gameSettings}
 				{#if data.gameSettings.interactionMode === "swipe"}
 					<SwipeDeck gameData={data.gameData || undefined} />
+				{:else if data.gameSettings.interactionMode === "flow"}
+					<FlowDeck gameData={data.gameData || undefined} />
 				{:else}
 					<GameBoard gameData={data.gameData || undefined} />
 				{/if}

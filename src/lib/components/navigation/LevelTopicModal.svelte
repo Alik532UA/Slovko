@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
 	/**
 	 * LevelTopicModal — Вибір рівня або теми
 	 * Використовує BaseModal для сучасного дизайну
@@ -7,13 +7,13 @@
 	import { fade } from "svelte/transition";
 	import { goto } from "$app/navigation";
 	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import type { GameMode, PlaylistId, TenseForm } from "$lib/types/index";
+	import type { GameMode, InteractionMode, PlaylistId, TenseForm } from "$lib/types/index";
 	import BaseModal from "../ui/BaseModal.svelte";
 	import SegmentedControl from "../ui/SegmentedControl.svelte";
 	import { smoothHeight } from "$lib/utils/actions/smoothHeight";
 	import { page } from "$app/state";
 	import { navigationState } from "$lib/controllers/NavigationState.svelte";
-	import { Gamepad2, Layers } from "lucide-svelte";
+	import { AudioLines, Gamepad2, Layers } from "lucide-svelte";
 
 	// Mode Components
 	import LevelGrid from "./modes/LevelGrid.svelte";
@@ -43,17 +43,18 @@
 	const activeTab = $derived(activeTabParam || settingsStore.value.mode);
 
 	const visibleTabs = $derived(
-		TABS.filter(
-			(tab) =>
-				settingsStore.value.interactionMode === "match" ||
-				tab.id === "levels" ||
-				tab.id === "topics",
-		),
+		TABS.filter((tab) => {
+			const mode = settingsStore.value.interactionMode;
+			if (mode === "match") return true;
+			if (mode === "swipe") return tab.id === "levels" || tab.id === "topics";
+			return tab.id === "tenses" || tab.id === "phrases" || tab.id === "playlists";
+		}),
 	);
 
 	const interactionOptions = [
 		{ id: "match", label: "interaction.match", icon: Layers, testId: "btn-match" },
-		{ id: "swipe", label: "interaction.swipe", icon: Gamepad2, testId: "btn-swipe" }
+		{ id: "swipe", label: "interaction.swipe", icon: Gamepad2, testId: "btn-swipe" },
+		{ id: "flow", label: "interaction.flow", icon: AudioLines, testId: "btn-flow" },
 	];
 
 	// Local state for multi-selection
@@ -141,13 +142,12 @@
 		selectedIds = [];
 	}
 
-	function setInteractionMode(mode: "match" | "swipe") {
+	function setInteractionMode(mode: InteractionMode) {
 		settingsStore.setInteractionMode(mode);
-		if (
-			mode === "swipe" &&
-			["phrases", "tenses", "playlists"].includes(activeTab)
-		) {
+		if (mode === "swipe" && ["phrases", "tenses", "playlists"].includes(activeTab)) {
 			navigationState.setTab("levels");
+		} else if (mode === "flow" && ["levels", "topics"].includes(activeTab)) {
+			navigationState.setTab("tenses");
 		}
 	}
 
@@ -204,9 +204,9 @@
 				<SegmentedControl
 					options={interactionOptions}
 					value={settingsStore.value.interactionMode}
-					onchange={(id) => setInteractionMode(id as "match" | "swipe")}
+					onchange={(id) => setInteractionMode(id as InteractionMode)}
 					testid="interaction-toggle"
-					class="mb-4 max-w-[400px]"
+					class="mb-4 max-w-[460px]"
 				/>
 
 				<SegmentedControl
@@ -235,6 +235,7 @@
 								<TenseFilters
 									{selectedForms}
 									quantity={tenseQuantity}
+									allowMany={settingsStore.value.interactionMode === "flow"}
 									onToggleForm={toggleForm}
 									onChangeQuantity={updateQuantity}
 								/>

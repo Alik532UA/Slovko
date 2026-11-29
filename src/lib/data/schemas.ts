@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 import { ALL_LANGUAGES } from "../types";
 
@@ -233,7 +233,7 @@ const AppSettingsCoreSchema = z.object({
 	sourceLanguage: z.enum(ALL_LANGUAGES).default("en"),
 	targetLanguage: z.enum(ALL_LANGUAGES).default("uk"),
 	mode: z.enum(["levels", "topics", "phrases", "tenses", "playlists"]).default("levels"),
-	interactionMode: z.enum(["match", "swipe"]).default("match"),
+	interactionMode: z.enum(["match", "swipe", "flow"]).default("match"),
 	currentLevel: z.array(z.enum(["A1", "A2", "B1", "B2", "C1", "C2", "ALL"])).default(["A1"]),
 	currentTopic: z.array(z.string()).default(["nature"]),
 	currentTenses: z.array(z.string()).default(["present_simple"]),
@@ -430,7 +430,7 @@ const commaStringToArray = z.preprocess((val) => {
 
 export const UrlParamsSchema = z.object({
 	mode: z.enum(["levels", "topics", "phrases", "tenses", "playlists"]).optional(),
-	interaction: z.enum(["match", "swipe"]).optional(),
+	interaction: z.enum(["match", "swipe", "flow"]).optional(),
 	level: commaStringToArray,
 	topic: commaStringToArray,
 	tense: commaStringToArray,

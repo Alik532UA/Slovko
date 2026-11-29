@@ -34,6 +34,11 @@ const SEED_SETTINGS = { hasCompletedOnboarding: true };
 
 const STATES: { key: string; path: string; marker: string }[] = [
 	{ key: "home", path: "", marker: "app-root-container" },
+	{
+		key: "flow",
+		path: "?interaction=flow&mode=tenses&tense=present_simple",
+		marker: "flow-board-container",
+	},
 	{ key: "levels", path: "?modal=levels", marker: "level-topic-modal-panel" },
 	{
 		key: "profile",

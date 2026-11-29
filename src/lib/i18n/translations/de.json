@@ -24,7 +24,14 @@
 		"delete": "Löschen",
 		"step": "Schritt {n}",
 		"googleAvatar": "Google-Profilbild",
-		"flag": "Flagge: {language}"
+		"flag": "Flagge: {language}",
+		"flowBoard": "Satztraining im Flow-Modus",
+		"flowControls": "Flow-Sitzungssteuerung",
+		"flowTimerToggle": "Timer pausieren oder fortsetzen",
+		"flowDuration": "Sitzungsdauer",
+		"flowDirection": "Übersetzungsrichtung",
+		"flowAutoSpeak": "Antwort automatisch vorlesen",
+		"flowSaveExtra": "Satz zum zusätzlichen Lernen speichern"
 	},
 	"errors": {
 		"loadFailed": "Laden der Daten fehlgeschlagen",
@@ -471,6 +478,7 @@
 	"interaction": {
 		"match": "Spalten",
 		"swipe": "Swipe",
+		"flow": "Flow",
 		"youFollowed": "Du bist gefolgt!",
 		"youWaved": "Du hast gewunken!",
 		"wavingAtYou": "winkt dir zu!",
@@ -529,5 +537,27 @@
 		"warningTitle": "Achtung",
 		"warningMessage": "Dieser Modus wird nicht in die Gesamtstatistik eingerechnet, da nicht überprüft werden kann, welche Nutzer ehrlich auf „Weiß ich“ tippen und welche nicht. Statistiken funktionieren nur im Modus „Spalten“.",
 		"gotIt": "Verstanden"
+	},
+	"flow": {
+		"visualizeHint": "Stell dir die Szene vor und sprich laut",
+		"showAnswer": "Antwort zeigen",
+		"repeat": "Wiederholen",
+		"know": "Weiß ich",
+		"retryBadge": "Wiederholung",
+		"guessTense": "Zeitform erkennen",
+		"directionBoth": "Beide Richtungen",
+		"noTimer": "Kein Timer",
+		"minutesShort": "{n} Min",
+		"savedToExtra": "Zu „Zusätzliches Lernen“ hinzugefügt",
+		"packFallbackHint": "Für dieses Sprachpaar werden Basissätze verwendet",
+		"finishSession": "Sitzung beenden",
+		"summaryTitle": "Sitzung abgeschlossen",
+		"summaryReviewed": "Geübt",
+		"summaryKnown": "Sicher",
+		"summaryRepeated": "Wiederholt",
+		"summaryAccuracy": "Genauigkeit",
+		"extendFiveMin": "+5 Min",
+		"restart": "Neue Sitzung",
+		"changeTopic": "Thema ändern"
 	}
 }

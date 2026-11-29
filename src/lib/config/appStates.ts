@@ -36,6 +36,12 @@ export interface AppState {
 
 export const APP_STATES: readonly AppState[] = [
 	{ id: "game", path: "", marker: "app-root-container", label: { uk: "Гра", en: "Game" } },
+	{
+		id: "flow",
+		path: "?interaction=flow&mode=tenses&tense=present_simple",
+		marker: "flow-board-container",
+		label: { uk: "Режим Потік", en: "Flow mode" },
+	},
 	{ id: "levels", path: "?modal=levels", marker: "level-topic-modal-panel", label: { uk: "Вибір рівня", en: "Level picker" } },
 	{ id: "languages", path: "?modal=languages", marker: "language-settings-modal", label: { uk: "Мови", en: "Languages" } },
 	{ id: "about", path: "?modal=about", marker: "about-modal-panel", label: { uk: "Про проєкт", en: "About" } },

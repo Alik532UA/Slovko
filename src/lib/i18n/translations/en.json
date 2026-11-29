@@ -24,7 +24,14 @@
 		"delete": "Delete",
 		"step": "Step {n}",
 		"googleAvatar": "Google profile picture",
-		"flag": "Flag: {language}"
+		"flag": "Flag: {language}",
+		"flowBoard": "Flow sentence practice board",
+		"flowControls": "Flow session controls",
+		"flowTimerToggle": "Pause or resume timer",
+		"flowDuration": "Session duration",
+		"flowDirection": "Translation direction",
+		"flowAutoSpeak": "Auto-speak answer",
+		"flowSaveExtra": "Save sentence to extra practice"
 	},
 	"errors": {
 		"loadFailed": "Failed to load data",
@@ -502,6 +509,7 @@
 	"interaction": {
 		"match": "Columns",
 		"swipe": "Swipe",
+		"flow": "Flow",
 		"youFollowed": "You followed!",
 		"youWaved": "You waved!",
 		"wavingAtYou": "is waving at you!",
@@ -529,5 +537,27 @@
 		"warningTitle": "Attention",
 		"warningMessage": "This mode does not count towards overall statistics because it is impossible to verify which users tap \"Know\" honestly and which do not. Statistics only work in \"columns\" mode.",
 		"gotIt": "Got it"
+	},
+	"flow": {
+		"visualizeHint": "Picture the scene and say it aloud",
+		"showAnswer": "Show answer",
+		"repeat": "Repeat",
+		"know": "Know",
+		"retryBadge": "Retry",
+		"guessTense": "Guess the tense",
+		"directionBoth": "Both ways",
+		"noTimer": "No timer",
+		"minutesShort": "{n} min",
+		"savedToExtra": "Added to Extra practice",
+		"packFallbackHint": "Using base sentences for this language pair",
+		"finishSession": "Finish session",
+		"summaryTitle": "Session complete",
+		"summaryReviewed": "Practiced",
+		"summaryKnown": "Confident",
+		"summaryRepeated": "Repeated",
+		"summaryAccuracy": "Accuracy",
+		"extendFiveMin": "+5 min",
+		"restart": "New session",
+		"changeTopic": "Change topic"
 	}
 }

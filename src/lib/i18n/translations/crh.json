@@ -24,7 +24,14 @@
 		"delete": "Silmek",
 		"step": "{n}-nci adım",
 		"googleAvatar": "Google profil resmi",
-		"flag": "Bayraq: {language}"
+		"flag": "Bayraq: {language}",
+		"flowBoard": "Flow cümle meşğuliyet tahtası",
+		"flowControls": "Flow sessiyası ayarları",
+		"flowTimerToggle": "Taymerni toqtatuv ya da devam etüv",
+		"flowDuration": "Sessiya müddeti",
+		"flowDirection": "Tercime yönelişi",
+		"flowAutoSpeak": "Cevapnı avtomatik seslendirüv",
+		"flowSaveExtra": "Cümleni ilâve ögrenüvge saqlav"
 	},
 	"errors": {
 		"loadFailed": "Malümat yücklenip olamadı",
@@ -471,6 +478,7 @@
 	"interaction": {
 		"match": "Sutunlar",
 		"swipe": "Swayp",
+		"flow": "Flow",
 		"youFollowed": "Siz takip ettiñiz!",
 		"youWaved": "Siz el salladıñız!",
 		"wavingAtYou": "siğe el sallay!",
@@ -529,5 +537,27 @@
 		"warningTitle": "Diqqat",
 		"warningMessage": "Bu rejim umumiy statistikaga kirmeydi, çünki kimniñ «Bilem» dögmesine dürüstçe basqanını, kimniñ ise yoq ekenini teşkerüv imkânsız. Statistika sadece «sütunlar» rejiminde çalışa.",
 		"gotIt": "Añlayışlı"
+	},
+	"flow": {
+		"visualizeHint": "Vaziyetni tasavur etiñiz ve sesnen aytıñız",
+		"showAnswer": "Cevapnı köster",
+		"repeat": "Tekrarlamaq",
+		"know": "Bilem",
+		"retryBadge": "Tekrar",
+		"guessTense": "Zamanını belgileñiz",
+		"directionBoth": "Eki tarafqa",
+		"noTimer": "Taymersiz",
+		"minutesShort": "{n} daq",
+		"savedToExtra": "«İlaveten» cedveline qoşuldı",
+		"packFallbackHint": "Bu til çifti içün temel cümleler qullanıla",
+		"finishSession": "Sessiyanı bitirmek",
+		"summaryTitle": "Sessiya tamamlandı",
+		"summaryReviewed": "Baqıldı",
+		"summaryKnown": "Emin",
+		"summaryRepeated": "Tekrarğa",
+		"summaryAccuracy": "Doğrulıq",
+		"extendFiveMin": "+5 daq",
+		"restart": "Yañı sessiya",
+		"changeTopic": "Mevzunı deñiştirmek"
 	}
 }

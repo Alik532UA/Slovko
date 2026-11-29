@@ -1,0 +1,278 @@
+import { browser } from "$app/environment";
+import { notificationStore } from "$lib/controllers/NotificationStore.svelte";
+import { playlistStore } from "$lib/controllers/PlaylistStore.svelte";
+import { logService } from "$lib/services/logService.svelte";
+import { speakText, stopSpeech } from "$lib/services/speechService";
+import { localStorageProvider } from "$lib/services/storage/storageProvider";
+import {
+	buildSessionQueue,
+	requeueCard,
+	toFlowCardInstance,
+} from "$lib/services/flow/flowQueue";
+import {
+	FlowSettingsSchema,
+	type FlowCardInstance,
+	type FlowDirection,
+	type FlowDurationMinutes,
+	type FlowItem,
+	type FlowSettings,
+} from "$lib/services/flow/flowPackSchema";
+import type { CustomWord } from "$lib/types";
+
+const STORAGE_KEY = "flow_settings";
+
+export interface FlowSessionStats {
+	reviewed: number;
+	known: number;
+	repeated: number;
+}
+
+function loadFlowSettings(): FlowSettings {
+	if (!browser) return FlowSettingsSchema.parse({});
+	const stored = localStorageProvider.getJson<unknown>(STORAGE_KEY);
+	const parsed = FlowSettingsSchema.safeParse(stored);
+	if (parsed.success) return parsed.data;
+	if (stored !== null) {
+		logService.warn("settings", "Invalid flow settings, using defaults");
+	}
+	return FlowSettingsSchema.parse({});
+}
+
+class FlowSessionStore {
+	settings = $state<FlowSettings>(loadFlowSettings());
+	items = $state<FlowItem[]>([]);
+	queue = $state<FlowCardInstance[]>([]);
+	currentIndex = $state(0);
+	isRevealed = $state(false);
+	isRunning = $state(false);
+	isCompleted = $state(false);
+	remainingSeconds = $state(this.settings.durationMinutes * 60);
+	elapsedSeconds = $state(0);
+	stats = $state<FlowSessionStats>({ reviewed: 0, known: 0, repeated: 0 });
+	savedExtraIds = $state<string[]>([]);
+
+	private timerId: ReturnType<typeof setInterval> | null = null;
+
+	currentCard = $derived<FlowCardInstance | null>(
+		this.queue[this.currentIndex] ?? null,
+	);
+
+	accuracy = $derived(
+		this.stats.reviewed > 0
+			? Math.round((this.stats.known / this.stats.reviewed) * 100)
+			: 100,
+	);
+
+	isTimerEnabled = $derived(this.settings.durationMinutes > 0);
+
+	private persistSettings() {
+		if (!browser) return;
+		localStorageProvider.setJson(STORAGE_KEY, $state.snapshot(this.settings));
+	}
+
+	private updateSettings(patch: Partial<FlowSettings>) {
+		this.settings = { ...this.settings, ...patch };
+		this.persistSettings();
+	}
+
+	private stopTimer() {
+		if (this.timerId !== null) {
+			clearInterval(this.timerId);
+			this.timerId = null;
+		}
+	}
+
+	private startTimer() {
+		if (!browser) return;
+		this.stopTimer();
+		this.timerId = setInterval(() => {
+			if (!this.isRunning || this.isCompleted) return;
+			this.elapsedSeconds += 1;
+			if (!this.isTimerEnabled) return;
+
+			this.remainingSeconds = Math.max(0, this.remainingSeconds - 1);
+			if (this.remainingSeconds === 0) {
+				this.isRunning = false;
+				this.isCompleted = true;
+				this.stopTimer();
+				stopSpeech();
+			}
+		}, 1000);
+	}
+
+	startSession(items: FlowItem[]) {
+		this.stopTimer();
+		stopSpeech();
+
+		this.items = items;
+		this.queue = buildSessionQueue(items, this.settings.direction);
+		this.currentIndex = 0;
+		this.isRevealed = false;
+		this.isCompleted = false;
+		this.elapsedSeconds = 0;
+		this.remainingSeconds = this.settings.durationMinutes * 60;
+		this.stats = { reviewed: 0, known: 0, repeated: 0 };
+		this.savedExtraIds = [];
+
+		if (this.queue.length === 0) {
+			this.isRunning = false;
+			return;
+		}
+
+		this.isRunning = true;
+		this.startTimer();
+
+		const first = this.queue[0];
+		if (this.settings.autoSpeakPrompt && first) {
+			speakText(first.promptText, first.promptLanguage);
+		}
+	}
+
+	reveal() {
+		const card = this.currentCard;
+		if (!card || this.isRevealed || this.isCompleted) return;
+		this.isRevealed = true;
+		if (this.settings.autoSpeakAnswer) {
+			speakText(card.answerText, card.answerLanguage);
+		}
+	}
+
+	markKnown() {
+		if (!this.currentCard || this.isCompleted) return;
+		this.stats = {
+			...this.stats,
+			reviewed: this.stats.reviewed + 1,
+			known: this.stats.known + 1,
+		};
+		this.advanceCard();
+	}
+
+	markRepeat() {
+		const card = this.currentCard;
+		if (!card || this.isCompleted) return;
+		this.stats = {
+			...this.stats,
+			reviewed: this.stats.reviewed + 1,
+			repeated: this.stats.repeated + 1,
+		};
+		this.queue = requeueCard(this.queue, this.currentIndex, card, 3);
+		this.advanceCard();
+	}
+
+	private advanceCard() {
+		this.isRevealed = false;
+		const nextIndex = this.currentIndex + 1;
+		if (nextIndex < this.queue.length) {
+			this.currentIndex = nextIndex;
+		} else if (this.items.length > 0) {
+			this.queue = buildSessionQueue(this.items, this.settings.direction);
+			this.currentIndex = 0;
+		}
+
+		const next = this.currentCard;
+		if (this.settings.autoSpeakPrompt && next && !this.isCompleted) {
+			speakText(next.promptText, next.promptLanguage);
+		}
+	}
+
+	saveCurrentToExtra(toastMessage?: string) {
+		const card = this.currentCard;
+		if (!card) return;
+		const { item } = card;
+
+		if (!item.isPackItem) {
+			playlistStore.addWordToPlaylist("extra", item.wordKey);
+		} else {
+			const customWord: CustomWord = {
+				id: `flow-${item.id}`,
+				left: item.sourceText.slice(0, 200),
+				right: item.targetText.slice(0, 200),
+			};
+			playlistStore.addWordToPlaylist("extra", customWord);
+		}
+
+		if (!this.savedExtraIds.includes(item.id)) {
+			this.savedExtraIds = [...this.savedExtraIds, item.id];
+		}
+
+		if (toastMessage) {
+			notificationStore.success(toastMessage, 2500);
+		}
+	}
+
+	togglePause() {
+		if (this.isCompleted || this.queue.length === 0) return;
+		if (this.isRunning) {
+			this.isRunning = false;
+			this.stopTimer();
+		} else {
+			this.isRunning = true;
+			this.startTimer();
+		}
+	}
+
+	extendSession(minutes = 5) {
+		this.isCompleted = false;
+		this.remainingSeconds += minutes * 60;
+		if (this.queue.length === 0 && this.items.length > 0) {
+			this.queue = buildSessionQueue(this.items, this.settings.direction);
+			this.currentIndex = 0;
+		}
+		this.isRunning = true;
+		this.startTimer();
+	}
+
+	finishEarly() {
+		this.stopTimer();
+		stopSpeech();
+		this.isRunning = false;
+		this.isCompleted = true;
+	}
+
+	restartSession() {
+		this.startSession(this.items);
+	}
+
+	setDirection(direction: FlowDirection) {
+		this.updateSettings({ direction });
+		if (!this.queue.length) return;
+
+		const head = this.queue.slice(0, this.currentIndex);
+		const tail = this.queue.slice(this.currentIndex).map((card, idx) => {
+			const resolvedDir =
+				direction === "both"
+					? idx % 2 === 0
+						? "source-to-target"
+						: "target-to-source"
+					: direction;
+			return toFlowCardInstance(card.item, resolvedDir, card.isRetry);
+		});
+
+		this.queue = [...head, ...tail];
+		this.isRevealed = false;
+	}
+
+	setDuration(minutes: FlowDurationMinutes) {
+		this.updateSettings({ durationMinutes: minutes });
+		this.remainingSeconds = minutes * 60;
+	}
+
+	toggleAutoSpeakPrompt() {
+		this.updateSettings({
+			autoSpeakPrompt: !this.settings.autoSpeakPrompt,
+		});
+	}
+
+	toggleAutoSpeakAnswer() {
+		this.updateSettings({
+			autoSpeakAnswer: !this.settings.autoSpeakAnswer,
+		});
+	}
+
+	destroy() {
+		this.stopTimer();
+		stopSpeech();
+	}
+}
+
+export const flowSessionStore = new FlowSessionStore();

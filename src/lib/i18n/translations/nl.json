@@ -24,7 +24,14 @@
 		"delete": "Verwijderen",
 		"step": "Stap {n}",
 		"googleAvatar": "Google-profielfoto",
-		"flag": "Vlag: {language}"
+		"flag": "Vlag: {language}",
+		"flowBoard": "Zinnentraining in Flow-modus",
+		"flowControls": "Flow-sessiebediening",
+		"flowTimerToggle": "Timer pauzeren of hervatten",
+		"flowDuration": "Sessieduur",
+		"flowDirection": "Vertaalrichting",
+		"flowAutoSpeak": "Antwoord automatisch uitspreken",
+		"flowSaveExtra": "Zin opslaan voor extra studie"
 	},
 	"errors": {
 		"loadFailed": "Laden van gegevens mislukt",
@@ -471,6 +478,7 @@
 	"interaction": {
 		"match": "Kolommen",
 		"swipe": "Swipe",
+		"flow": "Flow",
 		"youFollowed": "Je bent gaan volgen!",
 		"youWaved": "Je hebt gezwaaid!",
 		"wavingAtYou": "zwaait naar je!",
@@ -529,5 +537,27 @@
 		"warningTitle": "Let op",
 		"warningMessage": "Deze modus telt niet mee voor de algemene statistieken, omdat het onmogelijk is om te controleren welke gebruikers eerlijk op „Ik weet het“ tikken en welke niet. Statistieken werken alleen in de modus „kolommen“.",
 		"gotIt": "Begrepen"
+	},
+	"flow": {
+		"visualizeHint": "Stel je de situatie voor en spreek hardop",
+		"showAnswer": "Toon antwoord",
+		"repeat": "Herhalen",
+		"know": "Ik weet het",
+		"retryBadge": "Herhaling",
+		"guessTense": "Bepaal de tijd",
+		"directionBoth": "Beide richtingen",
+		"noTimer": "Geen timer",
+		"minutesShort": "{n} min",
+		"savedToExtra": "Toegevoegd aan «Extra studie»",
+		"packFallbackHint": "Basiszinnen worden gebruikt voor dit taalpaar",
+		"finishSession": "Sessie beëindigen",
+		"summaryTitle": "Sessie voltooid",
+		"summaryReviewed": "Geoefend",
+		"summaryKnown": "Zeker",
+		"summaryRepeated": "Herhaald",
+		"summaryAccuracy": "Nauwkeurigheid",
+		"extendFiveMin": "+5 min",
+		"restart": "Nieuwe sessie",
+		"changeTopic": "Onderwerp wijzigen"
 	}
 }

@@ -1,4 +1,4 @@
-﻿import {
+import {
 	// Playlist Icons
 	Bookmark,
 	Star,
@@ -71,6 +71,11 @@
 	WifiOff,
 	Loader2,
 	Volume2,
+	VolumeX,
+	AudioLines,
+	Play,
+	Pause,
+	EyeOff,
 	Speech,
 	Captions,
 	Dog,
@@ -159,6 +164,11 @@ export const APP_ICONS = {
 	WifiOff,
 	Loader2,
 	Volume2,
+	VolumeX,
+	AudioLines,
+	Play,
+	Pause,
+	EyeOff,
 	Speech,
 	Captions,
 	// Avatars

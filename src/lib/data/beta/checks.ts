@@ -17,7 +17,7 @@ export const BETA_TABS: readonly BetaTab[] = [
 	{
 		id: "game",
 		title: { uk: "Гра", en: "Game" },
-		states: ["game"],
+		states: ["game", "flow"],
 		checks: [
 			{
 				id: "game_1",
@@ -89,6 +89,37 @@ export const BETA_TABS: readonly BetaTab[] = [
 				},
 				coverage: "manual",
 				testid: "context-menu-listen",
+			},
+			{
+				id: "game_8",
+				category: { uk: "Режим Потік", en: "Flow mode" },
+				text: {
+					uk: "Відкрийте вибір режиму, оберіть «Потік» та почніть тренування; натисніть кнопку показу відповіді й перевірте, що з'являються переклад, озвучення та кнопки «Повторити» й «Знаю».",
+					en: "Open the mode picker, choose Flow and start a session; tap the show answer button and verify that the translation, speech and Repeat / Know buttons appear.",
+				},
+				coverage: "manual",
+				testid: "flow-reveal-btn",
+			},
+			{
+				id: "game_9",
+				category: { uk: "Режим Потік", en: "Flow mode" },
+				text: {
+					uk: "Оберіть одночасно два граматичні часи в режимі «Потік»; до натискання кнопки показу відповіді назва конкретного часу НЕ мусить підказуватися на картці.",
+					en: "Select two grammar tenses at once in Flow mode; before tapping the show answer button, the specific tense name must NOT be revealed on the card.",
+				},
+				coverage: "manual",
+				testid: "flow-reveal-btn",
+				negative: true,
+			},
+			{
+				id: "game_10",
+				category: { uk: "Режим Потік", en: "Flow mode" },
+				text: {
+					uk: "Натисніть «Повторити» на картці в режимі «Потік»; те саме речення мусить повернутися в чергу через кілька карток із позначкою повтору.",
+					en: "Tap Repeat on a card in Flow mode; the same sentence must return a few cards later with a retry badge.",
+				},
+				coverage: "manual",
+				testid: "flow-repeat-btn",
 			},
 		],
 	},

@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
 	/**
 	 * Універсальний компонент сегментованого перемикача (таби/слайдери)
 	 * Дизайн уніфіковано з картками статистики та лідерборду
@@ -103,6 +103,7 @@
 
 <style>
 	.segmented-control {
+		container-type: inline-size;
 		display: flex;
 		/* Точна відповідність фону stat-card та leaderboard-item */
 		background: rgba(255, 255, 255, 0.03);
@@ -325,6 +326,22 @@
 			padding: 0.6rem 0.2rem;
 			gap: 4px;
 			border-radius: 14px;
+		}
+	}
+
+	@container (max-width: 320px) {
+		.segmented-control.horizontal {
+			gap: 3px;
+		}
+		.segmented-control.horizontal .segment-btn {
+			padding: 0.45rem 0.3rem;
+			gap: 4px;
+			font-size: 0.7rem;
+		}
+		.segmented-control.horizontal .icon-box {
+			width: 26px;
+			height: 26px;
+			border-radius: 8px;
 		}
 	}
 </style>

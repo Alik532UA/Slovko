@@ -24,7 +24,14 @@
 		"delete": "Видалити",
 		"step": "Крок {n}",
 		"googleAvatar": "Світлина профілю Google",
-		"flag": "Прапор: {language}"
+		"flag": "Прапор: {language}",
+		"flowBoard": "Тренування речень у режимі Потік",
+		"flowControls": "Налаштування сесії Потік",
+		"flowTimerToggle": "Пауза або продовження таймера",
+		"flowDuration": "Тривалість сесії",
+		"flowDirection": "Напрямок перекладу",
+		"flowAutoSpeak": "Автоматичне озвучення відповіді",
+		"flowSaveExtra": "Зберегти речення в додаткове вивчення"
 	},
 	"errors": {
 		"loadFailed": "Помилка завантаження даних",
@@ -502,6 +509,7 @@
 	"interaction": {
 		"match": "Стовпці",
 		"swipe": "Свайп",
+		"flow": "Потік",
 		"youFollowed": "Ви підписалися!",
 		"youWaved": "Ви помахали!",
 		"wavingAtYou": "махає тобі!",
@@ -529,5 +537,27 @@
 		"warningTitle": "Увага",
 		"warningMessage": "Цей режим не зараховується в загальну статистику, тому що неможливо перевірити, хто з користувачів натискає «знаю» чесно, а хто — ні. Статистика працює лише в режимі «стовпці».",
 		"gotIt": "Зрозуміло"
+	},
+	"flow": {
+		"visualizeHint": "Уявіть ситуацію й промовте вголос",
+		"showAnswer": "Показати відповідь",
+		"repeat": "Повторити",
+		"know": "Знаю",
+		"retryBadge": "Повтор",
+		"guessTense": "Визначте час",
+		"directionBoth": "Обидва боки",
+		"noTimer": "Без таймера",
+		"minutesShort": "{n} хв",
+		"savedToExtra": "Додано в «Додаткове вивчення»",
+		"packFallbackHint": "Для цієї мовної пари використовуються базові речення",
+		"finishSession": "Завершити сесію",
+		"summaryTitle": "Сесію завершено",
+		"summaryReviewed": "Опрацьовано",
+		"summaryKnown": "Впевнено",
+		"summaryRepeated": "На повтор",
+		"summaryAccuracy": "Точність",
+		"extendFiveMin": "+5 хв",
+		"restart": "Нова сесія",
+		"changeTopic": "Змінити тему"
 	}
 }

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Типи для Word Matching Game
  * SSoT: всі типи визначаються тут
  */
@@ -113,7 +113,7 @@ export interface LocalSemantics {
 /**
  * Режими взаємодії з грою
  */
-export type InteractionMode = "match" | "swipe";
+export type InteractionMode = "match" | "swipe" | "flow";
 
 /**
  * Game Modes:

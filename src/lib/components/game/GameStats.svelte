@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
 	/**
 	 * GameStats.svelte - Відображення статистики (стрік, швидкість)
 	 */
@@ -110,7 +110,7 @@
 </script>
 
 <div class="stats-bar" data-testid="stats-section">
-	{#if settingsStore.value.interactionMode !== "swipe"}
+	{#if settingsStore.value.interactionMode === "match"}
 		<BaseTooltip text={$_("common.tooltips.streak")}>
 			<div
 				class="stat-item streak"
@@ -162,7 +162,7 @@
 	{/if}
 
 	<div class="buttons-group">
-		{#if settingsStore.value.interactionMode === "swipe"}
+		{#if settingsStore.value.interactionMode !== "match"}
 			<BaseTooltip text={$_("swipe.warningTitle")}>
 				<button
 					class="stat-item hint-btn"
@@ -179,7 +179,7 @@
 			</BaseTooltip>
 		{/if}
 
-		{#if settingsStore.value.interactionMode !== "swipe"}
+		{#if settingsStore.value.interactionMode === "match"}
 			<BaseTooltip text={$_("settings.learningMode")}>
 				<button
 					class="stat-item hint-btn"
@@ -246,7 +246,7 @@
 
 			{#if showMenu}
 				<MenuModal
-					centered={settingsStore.value.interactionMode === "swipe"}
+					centered={settingsStore.value.interactionMode !== "match"}
 					onclose={() => (showMenu = false)}
 					onopenLevels={() => {
 						showMenu = false;
