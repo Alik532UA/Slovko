@@ -7,7 +7,9 @@ import { speakText, stopSpeech } from "$lib/services/speechService";
 import { localStorageProvider } from "$lib/services/storage/storageProvider";
 import {
 	buildSessionQueue,
+	getExtraWordId,
 	requeueCard,
+	shouldStoreAsCustomExtra,
 	toFlowCardInstance,
 } from "$lib/services/flow/flowQueue";
 import {
@@ -26,10 +28,6 @@ export interface FlowSessionStats {
 	reviewed: number;
 	known: number;
 	repeated: number;
-}
-
-function getExtraWordId(item: FlowItem): string {
-	return item.isPackItem ? `flow-${item.id}` : item.wordKey;
 }
 
 function loadFlowSettings(): FlowSettings {
@@ -184,6 +182,7 @@ class FlowSessionStore {
 	}
 
 	private advanceCard() {
+		stopSpeech();
 		this.isRevealed = false;
 		const nextIndex = this.currentIndex + 1;
 		if (nextIndex < this.queue.length) {
@@ -214,7 +213,7 @@ class FlowSessionStore {
 				notificationStore.info(removedToast, 2200);
 			}
 		} else {
-			if (!item.isPackItem) {
+			if (!shouldStoreAsCustomExtra(item)) {
 				playlistStore.addWordToPlaylist("extra", item.wordKey);
 			} else {
 				const customWord: CustomWord = {
@@ -282,6 +281,7 @@ class FlowSessionStore {
 
 		this.queue = [...head, ...tail];
 		this.isRevealed = false;
+		stopSpeech();
 		this.speakPromptIfNeeded(this.currentCard);
 	}
 

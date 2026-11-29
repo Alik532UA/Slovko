@@ -36,11 +36,15 @@ test("у виборі режиму є Потік із вкладками Час�
 	);
 
 	await page.getByTestId("tense-qty-many").click();
+	await expect(page.getByTestId("tense-qty-many")).toHaveClass(/\bactive\b/);
+
 	await page.getByTestId("btn-match").click();
 	await expect(page.getByTestId("tense-qty-many")).toHaveAttribute(
 		"aria-disabled",
 		"true",
 	);
+	await expect(page.getByTestId("tense-qty-many")).not.toHaveClass(/\bactive\b/);
+	await expect(page.getByTestId("tense-qty-3")).toHaveClass(/\bactive\b/);
 });
 
 test("режим Потік: 2-фазна картка, розкриття, підсумок та продовження", async ({

@@ -179,3 +179,18 @@ export function shouldHideGrammarHint(
 ): boolean {
 	return mode === "tenses" && selectedTenses.length > 1;
 }
+
+/**
+ * Повертає true, якщо елемент потрібно зберігати у плейліст `extra` як CustomWord
+ * (елемент паку або базовий вираз часів `t.*`, який не завантажує `loadAllTranslations`).
+ */
+export function shouldStoreAsCustomExtra(item: FlowItem): boolean {
+	return item.isPackItem || item.wordKey.startsWith("t.");
+}
+
+/**
+ * Повертає стабільний ідентифікатор елемента для плейліста `extra`.
+ */
+export function getExtraWordId(item: FlowItem): string {
+	return shouldStoreAsCustomExtra(item) ? `flow-${item.id}` : item.wordKey;
+}

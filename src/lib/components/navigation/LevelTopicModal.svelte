@@ -7,13 +7,22 @@
 	import { fade } from "svelte/transition";
 	import { goto } from "$app/navigation";
 	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import type { GameMode, InteractionMode, PlaylistId, TenseForm } from "$lib/types/index";
+	import type {
+		GameMode,
+		InteractionMode,
+		PlaylistId,
+		TenseForm,
+	} from "$lib/types/index";
 	import BaseModal from "../ui/BaseModal.svelte";
 	import SegmentedControl from "../ui/SegmentedControl.svelte";
 	import { smoothHeight } from "$lib/utils/actions/smoothHeight";
 	import { page } from "$app/state";
 	import { navigationState } from "$lib/controllers/NavigationState.svelte";
-	import { AudioLines, Gamepad2, Layers } from "lucide-svelte";
+	import {
+		applyIdUpdate,
+		getVisibleTabs,
+		INTERACTION_OPTIONS as interactionOptions,
+	} from "./levelTopicConfig";
 
 	// Mode Components
 	import LevelGrid from "./modes/LevelGrid.svelte";
@@ -27,15 +36,6 @@
 	}
 	let { onclose }: Props = $props();
 
-	// Configuration for Tabs
-	const TABS: { id: GameMode; label: string; testId: string }[] = [
-		{ id: "levels", label: "tabs.levels", testId: "tab-levels" },
-		{ id: "topics", label: "tabs.topics", testId: "tab-topics" },
-		{ id: "phrases", label: "tabs.phrases", testId: "tab-phrases" },
-		{ id: "tenses", label: "tabs.tenses", testId: "tab-tenses" },
-		{ id: "playlists", label: "tabs.playlists", testId: "tab-playlists" },
-	];
-
 	// Derive active tab from URL 'tab' param, fallback to current settings mode
 	const activeTabParam = $derived(
 		page.url.searchParams.get("tab") as GameMode | null,
@@ -43,19 +43,8 @@
 	const activeTab = $derived(activeTabParam || settingsStore.value.mode);
 
 	const visibleTabs = $derived(
-		TABS.filter((tab) => {
-			const mode = settingsStore.value.interactionMode;
-			if (mode === "match") return true;
-			if (mode === "swipe") return tab.id === "levels" || tab.id === "topics";
-			return tab.id === "tenses" || tab.id === "phrases" || tab.id === "playlists";
-		}),
+		getVisibleTabs(settingsStore.value.interactionMode),
 	);
-
-	const interactionOptions = [
-		{ id: "match", label: "interaction.match", icon: Layers, testId: "btn-match" },
-		{ id: "swipe", label: "interaction.swipe", icon: Gamepad2, testId: "btn-swipe" },
-		{ id: "flow", label: "interaction.flow", icon: AudioLines, testId: "btn-flow" },
-	];
 
 	// Local state for multi-selection
 	let selectedIds = $state<string[]>([]);
@@ -85,9 +74,11 @@
 			selectedIds = [];
 		}
 
-		if (settingsStore.value.interactionMode !== "flow" && tenseQuantity === "many") {
+		if (
+			settingsStore.value.interactionMode !== "flow" &&
+			tenseQuantity === "many"
+		) {
 			tenseQuantity = "3";
-			settingsStore.setTenseQuantity("3");
 		}
 	});
 
@@ -107,16 +98,10 @@
 	}
 
 	function updateId(id: string, action: "add" | "remove" | "clear") {
-		if (action === "add") selectedIds = [...selectedIds, id];
-		else if (action === "remove") {
-			const idx = selectedIds.indexOf(id);
-			if (idx !== -1) {
-				const newIds = [...selectedIds];
-				newIds.splice(idx, 1);
-				selectedIds = newIds;
-			}
-		} else if (action === "clear") selectedIds = selectedIds.filter((i) => i !== id);
-		if (activeTab === "playlists") settingsStore.setPlaylist(selectedIds);
+		selectedIds = applyIdUpdate(selectedIds, id, action);
+		if (activeTab === "playlists") {
+			settingsStore.setPlaylist(selectedIds);
+		}
 	}
 
 	function toggleForm(form: TenseForm) {
@@ -145,7 +130,10 @@
 			tenseQuantity = "3";
 			settingsStore.setTenseQuantity("3");
 		}
-		if (mode === "swipe" && ["phrases", "tenses", "playlists"].includes(activeTab)) {
+		if (
+			mode === "swipe" &&
+			["phrases", "tenses", "playlists"].includes(activeTab)
+		) {
 			navigationState.setTab("levels");
 		} else if (mode === "flow" && ["levels", "topics"].includes(activeTab)) {
 			navigationState.setTab("tenses");
@@ -191,7 +179,7 @@
 	}
 
 	function selectPlaylist(playlistId: PlaylistId) {
-		// This is legacy single-select, but we might want to keep it 
+		// This is legacy single-select, but we might want to keep it
 		// if PlaylistGrid still uses it for something.
 		// However, we now prefer updateId.
 		updateId(playlistId, "add");
@@ -211,7 +199,11 @@
 				/>
 
 				<SegmentedControl
-					options={visibleTabs.map(t => ({ id: t.id, label: t.label, testId: t.testId }))}
+					options={visibleTabs.map((t) => ({
+						id: t.id,
+						label: t.label,
+						testId: t.testId,
+					}))}
 					value={activeTab}
 					onchange={(id) => navigationState.setTab(id as GameMode)}
 					testid="level-topic-tabs"
@@ -242,14 +234,21 @@
 								/>
 								<TenseGrid {selectedIds} onselect={toggleId} />
 							{:else if activeTab === "playlists"}
-								<PlaylistGrid {selectedIds} onchange={updateId} onselect={selectPlaylist} />
+								<PlaylistGrid
+									{selectedIds}
+									onchange={updateId}
+									onselect={selectPlaylist}
+								/>
 							{/if}
 						</div>
 					{/key}
 				</div>
 
 				<!-- Actions -->
-				<div class="actions safe-scale-container" data-testid="level-topic-toolbar">
+				<div
+					class="actions safe-scale-container"
+					data-testid="level-topic-toolbar"
+				>
 					<button
 						class="action-btn secondary"
 						onclick={resetSelection}
