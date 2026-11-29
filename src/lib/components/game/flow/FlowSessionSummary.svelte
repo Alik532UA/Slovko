@@ -7,6 +7,7 @@
 		stats: FlowSessionStats;
 		accuracy: number;
 		elapsedSeconds: number;
+		isTimerEnabled: boolean;
 		onExtend: () => void;
 		onRestart: () => void;
 		onChangeTopic: () => void;
@@ -16,6 +17,7 @@
 		stats,
 		accuracy,
 		elapsedSeconds,
+		isTimerEnabled,
 		onExtend,
 		onRestart,
 		onChangeTopic,
@@ -66,7 +68,7 @@
 			onclick={onExtend}
 			data-testid="flow-extend-btn"
 		>
-			{$_("flow.extendFiveMin")}
+			{isTimerEnabled ? $_("flow.extendFiveMin") : $_("flow.continueSession")}
 		</button>
 		<button
 			type="button"

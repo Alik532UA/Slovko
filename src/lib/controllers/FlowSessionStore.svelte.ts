@@ -1,6 +1,7 @@
 import { browser } from "$app/environment";
 import { notificationStore } from "$lib/controllers/NotificationStore.svelte";
 import { playlistStore } from "$lib/controllers/PlaylistStore.svelte";
+import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
 import { logService } from "$lib/services/logService.svelte";
 import { speakText, stopSpeech } from "$lib/services/speechService";
 import { localStorageProvider } from "$lib/services/storage/storageProvider";
@@ -17,7 +18,7 @@ import {
 	type FlowItem,
 	type FlowSettings,
 } from "$lib/services/flow/flowPackSchema";
-import type { CustomWord } from "$lib/types";
+import type { CustomWord, Language } from "$lib/types";
 
 const STORAGE_KEY = "flow_settings";
 
@@ -25,6 +26,10 @@ export interface FlowSessionStats {
 	reviewed: number;
 	known: number;
 	repeated: number;
+}
+
+function getExtraWordId(item: FlowItem): string {
+	return item.isPackItem ? `flow-${item.id}` : item.wordKey;
 }
 
 function loadFlowSettings(): FlowSettings {
@@ -49,7 +54,6 @@ class FlowSessionStore {
 	remainingSeconds = $state(this.settings.durationMinutes * 60);
 	elapsedSeconds = $state(0);
 	stats = $state<FlowSessionStats>({ reviewed: 0, known: 0, repeated: 0 });
-	savedExtraIds = $state<string[]>([]);
 
 	private timerId: ReturnType<typeof setInterval> | null = null;
 
@@ -64,6 +68,28 @@ class FlowSessionStore {
 	);
 
 	isTimerEnabled = $derived(this.settings.durationMinutes > 0);
+
+	private getLearningLanguage(card: FlowCardInstance): Language {
+		const uiLang = settingsStore.value.interfaceLanguage;
+		if (
+			card.item.sourceLanguage === uiLang &&
+			card.item.targetLanguage !== uiLang
+		) {
+			return card.item.targetLanguage;
+		}
+		return card.item.sourceLanguage;
+	}
+
+	private speakPromptIfNeeded(card: FlowCardInstance | null) {
+		if (
+			this.settings.autoSpeakAnswer &&
+			card &&
+			!this.isCompleted &&
+			card.promptLanguage === this.getLearningLanguage(card)
+		) {
+			speakText(card.promptText, card.promptLanguage);
+		}
+	}
 
 	private persistSettings() {
 		if (!browser) return;
@@ -112,7 +138,6 @@ class FlowSessionStore {
 		this.elapsedSeconds = 0;
 		this.remainingSeconds = this.settings.durationMinutes * 60;
 		this.stats = { reviewed: 0, known: 0, repeated: 0 };
-		this.savedExtraIds = [];
 
 		if (this.queue.length === 0) {
 			this.isRunning = false;
@@ -121,18 +146,17 @@ class FlowSessionStore {
 
 		this.isRunning = true;
 		this.startTimer();
-
-		const first = this.queue[0];
-		if (this.settings.autoSpeakPrompt && first) {
-			speakText(first.promptText, first.promptLanguage);
-		}
+		this.speakPromptIfNeeded(this.queue[0] ?? null);
 	}
 
 	reveal() {
 		const card = this.currentCard;
 		if (!card || this.isRevealed || this.isCompleted) return;
 		this.isRevealed = true;
-		if (this.settings.autoSpeakAnswer) {
+		if (
+			this.settings.autoSpeakAnswer &&
+			card.answerLanguage === this.getLearningLanguage(card)
+		) {
 			speakText(card.answerText, card.answerLanguage);
 		}
 	}
@@ -169,34 +193,40 @@ class FlowSessionStore {
 			this.currentIndex = 0;
 		}
 
-		const next = this.currentCard;
-		if (this.settings.autoSpeakPrompt && next && !this.isCompleted) {
-			speakText(next.promptText, next.promptLanguage);
-		}
+		this.speakPromptIfNeeded(this.currentCard);
 	}
 
-	saveCurrentToExtra(toastMessage?: string) {
+	isItemInExtra(item: FlowItem): boolean {
+		const extraId = getExtraWordId(item);
+		const words = playlistStore.systemPlaylists.extra.words;
+		return words.some((w) => (typeof w === "string" ? w : w.id) === extraId);
+	}
+
+	toggleCurrentInExtra(addedToast?: string, removedToast?: string) {
 		const card = this.currentCard;
 		if (!card) return;
 		const { item } = card;
+		const extraId = getExtraWordId(item);
 
-		if (!item.isPackItem) {
-			playlistStore.addWordToPlaylist("extra", item.wordKey);
+		if (this.isItemInExtra(item)) {
+			playlistStore.removeWordFromPlaylist("extra", extraId);
+			if (removedToast) {
+				notificationStore.info(removedToast, 2200);
+			}
 		} else {
-			const customWord: CustomWord = {
-				id: `flow-${item.id}`,
-				left: item.sourceText.slice(0, 200),
-				right: item.targetText.slice(0, 200),
-			};
-			playlistStore.addWordToPlaylist("extra", customWord);
-		}
-
-		if (!this.savedExtraIds.includes(item.id)) {
-			this.savedExtraIds = [...this.savedExtraIds, item.id];
-		}
-
-		if (toastMessage) {
-			notificationStore.success(toastMessage, 2500);
+			if (!item.isPackItem) {
+				playlistStore.addWordToPlaylist("extra", item.wordKey);
+			} else {
+				const customWord: CustomWord = {
+					id: extraId,
+					left: item.sourceText.slice(0, 200),
+					right: item.targetText.slice(0, 200),
+				};
+				playlistStore.addWordToPlaylist("extra", customWord);
+			}
+			if (addedToast) {
+				notificationStore.success(addedToast, 2500);
+			}
 		}
 	}
 
@@ -213,7 +243,9 @@ class FlowSessionStore {
 
 	extendSession(minutes = 5) {
 		this.isCompleted = false;
-		this.remainingSeconds += minutes * 60;
+		if (this.isTimerEnabled) {
+			this.remainingSeconds += minutes * 60;
+		}
 		if (this.queue.length === 0 && this.items.length > 0) {
 			this.queue = buildSessionQueue(this.items, this.settings.direction);
 			this.currentIndex = 0;
@@ -250,17 +282,12 @@ class FlowSessionStore {
 
 		this.queue = [...head, ...tail];
 		this.isRevealed = false;
+		this.speakPromptIfNeeded(this.currentCard);
 	}
 
 	setDuration(minutes: FlowDurationMinutes) {
 		this.updateSettings({ durationMinutes: minutes });
 		this.remainingSeconds = minutes * 60;
-	}
-
-	toggleAutoSpeakPrompt() {
-		this.updateSettings({
-			autoSpeakPrompt: !this.settings.autoSpeakPrompt,
-		});
 	}
 
 	toggleAutoSpeakAnswer() {

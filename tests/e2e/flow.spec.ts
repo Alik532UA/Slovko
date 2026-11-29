@@ -34,6 +34,13 @@ test("у виборі режиму є Потік із вкладками Час�
 		"aria-disabled",
 		"true",
 	);
+
+	await page.getByTestId("tense-qty-many").click();
+	await page.getByTestId("btn-match").click();
+	await expect(page.getByTestId("tense-qty-many")).toHaveAttribute(
+		"aria-disabled",
+		"true",
+	);
 });
 
 test("режим Потік: 2-фазна картка, розкриття, підсумок та продовження", async ({
@@ -48,6 +55,9 @@ test("режим Потік: 2-фазна картка, розкриття, пі
 	await expect(page.getByTestId("flow-controls-toolbar")).toBeVisible();
 	await expect(page.getByTestId("flow-prompt-text")).toBeVisible();
 	await expect(page.getByTestId("flow-visualize-hint")).toBeVisible();
+	await expect(page.getByTestId("flow-visualize-hint")).toContainText(
+		/Українська|English|Deutsch|Nederlands|Polski|Ελληνικά|Qırımtatarca/,
+	);
 	await expect(page.getByTestId("flow-answer-text")).toHaveCount(0);
 
 	await page.getByTestId("flow-reveal-btn").click();
@@ -58,7 +68,12 @@ test("режим Потік: 2-фазна картка, розкриття, пі
 	await expect(page.getByTestId("flow-repeat-btn")).toBeVisible();
 	await expect(page.getByTestId("flow-know-btn")).toBeVisible();
 
-	await page.getByTestId("flow-save-extra-btn").click();
+	const saveBtn = page.getByTestId("flow-save-extra-btn");
+	await saveBtn.click();
+	await expect(saveBtn).toHaveAttribute("aria-pressed", "true");
+	await saveBtn.click();
+	await expect(saveBtn).toHaveAttribute("aria-pressed", "false");
+
 	await page.getByTestId("flow-know-btn").click();
 	await expect(page.getByTestId("flow-session-count")).toHaveText("1/1");
 

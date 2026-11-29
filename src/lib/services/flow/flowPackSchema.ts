@@ -24,7 +24,6 @@ export type FlowDurationMinutes = z.infer<typeof FlowDurationSchema>;
 export const FlowSettingsSchema = z.object({
 	direction: FlowDirectionSchema.default("both"),
 	durationMinutes: FlowDurationSchema.default(15),
-	autoSpeakPrompt: z.boolean().default(false),
 	autoSpeakAnswer: z.boolean().default(true),
 });
 export type FlowSettings = z.infer<typeof FlowSettingsSchema>;

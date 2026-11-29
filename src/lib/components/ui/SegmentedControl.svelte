@@ -330,9 +330,6 @@
 	}
 
 	@container (max-width: 320px) {
-		.segmented-control.horizontal {
-			gap: 3px;
-		}
 		.segmented-control.horizontal .segment-btn {
 			padding: 0.45rem 0.3rem;
 			gap: 4px;

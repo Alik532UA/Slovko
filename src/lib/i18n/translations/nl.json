@@ -30,7 +30,7 @@
 		"flowTimerToggle": "Timer pauzeren of hervatten",
 		"flowDuration": "Sessieduur",
 		"flowDirection": "Vertaalrichting",
-		"flowAutoSpeak": "Antwoord automatisch uitspreken",
+		"flowAutoSpeak": "Leertaal automatisch uitspreken",
 		"flowSaveExtra": "Zin opslaan voor extra studie"
 	},
 	"errors": {
@@ -539,7 +539,7 @@
 		"gotIt": "Begrepen"
 	},
 	"flow": {
-		"visualizeHint": "Stel je de situatie voor en spreek hardop",
+		"visualizeHint": "Stel je de situatie voor en spreek de vertaling hardop uit ({lang})",
 		"showAnswer": "Toon antwoord",
 		"repeat": "Herhalen",
 		"know": "Ik weet het",
@@ -549,8 +549,10 @@
 		"noTimer": "Geen timer",
 		"minutesShort": "{n} min",
 		"savedToExtra": "Toegevoegd aan «Extra studie»",
+		"removedFromExtra": "Verwijderd uit «Extra studie»",
 		"packFallbackHint": "Basiszinnen worden gebruikt voor dit taalpaar",
 		"finishSession": "Sessie beëindigen",
+		"continueSession": "Doorgaan",
 		"summaryTitle": "Sessie voltooid",
 		"summaryReviewed": "Geoefend",
 		"summaryKnown": "Zeker",

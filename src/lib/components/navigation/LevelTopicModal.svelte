@@ -84,6 +84,11 @@
 		} else {
 			selectedIds = [];
 		}
+
+		if (settingsStore.value.interactionMode !== "flow" && tenseQuantity === "many") {
+			tenseQuantity = "3";
+			settingsStore.setTenseQuantity("3");
+		}
 	});
 
 	function toggleId(id: string) {
@@ -102,24 +107,16 @@
 	}
 
 	function updateId(id: string, action: "add" | "remove" | "clear") {
-		if (action === "add") {
-			selectedIds = [...selectedIds, id];
-		} else if (action === "remove") {
+		if (action === "add") selectedIds = [...selectedIds, id];
+		else if (action === "remove") {
 			const idx = selectedIds.indexOf(id);
 			if (idx !== -1) {
 				const newIds = [...selectedIds];
 				newIds.splice(idx, 1);
 				selectedIds = newIds;
 			}
-		} else if (action === "clear") {
-			selectedIds = selectedIds.filter((i) => i !== id);
-		}
-
-		// Sync with store for real-time updates if needed, 
-		// but startLearning also does this.
-		if (activeTab === "playlists") {
-			settingsStore.setPlaylist(selectedIds);
-		}
+		} else if (action === "clear") selectedIds = selectedIds.filter((i) => i !== id);
+		if (activeTab === "playlists") settingsStore.setPlaylist(selectedIds);
 	}
 
 	function toggleForm(form: TenseForm) {
@@ -144,6 +141,10 @@
 
 	function setInteractionMode(mode: InteractionMode) {
 		settingsStore.setInteractionMode(mode);
+		if (mode !== "flow" && tenseQuantity === "many") {
+			tenseQuantity = "3";
+			settingsStore.setTenseQuantity("3");
+		}
 		if (mode === "swipe" && ["phrases", "tenses", "playlists"].includes(activeTab)) {
 			navigationState.setTab("levels");
 		} else if (mode === "flow" && ["levels", "topics"].includes(activeTab)) {

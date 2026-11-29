@@ -48,9 +48,7 @@
 
 	const isSavedExtra = $derived(
 		flowSessionStore.currentCard !== null &&
-			flowSessionStore.savedExtraIds.includes(
-				flowSessionStore.currentCard.item.id,
-			),
+			flowSessionStore.isItemInExtra(flowSessionStore.currentCard.item),
 	);
 
 	async function initializeDeck(data: GameData) {
@@ -157,6 +155,7 @@
 			stats={flowSessionStore.stats}
 			accuracy={flowSessionStore.accuracy}
 			elapsedSeconds={flowSessionStore.elapsedSeconds}
+			isTimerEnabled={flowSessionStore.isTimerEnabled}
 			onExtend={() => flowSessionStore.extendSession(5)}
 			onRestart={() => flowSessionStore.restartSession()}
 			onChangeTopic={() => navigationState.openModal("levels")}
@@ -215,7 +214,10 @@
 					onrepeat={() => flowSessionStore.markRepeat()}
 					onknow={() => flowSessionStore.markKnown()}
 					onsaveextra={() =>
-						flowSessionStore.saveCurrentToExtra($_("flow.savedToExtra"))}
+						flowSessionStore.toggleCurrentInExtra(
+							$_("flow.savedToExtra"),
+							$_("flow.removedFromExtra"),
+						)}
 				/>
 			</div>
 		{/key}

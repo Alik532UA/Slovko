@@ -30,7 +30,7 @@
 		"flowTimerToggle": "Wstrzymaj lub wznów stoper",
 		"flowDuration": "Czas trwania sesji",
 		"flowDirection": "Kierunek tłumaczenia",
-		"flowAutoSpeak": "Automatyczne czytanie odpowiedzi",
+		"flowAutoSpeak": "Automatyczne czytanie języka nauki",
 		"flowSaveExtra": "Zapisz zdanie do dodatkowej nauki"
 	},
 	"errors": {
@@ -539,7 +539,7 @@
 		"gotIt": "Rozumiem"
 	},
 	"flow": {
-		"visualizeHint": "Wyobraź sobie sytuację i powiedz na głos",
+		"visualizeHint": "Wyobraź sobie sytuację i powiedz tłumaczenie na głos ({lang})",
 		"showAnswer": "Pokaż odpowiedź",
 		"repeat": "Powtórz",
 		"know": "Znam",
@@ -549,8 +549,10 @@
 		"noTimer": "Bez limitu czasu",
 		"minutesShort": "{n} min",
 		"savedToExtra": "Dodano do «Dodatkowej nauki»",
+		"removedFromExtra": "Usunięto z «Dodatkowej nauki»",
 		"packFallbackHint": "Dla tej pary językowej używane są podstawowe zdania",
 		"finishSession": "Zakończ sesję",
+		"continueSession": "Kontynuuj",
 		"summaryTitle": "Sesja zakończona",
 		"summaryReviewed": "Przećwiczono",
 		"summaryKnown": "Pewnie",

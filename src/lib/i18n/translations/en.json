@@ -30,7 +30,7 @@
 		"flowTimerToggle": "Pause or resume timer",
 		"flowDuration": "Session duration",
 		"flowDirection": "Translation direction",
-		"flowAutoSpeak": "Auto-speak answer",
+		"flowAutoSpeak": "Auto-speak learning language",
 		"flowSaveExtra": "Save sentence to extra practice"
 	},
 	"errors": {
@@ -539,7 +539,7 @@
 		"gotIt": "Got it"
 	},
 	"flow": {
-		"visualizeHint": "Picture the scene and say it aloud",
+		"visualizeHint": "Picture the scene and say the translation aloud ({lang})",
 		"showAnswer": "Show answer",
 		"repeat": "Repeat",
 		"know": "Know",
@@ -549,8 +549,10 @@
 		"noTimer": "No timer",
 		"minutesShort": "{n} min",
 		"savedToExtra": "Added to Extra practice",
+		"removedFromExtra": "Removed from Extra practice",
 		"packFallbackHint": "Using base sentences for this language pair",
 		"finishSession": "Finish session",
+		"continueSession": "Continue",
 		"summaryTitle": "Session complete",
 		"summaryReviewed": "Practiced",
 		"summaryKnown": "Confident",

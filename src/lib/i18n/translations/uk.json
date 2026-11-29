@@ -30,7 +30,7 @@
 		"flowTimerToggle": "Пауза або продовження таймера",
 		"flowDuration": "Тривалість сесії",
 		"flowDirection": "Напрямок перекладу",
-		"flowAutoSpeak": "Автоматичне озвучення відповіді",
+		"flowAutoSpeak": "Автоматичне озвучення мови вивчення",
 		"flowSaveExtra": "Зберегти речення в додаткове вивчення"
 	},
 	"errors": {
@@ -539,7 +539,7 @@
 		"gotIt": "Зрозуміло"
 	},
 	"flow": {
-		"visualizeHint": "Уявіть ситуацію й промовте вголос",
+		"visualizeHint": "Уявіть ситуацію й промовте переклад вголос ({lang})",
 		"showAnswer": "Показати відповідь",
 		"repeat": "Повторити",
 		"know": "Знаю",
@@ -549,8 +549,10 @@
 		"noTimer": "Без таймера",
 		"minutesShort": "{n} хв",
 		"savedToExtra": "Додано в «Додаткове вивчення»",
+		"removedFromExtra": "Видалено з «Додаткового вивчення»",
 		"packFallbackHint": "Для цієї мовної пари використовуються базові речення",
 		"finishSession": "Завершити сесію",
+		"continueSession": "Продовжити",
 		"summaryTitle": "Сесію завершено",
 		"summaryReviewed": "Опрацьовано",
 		"summaryKnown": "Впевнено",

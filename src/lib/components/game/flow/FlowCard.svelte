@@ -3,6 +3,7 @@
 	import { fade } from "svelte/transition";
 	import { Bookmark, Check, EyeOff, RotateCcw, Volume2 } from "lucide-svelte";
 	import { speakText } from "$lib/services/speechService";
+	import { LANGUAGE_NAMES } from "$lib/types/index";
 	import type { FlowCardInstance } from "$lib/services/flow/flowPackSchema";
 
 	interface Props {
@@ -67,7 +68,9 @@
 
 		{#if !isRevealed}
 			<div class="prompt-stage" in:fade={{ duration: 150 }}>
-				<p class="visualize-hint" data-testid="flow-visualize-hint">{$_("flow.visualizeHint")}</p>
+				<p class="visualize-hint" data-testid="flow-visualize-hint">
+					{$_("flow.visualizeHint", { values: { lang: LANGUAGE_NAMES[card.answerLanguage] } })}
+				</p>
 				<button type="button" class="reveal-btn" onclick={onreveal} data-testid="flow-reveal-btn">
 					{$_("flow.showAnswer")}
 				</button>

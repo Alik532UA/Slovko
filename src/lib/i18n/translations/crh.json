@@ -30,7 +30,7 @@
 		"flowTimerToggle": "Taymerni toqtatuv ya da devam etüv",
 		"flowDuration": "Sessiya müddeti",
 		"flowDirection": "Tercime yönelişi",
-		"flowAutoSpeak": "Cevapnı avtomatik seslendirüv",
+		"flowAutoSpeak": "Ögrenilgen tilni avtomatik seslendirüv",
 		"flowSaveExtra": "Cümleni ilâve ögrenüvge saqlav"
 	},
 	"errors": {
@@ -539,7 +539,7 @@
 		"gotIt": "Añlayışlı"
 	},
 	"flow": {
-		"visualizeHint": "Vaziyetni tasavur etiñiz ve sesnen aytıñız",
+		"visualizeHint": "Vaziyetni tasavur etiñiz ve tercimeni sesnen aytıñız ({lang})",
 		"showAnswer": "Cevapnı köster",
 		"repeat": "Tekrarlamaq",
 		"know": "Bilem",
@@ -549,8 +549,10 @@
 		"noTimer": "Taymersiz",
 		"minutesShort": "{n} daq",
 		"savedToExtra": "«İlaveten» cedveline qoşuldı",
+		"removedFromExtra": "«İlaveten» cedvelinden çıqarıldı",
 		"packFallbackHint": "Bu til çifti içün temel cümleler qullanıla",
 		"finishSession": "Sessiyanı bitirmek",
+		"continueSession": "Devam etmek",
 		"summaryTitle": "Sessiya tamamlandı",
 		"summaryReviewed": "Baqıldı",
 		"summaryKnown": "Emin",

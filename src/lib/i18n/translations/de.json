@@ -30,7 +30,7 @@
 		"flowTimerToggle": "Timer pausieren oder fortsetzen",
 		"flowDuration": "Sitzungsdauer",
 		"flowDirection": "Übersetzungsrichtung",
-		"flowAutoSpeak": "Antwort automatisch vorlesen",
+		"flowAutoSpeak": "Lernsprache automatisch vorlesen",
 		"flowSaveExtra": "Satz zum zusätzlichen Lernen speichern"
 	},
 	"errors": {
@@ -539,7 +539,7 @@
 		"gotIt": "Verstanden"
 	},
 	"flow": {
-		"visualizeHint": "Stell dir die Szene vor und sprich laut",
+		"visualizeHint": "Stell dir die Szene vor und sprich die Übersetzung laut aus ({lang})",
 		"showAnswer": "Antwort zeigen",
 		"repeat": "Wiederholen",
 		"know": "Weiß ich",
@@ -549,8 +549,10 @@
 		"noTimer": "Kein Timer",
 		"minutesShort": "{n} Min",
 		"savedToExtra": "Zu „Zusätzliches Lernen“ hinzugefügt",
+		"removedFromExtra": "Aus „Zusätzliches Lernen“ entfernt",
 		"packFallbackHint": "Für dieses Sprachpaar werden Basissätze verwendet",
 		"finishSession": "Sitzung beenden",
+		"continueSession": "Fortsetzen",
 		"summaryTitle": "Sitzung abgeschlossen",
 		"summaryReviewed": "Geübt",
 		"summaryKnown": "Sicher",
