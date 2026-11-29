@@ -168,7 +168,9 @@ describe("FlowSessionStore - session extension, toggle extra, and smart speech",
 
 		flowSessionStore.startSession([packItem]);
 		expect(speakText).toHaveBeenCalledTimes(1);
-		expect(speakText).toHaveBeenCalledWith("I sleep", "en");
+		expect(speakText).toHaveBeenCalledWith("I sleep", "en", {
+			silentOnError: true,
+		});
 
 		vi.clearAllMocks();
 		flowSessionStore.reveal();
@@ -184,7 +186,9 @@ describe("FlowSessionStore - session extension, toggle extra, and smart speech",
 
 		flowSessionStore.reveal();
 		expect(speakText).toHaveBeenCalledTimes(1);
-		expect(speakText).toHaveBeenCalledWith("I sleep", "en");
+		expect(speakText).toHaveBeenCalledWith("I sleep", "en", {
+			silentOnError: true,
+		});
 	});
 
 	it("markKnown і markRepeat викликають stopSpeech при переході", () => {

@@ -85,7 +85,7 @@ class FlowSessionStore {
 			!this.isCompleted &&
 			card.promptLanguage === this.getLearningLanguage(card)
 		) {
-			speakText(card.promptText, card.promptLanguage);
+			speakText(card.promptText, card.promptLanguage, { silentOnError: true });
 		}
 	}
 
@@ -155,7 +155,7 @@ class FlowSessionStore {
 			this.settings.autoSpeakAnswer &&
 			card.answerLanguage === this.getLearningLanguage(card)
 		) {
-			speakText(card.answerText, card.answerLanguage);
+			speakText(card.answerText, card.answerLanguage, { silentOnError: true });
 		}
 	}
 

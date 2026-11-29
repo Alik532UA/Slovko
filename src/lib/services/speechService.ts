@@ -58,7 +58,11 @@ export function findBestVoice(availableVoices: SpeechSynthesisVoice[], lang: str
 	return availableVoices.find(v => normalizeLocale(v.lang).startsWith(lang));
 }
 
-export function speakText(text: string, lang: string): void {
+export function speakText(
+	text: string,
+	lang: string,
+	options?: { silentOnError?: boolean },
+): void {
 	if (!browser || !window.speechSynthesis) return;
 
 	const ss = window.speechSynthesis;
@@ -106,7 +110,11 @@ export function speakText(text: string, lang: string): void {
 	currentUtterance.onerror = (e) => {
 		if (e.error !== 'interrupted' && e.error !== 'canceled') {
 			logService.error("ui", "Speech error", { error: e.error });
-			if (e.error === 'synthesis-failed' && !hasShownSpeechError) {
+			if (
+				!options?.silentOnError &&
+				e.error === "synthesis-failed" &&
+				!hasShownSpeechError
+			) {
 				hasShownSpeechError = true;
 				
 				import('svelte/store').then(({ get }) => {
