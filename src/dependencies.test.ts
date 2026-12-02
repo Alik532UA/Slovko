@@ -251,7 +251,7 @@ describe("залежності", () => {
 		// (CI-CD-AND-TOOLS-v9 § 1.15, `CI-THIRD-PARTY-OUTAGE`): голий крок падає й
 		// тоді, коли ліг реєстр npm. Область звуження від цього не змінилася — вона
 		// просто переїхала в скрипт, і саме там її тепер і видно.
-		const workflows = ["deploy.yml", "deploy-dev.yml"]
+		const workflows = ["deploy.yml", "deploy-dev.yml", "deps-audit.yml"]
 			.map((file) =>
 				readFileSync(join(ROOT, ".github/workflows", file), "utf-8"),
 			)
