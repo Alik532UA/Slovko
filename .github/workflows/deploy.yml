@@ -44,7 +44,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: "npm"
 
       # Емулятори Firestore і Realtime Database — java-процеси. Без цього кроку
@@ -106,7 +106,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
 
       # У PR правила НЕ викладаються: гейт там має перевіряти, а не міняти
       # бойову базу. Умова саме на подію, а не на гілку: `pull_request` із гілки
@@ -179,7 +179,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: "npm"
 
       - name: Install dependencies
