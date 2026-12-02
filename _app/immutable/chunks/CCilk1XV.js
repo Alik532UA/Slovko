@@ -1,0 +1,25 @@
+var e=`﻿{
+	"accommodation": "Unterkunft",
+	"accommodation_living": "Unterkunft",
+	"accommodation_yerleme": "Unterkunft",
+	"arrival": "Ankunft",
+	"backpack": "Rucksack",
+	"baggage": "Gepäck",
+	"brochure": "Broschüre",
+	"cabin": "Flugzeugkabine",
+	"cabin_plane": "Flugzeugkabine",
+	"cabin_ship": "Kabine",
+	"customs": "Zoll",
+	"departure": "Abfahrt",
+	"emergency": "Notfall",
+	"expedition": "Expedition",
+	"ferry": "Fähre",
+	"hostel": "Hostel",
+	"reservation": "Reservierung",
+	"sightseeing": "Besichtigung",
+	"souvenir": "Souvenir",
+	"suitcase": "Koffer",
+	"timetable": "Fahrplan",
+	"voyage": "Seereise"
+}
+`;export{e as default};
