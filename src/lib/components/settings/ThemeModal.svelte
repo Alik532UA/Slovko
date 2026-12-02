@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import type { AppTheme } from "$lib/types/index";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import type { AppTheme } from "#lib/types/index.ts";
 	import { Check } from "lucide-svelte";
 	import { _ } from "svelte-i18n";
 	import BaseModal from "../ui/BaseModal.svelte";

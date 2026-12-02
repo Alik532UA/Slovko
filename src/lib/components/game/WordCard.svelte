@@ -4,8 +4,8 @@
 	 * SoC: тільки відображення та передача подій
 	 * Підтримка транскрипції та озвучування
 	 */
-	import type { ActiveCard } from "$lib/types/index";
-	import { speakText } from "$lib/services/speechService";
+	import type { ActiveCard } from "#lib/types/index.ts";
+	import { speakText } from "#lib/services/speechService.ts";
 	import { untrack, type Snippet } from "svelte";
 
 	interface Props {
@@ -61,10 +61,7 @@
 	});
 
 	function isInteractable(): boolean {
-		return (
-			card.status !== "correct" &&
-			card.status !== "wrong"
-		);
+		return card.status !== "correct" && card.status !== "wrong";
 	}
 
 	function handlePointerDown(e: PointerEvent) {
@@ -131,11 +128,7 @@
 			return;
 		}
 
-		if (
-			card.status === "correct" ||
-			card.status === "wrong"
-		)
-			return;
+		if (card.status === "correct" || card.status === "wrong") return;
 
 		onclick();
 	}
@@ -157,7 +150,9 @@
 	onpointerleave={handlePointerLeave}
 	oncontextmenu={handleContextMenu}
 	onclick={handleClick}
-	aria-label="{text}{transcription && showTranscription ? `, ${transcription}` : ''}"
+	aria-label="{text}{transcription && showTranscription
+		? `, ${transcription}`
+		: ''}"
 	aria-current={card.status === "selected" ? "true" : undefined}
 	aria-disabled={card.status === "correct" || card.status === "wrong"}
 	data-testid={testid || `word-card-${card.id}`}
@@ -278,7 +273,8 @@
 	}
 
 	@keyframes selectedPulse {
-		0%, 100% {
+		0%,
+		100% {
 			transform: scale(1) translateZ(0);
 			box-shadow: 0 0 5px rgba(var(--accent-rgb), 0.2);
 		}
@@ -336,11 +332,22 @@
 	}
 
 	@keyframes shake {
-		0%, 100% { transform: translateX(0); }
-		20% { transform: translateX(-8px); }
-		40% { transform: translateX(8px); }
-		60% { transform: translateX(-6px); }
-		80% { transform: translateX(6px); }
+		0%,
+		100% {
+			transform: translateX(0);
+		}
+		20% {
+			transform: translateX(-8px);
+		}
+		40% {
+			transform: translateX(8px);
+		}
+		60% {
+			transform: translateX(-6px);
+		}
+		80% {
+			transform: translateX(6px);
+		}
 	}
 
 	@media (max-width: 480px) {
@@ -349,7 +356,9 @@
 			padding: 0.2rem;
 			gap: 0.1rem;
 		}
-		.word-text { font-size: clamp(0.8rem, 4vw, 1rem); }
+		.word-text {
+			font-size: clamp(0.8rem, 4vw, 1rem);
+		}
 	}
 
 	@media (max-height: 600px) {

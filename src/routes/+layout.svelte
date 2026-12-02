@@ -3,38 +3,42 @@
 	 * Root Layout — Ініціалізація i18n та глобальні стилі
 	 */
 	import { onMount } from "svelte";
-	import { initializeI18n } from "$lib/i18n/init";
-	import { dictionaryReady } from "$lib/i18n/dictionaryReady";
+	import { initializeI18n } from "#lib/i18n/init.ts";
+	import { dictionaryReady } from "#lib/i18n/dictionaryReady.ts";
 	import { _, isLoading, locale } from "svelte-i18n";
 	import { Check } from "lucide-svelte";
-	import { checkForUpdates } from "$lib/services/versionService";
-	import { versionStore } from "$lib/controllers/VersionStore.svelte";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import UpdateNotification from "$lib/components/navigation/UpdateNotification.svelte";
-	import NetworkIndicator from "$lib/components/ui/NetworkIndicator.svelte";
-	import ToastContainer from "$lib/components/ui/ToastContainer.svelte";
-	import InteractionSystem from "$lib/components/interaction/InteractionSystem.svelte";
-	import MigrationOverlay from "$lib/components/ui/MigrationOverlay.svelte";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
-	import { logService } from "$lib/services/logService.svelte";
-	import { unregisterOwnServiceWorkers } from "$lib/services/ownScope";
-	import LogCopyButton from "$lib/components/debug/LogCopyButton.svelte";
-	import JsonLd from "$lib/components/seo/JsonLd.svelte";
-	import { initGA, trackPageView, trackEvent } from "$lib/services/analytics";
-	import { webVitals } from "$lib/controllers/webVitals.svelte";
+	import { checkForUpdates } from "#lib/services/versionService.ts";
+	import { versionStore } from "#lib/controllers/VersionStore.svelte.ts";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import UpdateNotification from "#lib/components/navigation/UpdateNotification.svelte";
+	import NetworkIndicator from "#lib/components/ui/NetworkIndicator.svelte";
+	import ToastContainer from "#lib/components/ui/ToastContainer.svelte";
+	import InteractionSystem from "#lib/components/interaction/InteractionSystem.svelte";
+	import MigrationOverlay from "#lib/components/ui/MigrationOverlay.svelte";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
+	import { unregisterOwnServiceWorkers } from "#lib/services/ownScope.ts";
+	import LogCopyButton from "#lib/components/debug/LogCopyButton.svelte";
+	import JsonLd from "#lib/components/seo/JsonLd.svelte";
+	import {
+		initGA,
+		trackPageView,
+		trackEvent,
+	} from "#lib/services/analytics.ts";
+	import { webVitals } from "#lib/controllers/webVitals.svelte.ts";
 	import { page } from "$app/state";
-	import { isHiddenRoute } from "$lib/config/hiddenRoutes";
-	import { navigationState } from "$lib/controllers/NavigationState.svelte";
-	import { acceptsShortcut } from "$lib/services/keyboard";
-	import type { AppTheme } from "$lib/types/index";
-	import { migrateStorageKeys } from "$lib/utils/storageMigration";
-	import SpeechErrorModal from "$lib/components/ui/SpeechErrorModal.svelte";
+	import { isHiddenRoute } from "#lib/config/hiddenRoutes.ts";
+	import { navigationState } from "#lib/controllers/NavigationState.svelte.ts";
+	import { acceptsShortcut } from "#lib/services/keyboard.ts";
+	import type { AppTheme } from "#lib/types/index.ts";
+	import { migrateStorageKeys } from "#lib/utils/storageMigration.ts";
+	import SpeechErrorModal from "#lib/components/ui/SpeechErrorModal.svelte";
 
 	import "../app.css";
 
 	// Services Context Setup
-	import { gameController } from "$lib/services/gameController";
-	import { setGameController } from "$lib/config/gameContext";
+	import { gameController } from "#lib/services/gameController.ts";
+	import { setGameController } from "#lib/config/gameContext.ts";
 	setGameController(gameController);
 
 	let { children } = $props();
@@ -126,8 +130,8 @@
 		}
 	}
 
-	import { dev } from "$app/environment";
-	import { base } from "$app/paths";
+	import { dev } from "$app/env";
+	import { resolve } from "$app/paths";
 
 	const trackableTestIds = [
 		"donate-btn",
@@ -155,7 +159,11 @@
 		const onRejection = (event: PromiseRejectionEvent) =>
 			logService.error("app", "Unhandled promise rejection", event.reason);
 		const onWindowError = (event: ErrorEvent) =>
-			logService.error("app", `${event.message} at ${event.filename}:${event.lineno}`, event.error);
+			logService.error(
+				"app",
+				`${event.message} at ${event.filename}:${event.lineno}`,
+				event.error,
+			);
 		window.addEventListener("unhandledrejection", onRejection);
 		window.addEventListener("error", onWindowError);
 
@@ -273,7 +281,7 @@
 			if (!dev && "serviceWorker" in navigator) {
 				let isInitialInstall = false;
 				const registration = await navigator.serviceWorker.register(
-					`${base}/service-worker.js`,
+					`${resolve("/")}service-worker.js`,
 				);
 
 				// Якщо controller null при реєстрації, це перше завантаження (або після unregistered)
@@ -614,23 +622,38 @@
 	{@render children()}
 
 	{#if !settingsStore.value.hasCompletedOnboarding}
-		{#await import("$lib/components/onboarding/OnboardingModal.svelte") then { default: OnboardingModal }}<OnboardingModal />{/await}
+		{#await import("#lib/components/onboarding/OnboardingModal.svelte") then { default: OnboardingModal }}<OnboardingModal
+			/>{/await}
 	{/if}
 
 	{@const activeModal = page.url.searchParams.get("modal")}
 
 	{#if activeModal === "levels"}
-		{#await import("$lib/components/navigation/LevelTopicModal.svelte") then { default: LevelTopicModal }}<LevelTopicModal onclose={() => navigationState.closeModal()} />{/await}
+		{#await import("#lib/components/navigation/LevelTopicModal.svelte") then { default: LevelTopicModal }}<LevelTopicModal
+				onclose={() => navigationState.closeModal()}
+			/>{/await}
 	{:else if activeModal === "languages"}
-		{#await import("$lib/components/settings/LanguageSettings.svelte") then { default: LanguageSettings }}<LanguageSettings onclose={() => navigationState.closeModal()} />{/await}
+		{#await import("#lib/components/settings/LanguageSettings.svelte") then { default: LanguageSettings }}<LanguageSettings
+				onclose={() => navigationState.closeModal()}
+			/>{/await}
 	{:else if activeModal === "about"}
-		{#await import("$lib/components/settings/AboutModal.svelte") then { default: AboutModal }}<AboutModal onclose={() => navigationState.closeModal()} />{/await}
+		{#await import("#lib/components/settings/AboutModal.svelte") then { default: AboutModal }}<AboutModal
+				onclose={() => navigationState.closeModal()}
+			/>{/await}
 	{:else if activeModal === "themes"}
-		{#await import("$lib/components/settings/ThemeModal.svelte") then { default: ThemeModal }}<ThemeModal onclose={() => navigationState.closeModal()} />{/await}
+		{#await import("#lib/components/settings/ThemeModal.svelte") then { default: ThemeModal }}<ThemeModal
+				onclose={() => navigationState.closeModal()}
+			/>{/await}
 	{:else if activeModal === "stats"}
-		{#await import("$lib/components/settings/StatsModal.svelte") then { default: StatsModal }}<StatsModal initialTab={page.url.searchParams.get("tab") as "leaderboard" | "stats"} onclose={() => navigationState.closeModal()} />{/await}
+		{#await import("#lib/components/settings/StatsModal.svelte") then { default: StatsModal }}<StatsModal
+				initialTab={page.url.searchParams.get("tab") as "leaderboard" | "stats"}
+				onclose={() => navigationState.closeModal()}
+			/>{/await}
 	{:else if activeModal === "profile"}
-		{#await import("$lib/components/settings/ProfileModal.svelte") then { default: ProfileModal }}<ProfileModal initialTab={page.url.searchParams.get("tab") as "friends" | "account"} onclose={() => navigationState.closeModal()} />{/await}
+		{#await import("#lib/components/settings/ProfileModal.svelte") then { default: ProfileModal }}<ProfileModal
+				initialTab={page.url.searchParams.get("tab") as "friends" | "account"}
+				onclose={() => navigationState.closeModal()}
+			/>{/await}
 	{/if}
 
 	<ToastContainer />

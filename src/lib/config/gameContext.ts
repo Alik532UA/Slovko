@@ -1,5 +1,5 @@
 ﻿import { setContext, getContext } from "svelte";
-import type { GameController } from "$lib/services/gameController";
+import type { GameController } from "#lib/services/gameController.ts";
 
 const GAME_CONTROLLER_KEY = Symbol("GAME_CONTROLLER");
 

@@ -67,8 +67,14 @@
 
 	<div class="user-info">
 		{#if isEditingName}
-			<div class="edit-name-wrapper" role="group" aria-labelledby="edit-name-title">
-				<h3 id="edit-name-title" class="sr-only">{$_("profile.editNameTitle")}</h3>
+			<div
+				class="edit-name-wrapper"
+				role="group"
+				aria-labelledby="edit-name-title"
+			>
+				<h3 id="edit-name-title" class="sr-only">
+					{$_("profile.editNameTitle")}
+				</h3>
 				<!--
 					`maxlength` замість повідомлення про помилку: межу видно з
 					самого поля, а сказати про неї після натиску «зберегти»

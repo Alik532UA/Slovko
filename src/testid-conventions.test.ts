@@ -16,19 +16,61 @@ import { join } from "node:path";
 
 const CANON = new Set([
 	// інтерактивні
-	"btn", "link", "input", "textarea", "checkbox", "radio", "select", "toggle", "slider", "option",
+	"btn",
+	"link",
+	"input",
+	"textarea",
+	"checkbox",
+	"radio",
+	"select",
+	"toggle",
+	"slider",
+	"option",
 	// форми
-	"form", "fieldset", "label", "error", "hint",
+	"form",
+	"fieldset",
+	"label",
+	"error",
+	"hint",
 	// оверлеї
-	"modal", "drawer", "backdrop", "overlay", "tooltip", "toast",
+	"modal",
+	"drawer",
+	"backdrop",
+	"overlay",
+	"tooltip",
+	"toast",
 	// структура
-	"card", "list", "item", "row", "cell", "tabs", "tab", "panel",
-	"section", "header", "footer", "nav", "banner", "menu", "toolbar", "container",
+	"card",
+	"list",
+	"item",
+	"row",
+	"cell",
+	"tabs",
+	"tab",
+	"panel",
+	"section",
+	"header",
+	"footer",
+	"nav",
+	"banner",
+	"menu",
+	"toolbar",
+	"container",
 	// медіа
-	"icon", "img",
+	"icon",
+	"img",
 	// read-only контент
-	"title", "text", "message", "warning", "value", "count", "status",
-	"badge", "progress", "spinner", "skeleton"
+	"title",
+	"text",
+	"message",
+	"warning",
+	"value",
+	"count",
+	"status",
+	"badge",
+	"progress",
+	"spinner",
+	"skeleton",
 ]);
 
 /**
@@ -58,14 +100,17 @@ const BANNED_AS_TYPE: Record<string, string> = {
 	popup: "modal",
 	step: "item",
 	dot: "item | badge",
-	subtab: "tab"
+	subtab: "tab",
 };
 
 /**
  * Заборонено в будь-якій позиції: щойно в проєкті співіснують `-btn` і
  * `-button`, кожен локатор стає здогадкою про те, який з двох обрав автор.
  */
-const BANNED_ANYWHERE: Record<string, string> = { button: "btn", buttons: "btn | toolbar" };
+const BANNED_ANYWHERE: Record<string, string> = {
+	button: "btn",
+	buttons: "btn | toolbar",
+};
 
 /**
  * Легасі-id, що чекають на міграцію (§ 1.10). Список тільки скорочується.
@@ -83,7 +128,7 @@ const LEGACY_ALLOWED = new Set<string>([]);
  */
 const ALLOWED_DUPLICATES = new Set<string>([
 	// Одна й та сама кнопка «назад» у гілках google-акаунта і звичайної форми.
-	'change-password-back-btn'
+	"change-password-back-btn",
 	// Кроків інструкції встановлення тут більше немає: доти вони стояли по гілці на
 	// платформу, а тепер їх малює один цикл із даних (`services/pwa/installGuide.ts`).
 ]);
@@ -119,10 +164,14 @@ function collect(): { id: string; file: string }[] {
 	const found: { id: string; file: string }[] = [];
 	for (const file of svelteFiles("src")) {
 		const text = markupOnly(readFileSync(file, "utf8"));
-		const re = /data-testid=(?:"([^"]*)"|\{`([^`]*)`\}|\{"([^"]*)"\}|\{'([^']*)'\})/g;
+		const re =
+			/data-testid=(?:"([^"]*)"|\{`([^`]*)`\}|\{"([^"]*)"\}|\{'([^']*)'\})/g;
 		let m: RegExpExecArray | null;
 		while ((m = re.exec(text))) {
-			found.push({ id: m[1] ?? m[2] ?? m[3] ?? m[4], file: file.replace(/\\/g, "/") });
+			found.push({
+				id: m[1] ?? m[2] ?? m[3] ?? m[4],
+				file: file.replace(/\\/g, "/"),
+			});
 		}
 	}
 	return found;
@@ -135,12 +184,19 @@ function collect(): { id: string; file: string }[] {
  * цілком правильний id.
  */
 const segmentsOf = (id: string) =>
-	id.replace(/\$?\{[^}]*\}/g, `-${DYNAMIC}-`).split("-").filter(Boolean);
+	id
+		.replace(/\$?\{[^}]*\}/g, `-${DYNAMIC}-`)
+		.split("-")
+		.filter(Boolean);
 
 /** Останній сегмент, що не є динамічним чи числовим дискримінатором. */
 function typeSegment(id: string): string {
 	const segs = segmentsOf(id);
-	while (segs.length && (segs.at(-1) === DYNAMIC || /^\d+$/.test(segs.at(-1) as string))) segs.pop();
+	while (
+		segs.length &&
+		(segs.at(-1) === DYNAMIC || /^\d+$/.test(segs.at(-1) as string))
+	)
+		segs.pop();
 	return segs.at(-1) ?? "";
 }
 
@@ -155,7 +211,10 @@ describe("data-testid conventions (v8)", () => {
 	it("не вживає заборонених слів у позиції типу (§ 1.4)", () => {
 		const bad = checked
 			.filter(({ id }) => typeSegment(id) in BANNED_AS_TYPE)
-			.map(({ id, file }) => `${id}  (${file}) — «${typeSegment(id)}» → ${BANNED_AS_TYPE[typeSegment(id)]}`);
+			.map(
+				({ id, file }) =>
+					`${id}  (${file}) — «${typeSegment(id)}» → ${BANNED_AS_TYPE[typeSegment(id)]}`,
+			);
 		expect(bad, `Заборонений тип:\n${bad.join("\n")}`).toEqual([]);
 	});
 
@@ -163,7 +222,10 @@ describe("data-testid conventions (v8)", () => {
 		const bad = checked
 			.filter(({ id }) => segmentsOf(id).some((s) => s in BANNED_ANYWHERE))
 			.map(({ id, file }) => `${id}  (${file}) — «button» → btn`);
-		expect(bad, `Заборонене слово в будь-якій позиції:\n${bad.join("\n")}`).toEqual([]);
+		expect(
+			bad,
+			`Заборонене слово в будь-якій позиції:\n${bad.join("\n")}`,
+		).toEqual([]);
 	});
 
 	it("кожен testid має канонічний тип (§ 1.3)", () => {
@@ -190,13 +252,16 @@ describe("data-testid conventions (v8)", () => {
 		for (const file of svelteFiles("src")) {
 			const text = markupOnly(readFileSync(file, "utf8"));
 			// Тег і його атрибути до `data-testid`; `[^>]*?` не перетинає межу тегу.
-			const re = /<([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?data-testid=(?:"([^"]*)"|\{`([^`]*)`\})/g;
+			const re =
+				/<([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?data-testid=(?:"([^"]*)"|\{`([^`]*)`\})/g;
 			let m: RegExpExecArray | null;
 			while ((m = re.exec(text))) {
 				const tag = m[1].toLowerCase();
 				const id = m[2] ?? m[3];
 				if (typeSegment(id) === "label" && tag !== "label") {
-					bad.push(`${id}  (<${tag}> у ${file.replace(/\\/g, "/")}) — тип за змістом: -title / -text / -message / -status / -value`);
+					bad.push(
+						`${id}  (<${tag}> у ${file.replace(/\\/g, "/")}) — тип за змістом: -title / -text / -message / -status / -value`,
+					);
 				}
 			}
 		}
@@ -205,7 +270,9 @@ describe("data-testid conventions (v8)", () => {
 
 	it("тільки kebab-case ASCII (§ 1.2)", () => {
 		const bad = all
-			.filter(({ id }) => /[A-Z]|[Ѐ-ӿ]|--|^-|-$/.test(id.replace(/\$?\{[^}]*\}/g, DYNAMIC)))
+			.filter(({ id }) =>
+				/[A-Z]|[Ѐ-ӿ]|--|^-|-$/.test(id.replace(/\$?\{[^}]*\}/g, DYNAMIC)),
+			)
 			.map(({ id, file }) => `${id}  (${file})`);
 		expect(bad, `Порушення kebab-case:\n${bad.join("\n")}`).toEqual([]);
 	});

@@ -36,7 +36,9 @@
 	onMount(() => {
 		document.body.style.overflow = "hidden";
 		returnFocusTo =
-			document.activeElement instanceof HTMLElement ? document.activeElement : null;
+			document.activeElement instanceof HTMLElement
+				? document.activeElement
+				: null;
 		// Фокусуємо модалку при відкритті
 		modalEl?.focus();
 	});

@@ -1,7 +1,7 @@
 ﻿import { logService } from "./logService.svelte";
 import { progressStore } from "../controllers/ProgressStore.svelte";
 import { playlistStore } from "../controllers/PlaylistStore.svelte";
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import type { WordPair } from "../types";
 
 /**
@@ -48,7 +48,10 @@ export class GameFeedbackHandler {
 
 		try {
 			if (!this.audioContext) {
-				const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+				const AudioContextClass =
+					window.AudioContext ||
+					(window as unknown as { webkitAudioContext: typeof AudioContext })
+						.webkitAudioContext;
 				if (!AudioContextClass) return;
 				this.audioContext = new AudioContextClass();
 			}
@@ -56,16 +59,19 @@ export class GameFeedbackHandler {
 			const ctx = this.audioContext;
 			if (!ctx) return;
 
-			if (ctx.state === 'suspended') {
+			if (ctx.state === "suspended") {
 				ctx.resume();
 			}
 
 			const oscillator = ctx.createOscillator();
 			const gain = ctx.createGain();
 
-			oscillator.type = 'sine';
+			oscillator.type = "sine";
 			oscillator.frequency.setValueAtTime(523.25, ctx.currentTime); // До (C5)
-			oscillator.frequency.exponentialRampToValueAtTime(880.00, ctx.currentTime + 0.1); // Ля (A5)
+			oscillator.frequency.exponentialRampToValueAtTime(
+				880.0,
+				ctx.currentTime + 0.1,
+			); // Ля (A5)
 
 			gain.gain.setValueAtTime(volume, ctx.currentTime);
 			gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
@@ -87,7 +93,9 @@ export class GameFeedbackHandler {
 		if (browser && navigator.vibrate) {
 			try {
 				navigator.vibrate(pattern);
-			} catch (_e) { /* ignore */ }
+			} catch (_e) {
+				/* ignore */
+			}
 		}
 	}
 }

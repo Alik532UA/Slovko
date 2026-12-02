@@ -1,9 +1,9 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
 	import { RefreshCw, ShieldCheck, AlertTriangle } from "lucide-svelte";
-	import { applyUpdate, skipUpdate } from "$lib/services/versionService";
-	import { versionStore } from "$lib/controllers/VersionStore.svelte";
-	import { logService } from "$lib/services/logService.svelte";
+	import { applyUpdate, skipUpdate } from "#lib/services/versionService.ts";
+	import { versionStore } from "#lib/controllers/VersionStore.svelte.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import { fade, scale } from "svelte/transition";
 	import { onMount } from "svelte";
 
@@ -38,13 +38,19 @@
 
 	/** Ручна відмова — переносить на 5 днів */
 	function handlePostpone() {
-		logService.log("version", "User manually postponed the update (5-day delay activated).");
+		logService.log(
+			"version",
+			"User manually postponed the update (5-day delay activated).",
+		);
 		skipUpdate();
 	}
 
 	/** Тимчасове закриття — з'явиться знову при наступному релоаді */
 	function handleDismiss() {
-		logService.log("version", "Update notification dismissed temporarily (session-only).");
+		logService.log(
+			"version",
+			"Update notification dismissed temporarily (session-only).",
+		);
 		versionStore.setUpdate(false);
 	}
 
@@ -90,10 +96,19 @@
 	>
 		<div class="content">
 			<div class="header" data-testid="update-notification-header">
-				<AlertTriangle size={48} class="warning-icon" data-testid="update-notification-icon" />
+				<AlertTriangle
+					size={48}
+					class="warning-icon"
+					data-testid="update-notification-icon"
+				/>
 				<div class="message">
-					<span class="text" data-testid="update-notification-title">{$_("updateNotification.message")}</span>
-					<div class="version-info" data-testid="update-notification-versions-text">
+					<span class="text" data-testid="update-notification-title"
+						>{$_("updateNotification.message")}</span
+					>
+					<div
+						class="version-info"
+						data-testid="update-notification-versions-text"
+					>
 						<span class="version-tag">
 							{$_("updateNotification.yourVersion")}:
 							<b>{versionStore.currentVersion || "???"}</b>
@@ -105,7 +120,9 @@
 				</div>
 			</div>
 
-			<p class="warning-text" data-testid="update-notification-warning">{$_("updateNotification.warning")}</p>
+			<p class="warning-text" data-testid="update-notification-warning">
+				{$_("updateNotification.warning")}
+			</p>
 
 			<div class="actions">
 				<button
@@ -314,8 +331,13 @@
 	}
 
 	@keyframes pulse {
-		0%, 100% { opacity: 0.7; }
-		50% { opacity: 1; }
+		0%,
+		100% {
+			opacity: 0.7;
+		}
+		50% {
+			opacity: 1;
+		}
 	}
 
 	@keyframes spin {

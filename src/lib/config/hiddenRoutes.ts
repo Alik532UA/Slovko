@@ -21,5 +21,7 @@ export const HIDDEN_ROUTES: readonly string[] = ["beta-test-checklists"];
 
 /** Чи належить шлях (`/Slovko/beta-test-checklists/`) прихованому маршруту. */
 export function isHiddenRoute(pathname: string): boolean {
-	return HIDDEN_ROUTES.some((route) => pathname.replace(/\/+$/, "").endsWith(`/${route}`));
+	return HIDDEN_ROUTES.some((route) =>
+		pathname.replace(/\/+$/, "").endsWith(`/${route}`),
+	);
 }

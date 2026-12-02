@@ -235,7 +235,8 @@ const LOOKS_DISABLED =
  * Стан, який видно не лише оком. `{disabled}` — скорочення Svelte для
  * `disabled={disabled}`, і без нього перевірка оголосила б `Toggle` порушником.
  */
-const STATE_IS_MACHINE_READABLE = /\sdisabled(?=[\s=/>])|\{disabled\}|\saria-disabled=/;
+const STATE_IS_MACHINE_READABLE =
+	/\sdisabled(?=[\s=/>])|\{disabled\}|\saria-disabled=/;
 
 describe("клас «disabled» не буває єдиним носієм стану", () => {
 	const looksDisabled = buttons.filter((b) => LOOKS_DISABLED.test(b.tag));
@@ -250,13 +251,17 @@ describe("клас «disabled» не буває єдиним носієм ста
 
 	it("розбір відрізняє клас від атрибута", () => {
 		// Обидва боки пари під гейтом: зійдуться — і перевірка тихо помре.
-		expect(LOOKS_DISABLED.test('<button class:disabled={x}>')).toBe(true);
+		expect(LOOKS_DISABLED.test("<button class:disabled={x}>")).toBe(true);
 		expect(LOOKS_DISABLED.test('<button class="btn disabled">')).toBe(true);
-		expect(LOOKS_DISABLED.test('<button disabled={x}>')).toBe(false);
-		expect(STATE_IS_MACHINE_READABLE.test('<button disabled={x}>')).toBe(true);
-		expect(STATE_IS_MACHINE_READABLE.test('<button {disabled}>')).toBe(true);
-		expect(STATE_IS_MACHINE_READABLE.test('<button aria-disabled="true">')).toBe(true);
-		expect(STATE_IS_MACHINE_READABLE.test('<button class:disabled={x}>')).toBe(false);
+		expect(LOOKS_DISABLED.test("<button disabled={x}>")).toBe(false);
+		expect(STATE_IS_MACHINE_READABLE.test("<button disabled={x}>")).toBe(true);
+		expect(STATE_IS_MACHINE_READABLE.test("<button {disabled}>")).toBe(true);
+		expect(
+			STATE_IS_MACHINE_READABLE.test('<button aria-disabled="true">'),
+		).toBe(true);
+		expect(STATE_IS_MACHINE_READABLE.test("<button class:disabled={x}>")).toBe(
+			false,
+		);
 	});
 
 	it("кожна така кнопка несе disabled або aria-disabled", () => {
@@ -271,7 +276,8 @@ describe("клас «disabled» не буває єдиним носієм ста
 			bad,
 			"кнопка приглушена стилями, але для читалки й клавіатури — звичайна " +
 				"й робоча: диктор оголосить «кнопка», табуляція спиниться, " +
-				"натискання не зробить нічого:\n  " + bad.join("\n  "),
+				"натискання не зробить нічого:\n  " +
+				bad.join("\n  "),
 		).toEqual([]);
 	});
 });

@@ -1,4 +1,4 @@
-import type { WordProgress } from "$lib/data/schemas";
+import type { WordProgress } from "#lib/data/schemas.ts";
 
 /**
  * Прогрес по словах — ШАРДАМИ, а не однією мапою в документі користувача.
@@ -48,12 +48,14 @@ export type WordMap = Record<string, WordProgress>;
  */
 export function shardIndexFor(wordKey: string): number {
 	let sum = 0;
-	for (let i = 0; i < wordKey.length; i++) sum = (sum + wordKey.charCodeAt(i)) % 1_000_003;
+	for (let i = 0; i < wordKey.length; i++)
+		sum = (sum + wordKey.charCodeAt(i)) % 1_000_003;
 	return sum % SHARD_COUNT;
 }
 
 /** Ідентифікатор документа шарда: `shard-00` … `shard-15`. */
-export const shardId = (index: number): string => `shard-${String(index).padStart(2, "0")}`;
+export const shardId = (index: number): string =>
+	`shard-${String(index).padStart(2, "0")}`;
 
 /** Усі ідентифікатори шардів — потрібні, щоб прочитати прогрес цілком. */
 export const allShardIds = (): string[] =>
@@ -77,14 +79,17 @@ export function splitIntoShards(words: WordMap): Record<string, WordMap> {
 }
 
 /** Зібрати мапу слів із документів шардів. */
-export function mergeShards(documents: Array<WordMap | null | undefined>): WordMap {
+export function mergeShards(
+	documents: Array<WordMap | null | undefined>,
+): WordMap {
 	const words: WordMap = {};
 	for (const document of documents) {
 		if (!document) continue;
 		for (const [key, value] of Object.entries(document)) {
 			// Захист від зіпсованого документа: у шарді мають лежати лічильники,
 			// а не що завгодно. Один битий запис не має ламати весь прогрес.
-			if (value && typeof value === "object" && "correctCount" in value) words[key] = value;
+			if (value && typeof value === "object" && "correctCount" in value)
+				words[key] = value;
 		}
 	}
 	return words;
@@ -100,6 +105,7 @@ export function changedShardIds(next: WordMap, previous: WordMap): string[] {
 	const nextShards = splitIntoShards(next);
 	const previousShards = splitIntoShards(previous);
 	return allShardIds().filter(
-		(id) => JSON.stringify(nextShards[id]) !== JSON.stringify(previousShards[id])
+		(id) =>
+			JSON.stringify(nextShards[id]) !== JSON.stringify(previousShards[id]),
 	);
 }

@@ -3,7 +3,7 @@
  * Final stable version for iOS/Android/Desktop
  */
 
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { settingsStore } from "../controllers/SettingsStore.svelte";
 import { logService } from "./logService.svelte";
 import { notificationStore } from "../controllers/NotificationStore.svelte";
@@ -12,7 +12,7 @@ import { speechModalStore } from "../controllers/SpeechModalStore.svelte";
 let hasShownSpeechError = false;
 
 function normalizeLocale(locale: string): string {
-	return locale.replace('_', '-');
+	return locale.replace("_", "-");
 }
 
 const DEFAULT_LOCALES: Record<string, string> = {
@@ -22,7 +22,7 @@ const DEFAULT_LOCALES: Record<string, string> = {
 	de: "de-DE",
 	el: "el-GR",
 	crh: "tr-TR",
-	tr: "tr-TR"
+	tr: "tr-TR",
 };
 
 const LANGUAGE_PRIORITIES: Record<string, string[]> = {
@@ -32,7 +32,7 @@ const LANGUAGE_PRIORITIES: Record<string, string[]> = {
 	de: ["de-DE", "de-AT", "de"],
 	el: ["el-GR", "el"],
 	crh: ["tr-TR", "tr"],
-	tr: ["tr-TR", "tr"]
+	tr: ["tr-TR", "tr"],
 };
 
 let voices: SpeechSynthesisVoice[] = [];
@@ -47,15 +47,22 @@ function preloadVoices() {
 	};
 }
 
-export function findBestVoice(availableVoices: SpeechSynthesisVoice[], lang: string): SpeechSynthesisVoice | undefined {
+export function findBestVoice(
+	availableVoices: SpeechSynthesisVoice[],
+	lang: string,
+): SpeechSynthesisVoice | undefined {
 	if (!availableVoices.length) return undefined;
 	const priorities = LANGUAGE_PRIORITIES[lang] || [lang];
 	for (const code of priorities) {
 		const normCode = normalizeLocale(code);
-		const found = availableVoices.find(v => normalizeLocale(v.lang) === normCode || normalizeLocale(v.lang).startsWith(normCode));
+		const found = availableVoices.find(
+			(v) =>
+				normalizeLocale(v.lang) === normCode ||
+				normalizeLocale(v.lang).startsWith(normCode),
+		);
 		if (found) return found;
 	}
-	return availableVoices.find(v => normalizeLocale(v.lang).startsWith(lang));
+	return availableVoices.find((v) => normalizeLocale(v.lang).startsWith(lang));
 }
 
 export function speakText(
@@ -80,9 +87,12 @@ export function speakText(
 	let hasUserPref = false;
 
 	try {
-		const prefs = settingsStore.value.voicePreferences as Record<string, string>;
+		const prefs = settingsStore.value.voicePreferences as Record<
+			string,
+			string
+		>;
 		if (prefs && prefs[lang]) {
-			selectedVoice = currentVoices.find(v => v.voiceURI === prefs[lang]);
+			selectedVoice = currentVoices.find((v) => v.voiceURI === prefs[lang]);
 			if (selectedVoice) hasUserPref = true;
 		}
 	} catch (error) {
@@ -108,7 +118,7 @@ export function speakText(
 
 	currentUtterance.onstart = () => logService.log("ui", "Speech started ✅");
 	currentUtterance.onerror = (e) => {
-		if (e.error !== 'interrupted' && e.error !== 'canceled') {
+		if (e.error !== "interrupted" && e.error !== "canceled") {
 			logService.error("ui", "Speech error", { error: e.error });
 			if (
 				!options?.silentOnError &&
@@ -116,16 +126,26 @@ export function speakText(
 				!hasShownSpeechError
 			) {
 				hasShownSpeechError = true;
-				
-				import('svelte/store').then(({ get }) => {
-					import('svelte-i18n').then(({ _ }) => {
-						const t = get(_);
-						notificationStore.error(t("errors.speech.toast") || "Схоже цей браузер не підтримує озвучення слів", 8000, {
-							label: t("errors.speech.moreDetails") || "Детальніше",
-							onClick: () => speechModalStore.open(lang)
-						}, true);
-					});
-				}).catch(err => logService.error("ui", "Failed to load i18n in speechService", err));
+
+				import("svelte/store")
+					.then(({ get }) => {
+						import("svelte-i18n").then(({ _ }) => {
+							const t = get(_);
+							notificationStore.error(
+								t("errors.speech.toast") ||
+									"Схоже цей браузер не підтримує озвучення слів",
+								8000,
+								{
+									label: t("errors.speech.moreDetails") || "Детальніше",
+									onClick: () => speechModalStore.open(lang),
+								},
+								true,
+							);
+						});
+					})
+					.catch((err) =>
+						logService.error("ui", "Failed to load i18n in speechService", err),
+					);
 			}
 		}
 	};
@@ -148,20 +168,30 @@ if (browser) {
 	preloadVoices();
 
 	// Debug utilities
-	if (import.meta.env.DEV || true) { // Explicitly keeping it available just in case, but usually wrapped in DEV
+	if (import.meta.env.DEV || true) {
+		// Explicitly keeping it available just in case, but usually wrapped in DEV
 		// @ts-expect-error adding debug tool
 		window.__debugSpeechError = (lang = "uk") => {
 			logService.warn("ui", "[DEBUG] Simulating speech error");
-			import('svelte/store').then(({ get }) => {
-				import('svelte-i18n').then(({ _ }) => {
+			import("svelte/store").then(({ get }) => {
+				import("svelte-i18n").then(({ _ }) => {
 					const t = get(_);
-					notificationStore.error(t("errors.speech.toast") || "Схоже цей браузер не підтримує озвучення слів", 8000, {
-						label: t("errors.speech.moreDetails") || "Детальніше",
-						onClick: () => speechModalStore.open(lang)
-					}, true);
+					notificationStore.error(
+						t("errors.speech.toast") ||
+							"Схоже цей браузер не підтримує озвучення слів",
+						8000,
+						{
+							label: t("errors.speech.moreDetails") || "Детальніше",
+							onClick: () => speechModalStore.open(lang),
+						},
+						true,
+					);
 				});
 			});
 		};
-		logService.info("ui", "[DEBUG] Use window.__debugSpeechError('uk') to test the error modal");
+		logService.info(
+			"ui",
+			"[DEBUG] Use window.__debugSpeechError('uk') to test the error modal",
+		);
 	}
 }

@@ -124,11 +124,11 @@
 export const A11Y_BASELINE: Record<string, number> = {
 	home: 1,
 	levels: 1,
-	profile: 1
+	profile: 1,
 };
 
 export const A11Y_KNOWN: Record<string, string[]> = {
-	home: ['color-contrast'],
-	levels: ['color-contrast'],
-	profile: ['color-contrast']
+	home: ["color-contrast"],
+	levels: ["color-contrast"],
+	profile: ["color-contrast"],
 };

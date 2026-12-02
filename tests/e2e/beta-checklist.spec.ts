@@ -1,4 +1,4 @@
-import { test, expect, type Page } from './fixtures';
+import { test, expect, type Page } from "./fixtures";
 
 /**
  * Сторінка чеклиста бета-тестування (BETA-CHECKLIST-v9 § 5.7, `BETA-PAGE-E2E`).
@@ -19,10 +19,10 @@ import { test, expect, type Page } from './fixtures';
  * швидше.
  */
 
-const PAGE = 'beta-test-checklists/';
+const PAGE = "beta-test-checklists/";
 
 /** Перший пункт першої вкладки: `id` стабільний назавжди (§ 2.2). */
-const CHECK = 'game_1';
+const CHECK = "game_1";
 
 /**
  * Той самий пункт у локаторі — kebab-case (§ 5.6, `BETA-LOCATOR-PER-CHECK`).
@@ -32,95 +32,108 @@ const CHECK = 'game_1';
  * (TESTID-AND-NAMING § 1.2). Дві константи, а не одна, саме тому, що перевірка
  * сховища нижче звіряється з ПЕРШОЮ.
  */
-const TID = CHECK.replace(/_/g, '-');
+const TID = CHECK.replace(/_/g, "-");
 
-const progress = (page: Page) => page.getByTestId('beta-progress-value').innerText();
+const progress = (page: Page) =>
+	page.getByTestId("beta-progress-value").innerText();
 
 test.beforeEach(async ({ page }) => {
 	// Той самий посів, що й у решті прогонів: без нього перший екран — онбординг.
 	await page.addInitScript(() => {
-		localStorage.setItem('slovko_settings', JSON.stringify({ hasCompletedOnboarding: true }));
+		localStorage.setItem(
+			"slovko_settings",
+			JSON.stringify({ hasCompletedOnboarding: true }),
+		);
 	});
 	await page.goto(PAGE);
-	await expect(page.getByTestId('beta-page-container')).toBeVisible({ timeout: 20_000 });
+	await expect(page.getByTestId("beta-page-container")).toBeVisible({
+		timeout: 20_000,
+	});
 });
 
-test('позначка переживає перезавантаження', async ({ page }) => {
+test("позначка переживає перезавантаження", async ({ page }) => {
 	const vote = page.getByTestId(`beta-vote-${TID}-ok-btn`);
 	await vote.click();
-	await expect(vote).toHaveAttribute('aria-pressed', 'true');
+	await expect(vote).toHaveAttribute("aria-pressed", "true");
 
 	await page.reload();
 
 	await expect(
 		page.getByTestId(`beta-vote-${TID}-ok-btn`),
-		'позначка не пережила перезавантаження — сесія тестувальника зникає мовчки'
-	).toHaveAttribute('aria-pressed', 'true');
+		"позначка не пережила перезавантаження — сесія тестувальника зникає мовчки",
+	).toHaveAttribute("aria-pressed", "true");
 });
 
-test('поступ росте на один, а повторний клік його повертає', async ({ page }) => {
+test("поступ росте на один, а повторний клік його повертає", async ({
+	page,
+}) => {
 	const before = await progress(page);
 	const vote = page.getByTestId(`beta-vote-${TID}-ok-btn`);
 
 	await vote.click();
-	await expect(page.getByTestId('beta-progress-value'), 'поступ не зрушив').not.toHaveText(before);
+	await expect(
+		page.getByTestId("beta-progress-value"),
+		"поступ не зрушив",
+	).not.toHaveText(before);
 
 	// Повторне натискання того самого стану знімає позначку (§ 3.3): помилковий
 	// клік мусить бути зворотним, інакше єдиний вихід — стерти все.
 	await vote.click();
 	await expect(
-		page.getByTestId('beta-progress-value'),
-		'повторний клік не зняв позначку'
+		page.getByTestId("beta-progress-value"),
+		"повторний клік не зняв позначку",
 	).toHaveText(before);
 });
 
 /** § 8.1: вкладок вісім, і загальне число не каже, чи закінчена ця. */
-test('лічильник вкладки росте окремо від загального', async ({ page }) => {
-	const own = page.getByTestId('beta-tab-game-progress-text');
+test("лічильник вкладки росте окремо від загального", async ({ page }) => {
+	const own = page.getByTestId("beta-tab-game-progress-text");
 	await expect(own).toBeVisible();
 	const before = await own.innerText();
 
 	await page.getByTestId(`beta-vote-${TID}-ok-btn`).click();
 
-	await expect(own, 'лічильник вкладки не зрушив').not.toHaveText(before);
+	await expect(own, "лічильник вкладки не зрушив").not.toHaveText(before);
 	await expect(
-		page.getByTestId('beta-tab-account-progress-text'),
-		'позначка потрапила в чужу вкладку'
+		page.getByTestId("beta-tab-account-progress-text"),
+		"позначка потрапила в чужу вкладку",
 	).toHaveText(/^0\//);
 });
 
-test('перемикання вкладки міняє пункти й не губить позначене', async ({ page }) => {
+test("перемикання вкладки міняє пункти й не губить позначене", async ({
+	page,
+}) => {
 	await page.getByTestId(`beta-vote-${TID}-ok-btn`).click();
 
-	await page.getByTestId('beta-tab-account-btn').click();
+	await page.getByTestId("beta-tab-account-btn").click();
 	await expect(
 		page.getByTestId(`beta-check-${TID}-item`),
-		'пункти чужої вкладки лишилися на екрані'
+		"пункти чужої вкладки лишилися на екрані",
 	).toHaveCount(0);
 
-	await page.getByTestId('beta-tab-game-btn').click();
+	await page.getByTestId("beta-tab-game-btn").click();
 	await expect(
 		page.getByTestId(`beta-vote-${TID}-ok-btn`),
-		'позначка загубилася при поверненні на вкладку'
-	).toHaveAttribute('aria-pressed', 'true');
+		"позначка загубилася при поверненні на вкладку",
+	).toHaveAttribute("aria-pressed", "true");
 });
 
 /**
  * § 6.3: стирання — єдина незворотна дія на сторінці, і стоїть вона в тому
  * самому рядку, що й «Скопіювати звіт», до якого тягнуться щоразу.
  */
-test('перше натискання «стерти» нічого не стирає', async ({ page }) => {
+test("перше натискання «стерти» нічого не стирає", async ({ page }) => {
 	await page.getByTestId(`beta-vote-${TID}-ok-btn`).click();
 	const marked = await progress(page);
 
-	await page.getByTestId('beta-clear-btn').click();
+	await page.getByTestId("beta-clear-btn").click();
 	await expect(
-		page.getByTestId('beta-progress-value'),
-		'одне натискання знесло всю роботу тестувальника'
+		page.getByTestId("beta-progress-value"),
+		"одне натискання знесло всю роботу тестувальника",
 	).toHaveText(marked);
 
-	await page.getByTestId('beta-clear-btn').click();
-	await expect(page.getByTestId('beta-progress-value')).not.toHaveText(marked);
+	await page.getByTestId("beta-clear-btn").click();
+	await expect(page.getByTestId("beta-progress-value")).not.toHaveText(marked);
 });
 
 /**
@@ -128,19 +141,24 @@ test('перше натискання «стерти» нічого не сти�
  * що запасний шлях (§ 6.2) справді працює. Перша версія чеклиста в цьому місці
  * лише писала в лог — кнопка виглядала натиснутою, а звіту не було НІДЕ.
  */
-test('звіт доходить до людини навіть без буфера обміну', async ({ page, context }) => {
+test("звіт доходить до людини навіть без буфера обміну", async ({
+	page,
+	context,
+}) => {
 	await context.clearPermissions();
 	await page.getByTestId(`beta-vote-${TID}-ok-btn`).click();
-	await page.getByTestId('beta-report-btn').click();
+	await page.getByTestId("beta-report-btn").click();
 
-	const field = page.getByTestId('beta-report-input');
+	const field = page.getByTestId("beta-report-input");
 	if (await field.isVisible()) {
 		// Саме локатор ВІДМОВИ (§ 6.2.1, `BETA-REPORT-HINT-SPLIT`): доти тут
 		// стояв спільний `beta-report-hint`, і сценарій зеленів однаково — що
 		// буфер спрацював, що ні. Тобто перевірка запасного шляху не перевіряла
 		// запасного шляху.
-		await expect(page.getByTestId('beta-report-failed-hint')).toBeVisible();
-		await expect(field, 'у звіті немає позначеного пункта').toHaveValue(new RegExp(CHECK));
+		await expect(page.getByTestId("beta-report-failed-hint")).toBeVisible();
+		await expect(field, "у звіті немає позначеного пункта").toHaveValue(
+			new RegExp(CHECK),
+		);
 	}
 });
 
@@ -149,10 +167,10 @@ test('звіт доходить до людини навіть без буфер
  * ні історії вкладки, ні пункта меню (сторінка навмисно поза меню, § 4). Доти
  * «вийти» можна було лише в той екран, який саме перевіряєш.
  */
-test('зі сторінки є вихід на головну', async ({ page }) => {
-	const home = page.getByTestId('beta-home-link');
-	await expect(home, 'зі службової сторінки нема куди піти').toBeVisible();
-	await expect(home).toHaveAttribute('href', /.+/);
+test("зі сторінки є вихід на головну", async ({ page }) => {
+	const home = page.getByTestId("beta-home-link");
+	await expect(home, "зі службової сторінки нема куди піти").toBeVisible();
+	await expect(home).toHaveAttribute("href", /.+/);
 });
 
 /**
@@ -160,13 +178,15 @@ test('зі сторінки є вихід на головну', async ({ page })
  * не може розійтися з дійсністю непоміченим, але лише доти, доки посилання
  * справді ведуть кудись.
  */
-test('посилання на екрани вкладки ведуть на сторінки сайту', async ({ page }) => {
+test("посилання на екрани вкладки ведуть на сторінки сайту", async ({
+	page,
+}) => {
 	const links = page.locator('[data-testid^="beta-screen-"]');
 	const count = await links.count();
-	expect(count, 'вкладка не показала жодного екрана').toBeGreaterThan(0);
+	expect(count, "вкладка не показала жодного екрана").toBeGreaterThan(0);
 
 	for (let i = 0; i < count; i++) {
-		const href = await links.nth(i).getAttribute('href');
-		expect(href, 'посилання на екран без адреси').toBeTruthy();
+		const href = await links.nth(i).getAttribute("href");
+		expect(href, "посилання на екран без адреси").toBeTruthy();
 	}
 });

@@ -43,7 +43,11 @@ class GameOrchestratorClass {
 			const validated = result.data;
 			this.applyUrlParamsToSettings(validated, requestSettings);
 		} else {
-			logService.warn("settings", "Invalid URL parameters, ignoring:", result.error.format());
+			logService.warn(
+				"settings",
+				"Invalid URL parameters, ignoring:",
+				result.error.format(),
+			);
 		}
 
 		// КРИТИЧНИЙ ЗАХИСТ: Якщо онбординг не завершено, ми ігноруємо URL і форсуємо A1
@@ -79,26 +83,45 @@ class GameOrchestratorClass {
 	/**
 	 * Прикладає параметри URL до об'єкта налаштувань.
 	 */
-	private applyUrlParamsToSettings(validated: z.infer<typeof UrlParamsSchema>, settings: AppSettings) {
+	private applyUrlParamsToSettings(
+		validated: z.infer<typeof UrlParamsSchema>,
+		settings: AppSettings,
+	) {
 		if (validated.mode && validated.mode !== settings.mode) {
 			settings.mode = validated.mode;
 		}
-		if (validated.level && JSON.stringify(validated.level) !== JSON.stringify(settings.currentLevel)) {
+		if (
+			validated.level &&
+			JSON.stringify(validated.level) !== JSON.stringify(settings.currentLevel)
+		) {
 			settings.currentLevel = validated.level as AppSettings["currentLevel"];
 		}
-		if (validated.topic && JSON.stringify(validated.topic) !== JSON.stringify(settings.currentTopic)) {
+		if (
+			validated.topic &&
+			JSON.stringify(validated.topic) !== JSON.stringify(settings.currentTopic)
+		) {
 			settings.currentTopic = validated.topic;
 		}
-		if (validated.tense && JSON.stringify(validated.tense) !== JSON.stringify(settings.currentTenses)) {
+		if (
+			validated.tense &&
+			JSON.stringify(validated.tense) !== JSON.stringify(settings.currentTenses)
+		) {
 			settings.currentTenses = validated.tense;
 		}
-		if (validated.forms && JSON.stringify(validated.forms) !== JSON.stringify(settings.currentForms)) {
+		if (
+			validated.forms &&
+			JSON.stringify(validated.forms) !== JSON.stringify(settings.currentForms)
+		) {
 			settings.currentForms = validated.forms as AppSettings["currentForms"];
 		}
 		if (validated.qty && validated.qty !== settings.tenseQuantity) {
 			settings.tenseQuantity = validated.qty;
 		}
-		if (validated.playlist && JSON.stringify(validated.playlist) !== JSON.stringify(settings.currentPlaylists)) {
+		if (
+			validated.playlist &&
+			JSON.stringify(validated.playlist) !==
+				JSON.stringify(settings.currentPlaylists)
+		) {
 			settings.currentPlaylists = validated.playlist;
 		}
 		if (validated.source && validated.source !== settings.sourceLanguage) {
@@ -107,8 +130,12 @@ class GameOrchestratorClass {
 		if (validated.target && validated.target !== settings.targetLanguage) {
 			settings.targetLanguage = validated.target;
 		}
-		if (validated.interaction && validated.interaction !== settings.interactionMode) {
-			settings.interactionMode = validated.interaction as AppSettings["interactionMode"];
+		if (
+			validated.interaction &&
+			validated.interaction !== settings.interactionMode
+		) {
+			settings.interactionMode =
+				validated.interaction as AppSettings["interactionMode"];
 		}
 	}
 }

@@ -32,7 +32,9 @@
  * `INPUT`/`TEXTAREA`, тобто стрілка всередині редагованого блоку чи відкритого
  * `select` гортала картку замість того, щоб рухати курсор.
  */
-export function isTypingTarget(target: EventTarget | null | undefined): boolean {
+export function isTypingTarget(
+	target: EventTarget | null | undefined,
+): boolean {
 	const element = target as HTMLElement | null | undefined;
 	if (!element || typeof element.closest !== "function") return false;
 	return (

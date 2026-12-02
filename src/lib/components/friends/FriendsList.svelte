@@ -3,14 +3,10 @@
 	import {
 		FriendsService,
 		type FollowRecord,
-	} from "$lib/services/firebase/FriendsService";
-	import {
-		Users,
-		Loader2,
-		Settings,
-	} from "lucide-svelte";
-	import { logService } from "$lib/services/logService.svelte";
-	import { friendsStore } from "$lib/controllers/FriendsStore.svelte";
+	} from "#lib/services/firebase/FriendsService.ts";
+	import { Users, Loader2, Settings } from "lucide-svelte";
+	import { logService } from "#lib/services/logService.svelte.ts";
+	import { friendsStore } from "#lib/controllers/FriendsStore.svelte.ts";
 	import ErrorBoundary from "../ui/ErrorBoundary.svelte";
 	import UserAvatar from "./UserAvatar.svelte";
 	import FollowButton from "./FollowButton.svelte";
@@ -37,7 +33,7 @@
 		// We want to react to tab change OR refresh trigger
 		void activeTab;
 		void shouldRefresh;
-		
+
 		untrack(() => {
 			loadList();
 		});
@@ -111,10 +107,20 @@
 					</div>
 				</div>
 			{/if}
-			<div class="friends-list safe-scale-container" class:faded={isLoading} data-testid="friends-list-items">
+			<div
+				class="friends-list safe-scale-container"
+				class:faded={isLoading}
+				data-testid="friends-list-items"
+			>
 				{#each list as user (user.uid)}
-					{@const actualName = friendsStore.resolveName(user.uid, user.displayName)}
-					{@const actualPhoto = friendsStore.resolvePhoto(user.uid, user.photoURL)}
+					{@const actualName = friendsStore.resolveName(
+						user.uid,
+						user.displayName,
+					)}
+					{@const actualPhoto = friendsStore.resolvePhoto(
+						user.uid,
+						user.photoURL,
+					)}
 
 					<div class="friend-card" data-testid="friend-card-{user.uid}">
 						<UserAvatar

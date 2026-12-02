@@ -9,7 +9,11 @@ import { watchFollows } from "../services/firebase/userDataService";
  */
 const auth = () => getAuthInstance();
 
-import { FriendsService, type FollowRecord, type UserProfile } from "../services/firebase/FriendsService";
+import {
+	FriendsService,
+	type FollowRecord,
+	type UserProfile,
+} from "../services/firebase/FriendsService";
 import { logService } from "../services/logService.svelte";
 import { settingsStore } from "./SettingsStore.svelte";
 
@@ -20,7 +24,7 @@ class FriendsStoreClass {
 
 	isLoading = $state(false);
 	lastUpdated = $state(0);
-	
+
 	private unsubs: (() => void)[] = [];
 	private isFirstFollowerLoad = $state(true);
 	private followersLoaded = $state(false);
@@ -30,11 +34,13 @@ class FriendsStoreClass {
 		// Використовуємо $effect.root для створення глобального ефекту без прив'язки до компонента
 		$effect.root(() => {
 			$effect(() => {
-				const uids = this.mutualFriends.map(f => f.uid);
+				const uids = this.mutualFriends.map((f) => f.uid);
 				// Використовуємо динамічний імпорт або відкладений доступ, щоб уникнути ReferenceError при ініціалізації
-				import("../services/firebase/PresenceService.svelte").then(({ PresenceService }) => {
-					PresenceService.limitBackgroundTracking(uids, 20);
-				});
+				import("../services/firebase/PresenceService.svelte").then(
+					({ PresenceService }) => {
+						PresenceService.limitBackgroundTracking(uids, 20);
+					},
+				);
 			});
 		});
 	}
@@ -52,9 +58,13 @@ class FriendsStoreClass {
 
 		try {
 			// Гарантовано чекаємо, поки SyncService завантажить початкові налаштування з хмари
-			const { SyncService } = await import("../services/firebase/SyncService.svelte");
+			const { SyncService } =
+				await import("../services/firebase/SyncService.svelte");
 			if (!SyncService.hasInitialData) {
-				logService.log("sync", "Postponing follower check: SyncService not ready");
+				logService.log(
+					"sync",
+					"Postponing follower check: SyncService not ready",
+				);
 				return;
 			}
 
@@ -62,21 +72,33 @@ class FriendsStoreClass {
 			if (!this.isFirstFollowerLoad) return;
 
 			const lastSeen = settingsStore.value.lastSeenFollowerAt || 0;
-			logService.log("sync", `Checking follower notifications. Last seen: ${lastSeen}, Followers: ${this.followers.length}`);
-			
+			logService.log(
+				"sync",
+				`Checking follower notifications. Last seen: ${lastSeen}, Followers: ${this.followers.length}`,
+			);
+
 			// Сортуємо від найновіших до найстаріших
 			// Якщо lastSeen === 0 (новий пристрій), показуємо тільки підписки за останні 12 годин
-			const safetyCutoff = lastSeen === 0 ? Date.now() - (12 * 60 * 60 * 1000) : lastSeen;
+			const safetyCutoff =
+				lastSeen === 0 ? Date.now() - 12 * 60 * 60 * 1000 : lastSeen;
 
 			const unseenFollowers = this.followers
-				.filter(f => f.followedAt && f.followedAt.toMillis() > safetyCutoff)
-				.sort((a, b) => (b.followedAt?.toMillis() || 0) - (a.followedAt?.toMillis() || 0));
+				.filter((f) => f.followedAt && f.followedAt.toMillis() > safetyCutoff)
+				.sort(
+					(a, b) =>
+						(b.followedAt?.toMillis() || 0) - (a.followedAt?.toMillis() || 0),
+				);
 
 			if (unseenFollowers.length > 0) {
-				logService.log("sync", `Found ${unseenFollowers.length} unseen followers since ${new Date(safetyCutoff).toISOString()}`);
-				
+				logService.log(
+					"sync",
+					`Found ${unseenFollowers.length} unseen followers since ${new Date(safetyCutoff).toISOString()}`,
+				);
+
 				// Показуємо тільки 3 найновіших, щоб не спамити
-				unseenFollowers.slice(0, 3).forEach(f => this.triggerFollowerNotification(f));
+				unseenFollowers
+					.slice(0, 3)
+					.forEach((f) => this.triggerFollowerNotification(f));
 
 				// Оновлюємо таймстамп найновішого, щоб наступного разу не показувати
 				const latestMs = unseenFollowers[0].followedAt?.toMillis();
@@ -87,13 +109,15 @@ class FriendsStoreClass {
 				// Навіть якщо нових немає, ми помічаємо, що перша перевірка пройшла успішно
 				// Це запобігає повторним перевіркам при кожному оновленні списку
 				if (this.followers.length > 0) {
-					const latestMs = Math.max(...this.followers.map(f => f.followedAt?.toMillis() || 0));
+					const latestMs = Math.max(
+						...this.followers.map((f) => f.followedAt?.toMillis() || 0),
+					);
 					if (latestMs > lastSeen) {
 						settingsStore.update({ lastSeenFollowerAt: latestMs });
 					}
 				}
 			}
-			
+
 			this.isFirstFollowerLoad = false;
 		} finally {
 			this.isCheckingNotifications = false;
@@ -107,9 +131,9 @@ class FriendsStoreClass {
 		this.stop(); // Очищуємо попередні підписки
 		this.isFirstFollowerLoad = true;
 		this.followersLoaded = false;
-		
+
 		logService.log("sync", "Initializing real-time FriendsStore for:", uid);
-		
+
 		/*
 		 * Мережа — в `userDataService`, тут лише стан.
 		 *
@@ -126,26 +150,28 @@ class FriendsStoreClass {
 
 			const oldFollowers = this.followers;
 			const newFollowers = docs as FollowRecord[];
-			
+
 			this.followers = newFollowers;
 			this.lastUpdated = Date.now();
 			this.followersLoaded = true;
-			
+
 			// Спроба 1: Перевірити сповіщення при завантаженні списку
-			import("../services/firebase/SyncService.svelte").then(({ SyncService }) => {
-				if (SyncService.hasInitialData && this.isFirstFollowerLoad) {
-					this.checkFollowerNotifications();
-				}
-			});
-			
+			import("../services/firebase/SyncService.svelte").then(
+				({ SyncService }) => {
+					if (SyncService.hasInitialData && this.isFirstFollowerLoad) {
+						this.checkFollowerNotifications();
+					}
+				},
+			);
+
 			// Real-time обробка (якщо це вже НЕ перше завантаження)
 			if (!this.isFirstFollowerLoad) {
-				const oldUids = new Set(oldFollowers.map(f => f.uid));
-				const added = newFollowers.filter(f => !oldUids.has(f.uid));
-				
+				const oldUids = new Set(oldFollowers.map((f) => f.uid));
+				const added = newFollowers.filter((f) => !oldUids.has(f.uid));
+
 				if (added.length > 0) {
 					let latestMs = settingsStore.value.lastSeenFollowerAt || 0;
-					added.forEach(f => {
+					added.forEach((f) => {
 						this.triggerFollowerNotification(f);
 						if (f.followedAt) {
 							const ms = f.followedAt.toMillis();
@@ -166,21 +192,23 @@ class FriendsStoreClass {
 	 * Викликає сповіщення про нового підписника
 	 */
 	private triggerFollowerNotification(follower: FollowRecord) {
-		import("../services/firebase/PresenceService.svelte").then(({ PresenceService }) => {
-			// Не показуємо, якщо ми вже підписані у відповідь (можливо)
-			// Але зазвичай краще показати в будь-якому випадку як приємну подію
-			PresenceService.addFollowerNotification(follower.uid, {
-				name: follower.displayName,
-				photoURL: follower.photoURL
-			});
-		});
+		import("../services/firebase/PresenceService.svelte").then(
+			({ PresenceService }) => {
+				// Не показуємо, якщо ми вже підписані у відповідь (можливо)
+				// Але зазвичай краще показати в будь-якому випадку як приємну подію
+				PresenceService.addFollowerNotification(follower.uid, {
+					name: follower.displayName,
+					photoURL: follower.photoURL,
+				});
+			},
+		);
 	}
 
 	/**
 	 * Зупинити всі підписки
 	 */
 	stop() {
-		this.unsubs.forEach(unsub => unsub());
+		this.unsubs.forEach((unsub) => unsub());
 		this.unsubs = [];
 	}
 
@@ -203,21 +231,24 @@ class FriendsStoreClass {
 	private async refreshProfiles(records: FollowRecord[]) {
 		// Беремо унікальні UIDs, яких ще немає в кеші або які потребують оновлення (ім'я "User")
 		const uidsToFetch = records
-			.filter(r => !this.profilesCache[r.uid] || r.displayName === "User")
-			.map(r => r.uid);
-		
+			.filter((r) => !this.profilesCache[r.uid] || r.displayName === "User")
+			.map((r) => r.uid);
+
 		const uniqueUids = [...new Set(uidsToFetch)];
 		if (uniqueUids.length === 0) return;
 
-		logService.log("presence", `Batch fetching ${uniqueUids.length} profiles...`);
-		
+		logService.log(
+			"presence",
+			`Batch fetching ${uniqueUids.length} profiles...`,
+		);
+
 		const profiles = await FriendsService.getUserProfiles(uniqueUids);
-		
-		profiles.forEach(profile => {
+
+		profiles.forEach((profile) => {
 			this.profilesCache[profile.uid] = profile;
-			
+
 			// Перевіряємо, чи потрібно синхронізувати ім'я в БД
-			const record = records.find(r => r.uid === profile.uid);
+			const record = records.find((r) => r.uid === profile.uid);
 			if (record && record.displayName !== profile.displayName) {
 				FriendsService.refreshContactData(profile.uid);
 			}
@@ -261,22 +292,22 @@ class FriendsStoreClass {
 	 * Взаємні друзі (реактивно)
 	 */
 	mutualFriends = $derived.by(() => {
-		const followerUids = new Set(this.followers.map(f => f.uid));
-		return this.following.filter(f => followerUids.has(f.uid));
+		const followerUids = new Set(this.followers.map((f) => f.uid));
+		return this.following.filter((f) => followerUids.has(f.uid));
 	});
 
 	/**
 	 * Перевірити чи користувач у підписках (реактивно)
 	 */
 	isFollowing(uid: string): boolean {
-		return this.following.some(f => f.uid === uid);
+		return this.following.some((f) => f.uid === uid);
 	}
 
 	/**
 	 * Перевірити чи користувач підписаний на мене (реактивно)
 	 */
 	isFollower(uid: string): boolean {
-		return this.followers.some(f => f.uid === uid);
+		return this.followers.some((f) => f.uid === uid);
 	}
 
 	/**
@@ -299,4 +330,3 @@ class FriendsStoreClass {
 }
 
 export const friendsStore = new FriendsStoreClass();
-

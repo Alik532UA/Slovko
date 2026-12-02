@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
-	import { networkStore } from "$lib/controllers/NetworkState.svelte";
-	import { APP_ICONS } from "$lib/config/icons";
+	import { networkStore } from "#lib/controllers/NetworkState.svelte.ts";
+	import { APP_ICONS } from "#lib/config/icons.ts";
 	import { fade } from "svelte/transition";
 
 	// Використовуємо іконки з нашого конфігу
@@ -10,11 +10,11 @@
 {#if networkStore.showIndicator}
 	<div
 		class="network-indicator"
-		class:online={networkStore.indicatorType === 'online'}
-		class:offline={networkStore.indicatorType === 'offline'}
+		class:online={networkStore.indicatorType === "online"}
+		class:offline={networkStore.indicatorType === "offline"}
 		transition:fade={{ duration: 1000 }}
 	>
-		{#if networkStore.indicatorType === 'online'}
+		{#if networkStore.indicatorType === "online"}
 			<Wifi size={20} />
 		{:else}
 			<WifiOff size={20} />

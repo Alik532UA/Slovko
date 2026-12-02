@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { ALL_TENSES } from "$lib/types/index";
-	import { APP_ICONS, type AppIconId } from "$lib/config/icons";
+	import { ALL_TENSES } from "#lib/types/index.ts";
+	import { APP_ICONS, type AppIconId } from "#lib/config/icons.ts";
 	import { Check } from "lucide-svelte";
 
 	interface Props {
@@ -32,7 +32,7 @@
 				<span class="item-title">{$_(`tenses.${tense.id}`)}</span>
 				<span class="item-group">{$_(`tenses.groups.${tense.group}`)}</span>
 			</div>
-			
+
 			<div class="check-indicator">
 				{#if selectedIds.includes(tense.id)}
 					<Check size={16} />
@@ -116,9 +116,15 @@
 		flex-shrink: 0;
 	}
 
-	.item-icon.group-present { color: #2ecc71; }
-	.item-icon.group-past { color: #3498db; }
-	.item-icon.group-future { color: #f1c40f; }
+	.item-icon.group-present {
+		color: #2ecc71;
+	}
+	.item-icon.group-past {
+		color: #3498db;
+	}
+	.item-icon.group-future {
+		color: #f1c40f;
+	}
 
 	.item-info {
 		display: flex;

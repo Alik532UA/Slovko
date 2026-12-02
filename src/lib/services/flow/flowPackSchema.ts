@@ -4,7 +4,7 @@ import {
 	type Language,
 	type TenseForm,
 	type TenseId,
-} from "$lib/types";
+} from "#lib/types/index.ts";
 
 export const FlowDirectionSchema = z.enum([
 	"both",

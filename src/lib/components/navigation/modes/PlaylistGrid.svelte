@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-	import { logService } from "$lib/services/logService.svelte";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import { _ } from "svelte-i18n";
 	import {
 		Bookmark,
@@ -9,12 +9,12 @@
 		Trash2,
 		Upload,
 	} from "lucide-svelte";
-	import { playlistStore } from "$lib/controllers/PlaylistStore.svelte";
-	import { notificationStore } from "$lib/controllers/NotificationStore.svelte";
+	import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
+	import { notificationStore } from "#lib/controllers/NotificationStore.svelte.ts";
 	import PlaylistModal from "../PlaylistModal.svelte";
-	import { activateOnKey } from "$lib/services/keyboard";
-	import { PLAYLIST_ICONS_MAP, type AppIconId } from "$lib/config/icons";
-	import type { PlaylistId } from "$lib/types/index";
+	import { activateOnKey } from "#lib/services/keyboard.ts";
+	import { PLAYLIST_ICONS_MAP, type AppIconId } from "#lib/config/icons.ts";
+	import type { PlaylistId } from "#lib/types/index.ts";
 	import { Check, Minus } from "lucide-svelte";
 
 	interface Props {
@@ -78,7 +78,7 @@
 				notificationStore.warning($_("playlists.clipboardEmpty"));
 				return;
 			}
-			
+
 			const p = playlistStore.importFromData(text);
 			if (p) {
 				showImportOptions = false;
@@ -96,7 +96,14 @@
 <div class="grid topics-grid safe-scale-grid" data-testid="playlist-list">
 	<!-- System Playlists -->
 	{#each [playlistStore.systemPlaylists.favorites, playlistStore.systemPlaylists.mistakes, playlistStore.systemPlaylists.extra] as p (p.id)}
-		{@const Icon = PLAYLIST_ICONS_MAP[p.id === "mistakes" ? "RotateCcw" : p.id === "favorites" ? "Heart" : "Bookmark"]}
+		{@const Icon =
+			PLAYLIST_ICONS_MAP[
+				p.id === "mistakes"
+					? "RotateCcw"
+					: p.id === "favorites"
+						? "Heart"
+						: "Bookmark"
+			]}
 		{@const count = selectedIds.filter((sid) => sid === p.id).length}
 		<div class="playlist-wrapper">
 			<div
@@ -117,9 +124,13 @@
 					{#if Icon}<Icon size={24} />{/if}
 				</span>
 				<div class="item-info">
-					<span class="item-title" data-testid="playlist-title-{p.id}">{$_(p.name)}</span>
+					<span class="item-title" data-testid="playlist-title-{p.id}"
+						>{$_(p.name)}</span
+					>
 					<span class="word-count" data-testid="playlist-count-{p.id}"
-						>{$_("playlists.wordsCount", { values: { count: p.words.length } })}</span
+						>{$_("playlists.wordsCount", {
+							values: { count: p.words.length },
+						})}</span
 					>
 				</div>
 				<div class="actions">
@@ -137,12 +148,25 @@
 				</div>
 			</div>
 			{#if count > 0 && onchange}
-				<div class="multiplier-controls" onclick={(e) => e.stopPropagation()} role="presentation">
-					<button class="ctrl-btn" aria-label={$_("common.decrease")} onclick={() => onchange(p.id, "remove")}>
+				<div
+					class="multiplier-controls"
+					onclick={(e) => e.stopPropagation()}
+					role="presentation"
+				>
+					<button
+						class="ctrl-btn"
+						aria-label={$_("common.decrease")}
+						onclick={() => onchange(p.id, "remove")}
+					>
 						<Minus size={14} />
 					</button>
 					<span class="count-badge">x{count}</span>
-					<button class="ctrl-btn" aria-label={$_("common.increase")} onclick={() => onchange(p.id, "add")} disabled={count >= 5}>
+					<button
+						class="ctrl-btn"
+						aria-label={$_("common.increase")}
+						onclick={() => onchange(p.id, "add")}
+						disabled={count >= 5}
+					>
 						<Plus size={14} />
 					</button>
 				</div>
@@ -152,7 +176,8 @@
 
 	<!-- Custom Playlists -->
 	{#each playlistStore.customPlaylists as p (p.id)}
-		{@const Icon = PLAYLIST_ICONS_MAP[(p.icon as AppIconId) || "Bookmark"] || Bookmark}
+		{@const Icon =
+			PLAYLIST_ICONS_MAP[(p.icon as AppIconId) || "Bookmark"] || Bookmark}
 		{@const count = selectedIds.filter((sid) => sid === p.id).length}
 		<div class="playlist-wrapper">
 			<div
@@ -174,9 +199,13 @@
 					<Icon size={24} />
 				</span>
 				<div class="item-info">
-					<span class="item-title" data-testid="playlist-custom-title-{p.id}">{p.name}</span>
+					<span class="item-title" data-testid="playlist-custom-title-{p.id}"
+						>{p.name}</span
+					>
 					<span class="word-count" data-testid="playlist-custom-count-{p.id}"
-						>{$_("playlists.wordsCount", { values: { count: p.words.length } })}</span
+						>{$_("playlists.wordsCount", {
+							values: { count: p.words.length },
+						})}</span
 					>
 				</div>
 				<div class="actions">
@@ -202,12 +231,25 @@
 				</div>
 			</div>
 			{#if count > 0 && onchange}
-				<div class="multiplier-controls" onclick={(e) => e.stopPropagation()} role="presentation">
-					<button class="ctrl-btn" aria-label={$_("common.decrease")} onclick={() => onchange(p.id, "remove")}>
+				<div
+					class="multiplier-controls"
+					onclick={(e) => e.stopPropagation()}
+					role="presentation"
+				>
+					<button
+						class="ctrl-btn"
+						aria-label={$_("common.decrease")}
+						onclick={() => onchange(p.id, "remove")}
+					>
 						<Minus size={14} />
 					</button>
 					<span class="count-badge">x{count}</span>
-					<button class="ctrl-btn" aria-label={$_("common.increase")} onclick={() => onchange(p.id, "add")} disabled={count >= 5}>
+					<button
+						class="ctrl-btn"
+						aria-label={$_("common.increase")}
+						onclick={() => onchange(p.id, "add")}
+						disabled={count >= 5}
+					>
 						<Plus size={14} />
 					</button>
 				</div>
@@ -243,7 +285,10 @@
 			</div>
 		{:else}
 			<div class="import-choice-container" data-testid="playlist-io-section">
-				<label class="item topic-item import-choice-btn" data-testid="playlist-import-file-btn">
+				<label
+					class="item topic-item import-choice-btn"
+					data-testid="playlist-import-file-btn"
+				>
 					<Upload size={20} />
 					<span>{$_("playlists.importFile")}</span>
 					<input
@@ -398,9 +443,15 @@
 		text-align: center;
 	}
 
-	.topic-item.favorites { border-color: var(--playlist-favorites-border); }
-	.topic-item.mistakes { border-color: var(--playlist-mistakes-border); }
-	.topic-item.extra { border-color: var(--playlist-extra-border); }
+	.topic-item.favorites {
+		border-color: var(--playlist-favorites-border);
+	}
+	.topic-item.mistakes {
+		border-color: var(--playlist-mistakes-border);
+	}
+	.topic-item.extra {
+		border-color: var(--playlist-extra-border);
+	}
 
 	.item:hover {
 		border-color: var(--card-hover-border);

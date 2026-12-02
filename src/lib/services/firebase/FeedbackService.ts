@@ -20,7 +20,11 @@ import { AuthService } from "./AuthService";
 import { versionStore } from "../../controllers/VersionStore.svelte";
 import { settingsStore } from "../../controllers/SettingsStore.svelte";
 import { logService } from "../../services/logService.svelte";
-import { NetworkError, PermissionError, SubmitError } from "$lib/errors";
+import {
+	NetworkError,
+	PermissionError,
+	SubmitError,
+} from "#lib/errors/index.ts";
 
 export type FeedbackCategory = "bug" | "improvement" | "contact";
 
@@ -49,7 +53,10 @@ async function ensureAuth() {
 			await new Promise((resolve) => setTimeout(resolve, 600));
 			user = auth().currentUser;
 		} catch {
-			logService.warn("debug", "[FeedbackService] Could not establish anonymous session");
+			logService.warn(
+				"debug",
+				"[FeedbackService] Could not establish anonymous session",
+			);
 		}
 	}
 	return user;
@@ -101,7 +108,7 @@ export const FeedbackService = {
 				.replace("T", "-")
 				.slice(0, 19)
 				.replace(/:/g, "-");
-			
+
 			// Додаємо рандомний суфікс для запобігання колізіям при швидкій відправці
 			const uniqueId = `${timestampId}-${Math.random().toString(36).substring(2, 7)}`;
 			const docRef = doc(messagesRef, uniqueId);
@@ -123,7 +130,8 @@ export const FeedbackService = {
 			 * проблема з його входом. Клас розрізняє ці два випадки для
 			 * журналу, лишаючи на екрані те саме прохання увійти.
 			 */
-			if (err.code === "permission-denied") throw new PermissionError(undefined, err);
+			if (err.code === "permission-denied")
+				throw new PermissionError(undefined, err);
 			if (err.code === "unavailable") throw new NetworkError(undefined, err);
 			throw new SubmitError(undefined, err);
 		}
@@ -172,7 +180,7 @@ export const FeedbackService = {
 				.replace("T", "-")
 				.slice(0, 19)
 				.replace(/:/g, "-");
-			
+
 			const uniqueId = `${timestampId}-${Math.random().toString(36).substring(2, 7)}`;
 			const docRef = doc(messagesRef, uniqueId);
 			await setDoc(docRef, payload);
@@ -186,7 +194,8 @@ export const FeedbackService = {
 		} catch (error: unknown) {
 			const err = error as FirestoreError;
 			logService.error("sync", "Error reporting word error:", err);
-			if (err.code === "permission-denied") throw new PermissionError(undefined, err);
+			if (err.code === "permission-denied")
+				throw new PermissionError(undefined, err);
 			if (err.code === "unavailable") throw new NetworkError(undefined, err);
 			throw new SubmitError(undefined, err);
 		}

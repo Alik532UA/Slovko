@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { Lock, Eye, EyeOff, AlertCircle } from 'lucide-svelte';
-	import type { HTMLInputAttributes } from 'svelte/elements';
-	import { _ } from 'svelte-i18n';
+	import { Lock, Eye, EyeOff, AlertCircle } from "lucide-svelte";
+	import type { HTMLInputAttributes } from "svelte/elements";
+	import { _ } from "svelte-i18n";
 
 	interface Props {
 		id?: string;
 		value: string;
 		label?: string;
-		autocomplete?: HTMLInputAttributes['autocomplete'];
+		autocomplete?: HTMLInputAttributes["autocomplete"];
 		testId?: string;
 		required?: boolean;
 		disabled?: boolean;
@@ -15,14 +15,14 @@
 	}
 
 	let {
-		id = 'password',
-		value = $bindable(''),
-		label = 'Пароль',
-		autocomplete = 'current-password',
-		testId = 'auth-password',
+		id = "password",
+		value = $bindable(""),
+		label = "Пароль",
+		autocomplete = "current-password",
+		testId = "auth-password",
 		required = true,
 		disabled = false,
-		oninput
+		oninput,
 	}: Props = $props();
 
 	let showPassword = $state(false);
@@ -36,14 +36,14 @@
 	});
 
 	function handleKeydown(e: KeyboardEvent) {
-		if (typeof e.getModifierState === 'function') {
-			isCapsLockOn = e.getModifierState('CapsLock');
+		if (typeof e.getModifierState === "function") {
+			isCapsLockOn = e.getModifierState("CapsLock");
 		}
 	}
 
 	function handleKeyUp(e: KeyboardEvent) {
-		if (typeof e.getModifierState === 'function') {
-			isCapsLockOn = e.getModifierState('CapsLock');
+		if (typeof e.getModifierState === "function") {
+			isCapsLockOn = e.getModifierState("CapsLock");
 		}
 	}
 
@@ -62,7 +62,7 @@
 		<Lock size={18} class="input-icon lead" aria-hidden="true" />
 		<input
 			{id}
-			type={showPassword ? 'text' : 'password'}
+			type={showPassword ? "text" : "password"}
 			bind:value
 			class="form-input"
 			placeholder=" "
@@ -87,8 +87,8 @@
 			onclick={toggleVisibility}
 			tabindex="-1"
 			aria-label={showPassword
-				? $_('profile.hidePassword')
-				: $_('profile.showPassword')}
+				? $_("profile.hidePassword")
+				: $_("profile.showPassword")}
 			data-testid="{testId}-toggle"
 		>
 			{#if showPassword}
@@ -100,16 +100,19 @@
 	</div>
 
 	{#if isCapsLockOn}
-		<p class="warning-hint capslock-hint" data-testid="{testId}-capslock-warning">
+		<p
+			class="warning-hint capslock-hint"
+			data-testid="{testId}-capslock-warning"
+		>
 			<AlertCircle size={14} />
-			<span>{$_('profile.capsLockOn')}</span>
+			<span>{$_("profile.capsLockOn")}</span>
 		</p>
 	{/if}
 
 	{#if isNonLatinLayout}
 		<p class="warning-hint layout-hint" data-testid="{testId}-layout-warning">
 			<AlertCircle size={14} />
-			<span>{$_('profile.checkLayout')}</span>
+			<span>{$_("profile.checkLayout")}</span>
 		</p>
 	{/if}
 </div>
@@ -166,7 +169,10 @@
 		pointer-events: none;
 		background: var(--input-bg);
 		padding: 0 0.25rem;
-		transition: top 0.15s, transform 0.15s, color 0.15s;
+		transition:
+			top 0.15s,
+			transform 0.15s,
+			color 0.15s;
 		border-radius: 4px;
 	}
 

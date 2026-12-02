@@ -3,7 +3,7 @@
  * Svelte 5 Runes + localStorage persistence
  */
 
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { SyncService } from "../services/firebase/SyncService.svelte";
 import { localStorageProvider } from "../services/storage/storageProvider";
 import { logService } from "../services/logService.svelte";
@@ -46,7 +46,7 @@ function createSettingsStore() {
 						validatedData.hasCompletedOnboarding = true;
 					}
 
-					// КРИТИЧНО: Якщо онбординг не завершено, ми ГАРАНТУЄМО, що користувач 
+					// КРИТИЧНО: Якщо онбординг не завершено, ми ГАРАНТУЄМО, що користувач
 					// почне з дефолтного рівня A1, а не з порожніх плейлістів.
 					if (!validatedData.hasCompletedOnboarding) {
 						validatedData.mode = "levels";
@@ -57,7 +57,8 @@ function createSettingsStore() {
 					logService.log("settings", "Validated settings:", validatedData);
 					return validatedData;
 				} else {
-					logService.error("debug", 
+					logService.error(
+						"debug",
 						"CRITICAL: Invalid settings found in localStorage. Resetting to defaults:",
 						result.error.format(),
 					);
@@ -76,14 +77,21 @@ function createSettingsStore() {
 	function saveSettings() {
 		if (browser) {
 			// Якщо локальні дані були пошкоджені, ми не синхронізуємо їх у хмару автоматично,
-			// щоб не затерти справні дані в Firebase. 
+			// щоб не затерти справні дані в Firebase.
 			// Користувач має зробити хоча б одну зміну сам.
 			settings = { ...settings, updatedAt: Date.now() };
-			logService.log("settings", "Saving settings to storage (immediate):", settings);
+			logService.log(
+				"settings",
+				"Saving settings to storage (immediate):",
+				settings,
+			);
 			localStorageProvider.setJson(STORAGE_KEY, settings);
 
 			if (isCorrupted) {
-				logService.warn("settings", "Settings are in fallback mode (corrupted local data). Skipping cloud sync to protect data integrity.");
+				logService.warn(
+					"settings",
+					"Settings are in fallback mode (corrupted local data). Skipping cloud sync to protect data integrity.",
+				);
 				return;
 			}
 

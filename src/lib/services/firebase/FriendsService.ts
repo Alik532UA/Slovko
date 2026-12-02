@@ -89,7 +89,10 @@ const COLLECTIONS = {
 /**
  * Сервіс для керування друзями та підписками
  */
-const LEADERBOARD_CACHE: Record<string, { data: LeaderboardEntry[], timestamp: number }> = {};
+const LEADERBOARD_CACHE: Record<
+	string,
+	{ data: LeaderboardEntry[]; timestamp: number }
+> = {};
 const CACHE_TTL = 5 * 60 * 1000; // 5 хвилин
 const MAX_FOLLOWING = 500;
 
@@ -127,10 +130,14 @@ export const FriendsService = {
 			}
 
 			// Використовуємо відомий профіль або завантажуємо з БД
-			const targetProfile = knownProfile || (await this.getUserProfile(targetUid));
+			const targetProfile =
+				knownProfile || (await this.getUserProfile(targetUid));
 
 			if (!targetProfile) {
-				logService.warn("sync", `Cannot follow ${targetUid}: Profile not found`);
+				logService.warn(
+					"sync",
+					`Cannot follow ${targetUid}: Profile not found`,
+				);
 				return false;
 			}
 
@@ -172,7 +179,7 @@ export const FriendsService = {
 			// Remote logging for analysis
 			logService.logToRemote("friend_follow_success", {
 				targetUid,
-				targetName: targetProfile.displayName
+				targetName: targetProfile.displayName,
 			});
 
 			return true;
@@ -182,7 +189,7 @@ export const FriendsService = {
 			// Remote logging for errors
 			logService.logToRemote("friend_follow_error", {
 				targetUid,
-				error: (error as Error).message || String(error)
+				error: (error as Error).message || String(error),
 			});
 
 			return false;
@@ -233,7 +240,7 @@ export const FriendsService = {
 			// Remote logging
 			logService.logToRemote("friend_unfollow_error", {
 				targetUid,
-				error: (error as Error).message || String(error)
+				error: (error as Error).message || String(error),
 			});
 
 			return false;
@@ -258,11 +265,18 @@ export const FriendsService = {
 			const snapshot = await getDocs(followingRef);
 			const results = snapshot.docs.map((doc) => doc.data() as FollowRecord);
 
-			logService.log("sync", `Fetched following for ${targetUid}: ${results.length} items`, results.map(r => r.uid));
+			logService.log(
+				"sync",
+				`Fetched following for ${targetUid}: ${results.length} items`,
+				results.map((r) => r.uid),
+			);
 			return results;
 		} catch (error: unknown) {
 			logService.error("sync", "Error getting following:", error);
-			logService.logToRemote("friend_get_following_error", { targetUid, error: (error as Error).message });
+			logService.logToRemote("friend_get_following_error", {
+				targetUid,
+				error: (error as Error).message,
+			});
 			return [];
 		}
 	},
@@ -278,7 +292,10 @@ export const FriendsService = {
 		const currentUid = user.uid;
 
 		try {
-			logService.log("sync", `Attempting to remove follower: ${followerUid} from user: ${currentUid}`);
+			logService.log(
+				"sync",
+				`Attempting to remove follower: ${followerUid} from user: ${currentUid}`,
+			);
 			const batch = writeBatch(db());
 
 			// Видаляємо з моїх followers
@@ -307,7 +324,10 @@ export const FriendsService = {
 			return true;
 		} catch (error: unknown) {
 			logService.error("sync", "Error removing follower:", error);
-			logService.logToRemote("friend_remove_follower_error", { followerUid, error: (error as Error).message });
+			logService.logToRemote("friend_remove_follower_error", {
+				followerUid,
+				error: (error as Error).message,
+			});
 			return false;
 		}
 	},
@@ -330,28 +350,46 @@ export const FriendsService = {
 			let hasChanges = false;
 
 			// 1. Перевіряємо в following
-			const followingRef = doc(db(), COLLECTIONS.USERS, currentUid, COLLECTIONS.FOLLOWING, targetUid);
+			const followingRef = doc(
+				db(),
+				COLLECTIONS.USERS,
+				currentUid,
+				COLLECTIONS.FOLLOWING,
+				targetUid,
+			);
 			const followingSnap = await getDoc(followingRef);
 			if (followingSnap.exists()) {
 				const data = followingSnap.data();
-				if (data.displayName !== profile.displayName || data.photoURL !== profile.photoURL) {
+				if (
+					data.displayName !== profile.displayName ||
+					data.photoURL !== profile.photoURL
+				) {
 					batch.update(followingRef, {
 						displayName: profile.displayName,
-						photoURL: profile.photoURL
+						photoURL: profile.photoURL,
 					});
 					hasChanges = true;
 				}
 			}
 
 			// 2. Перевіряємо в followers
-			const followerRef = doc(db(), COLLECTIONS.USERS, currentUid, COLLECTIONS.FOLLOWERS, targetUid);
+			const followerRef = doc(
+				db(),
+				COLLECTIONS.USERS,
+				currentUid,
+				COLLECTIONS.FOLLOWERS,
+				targetUid,
+			);
 			const followerSnap = await getDoc(followerRef);
 			if (followerSnap.exists()) {
 				const data = followerSnap.data();
-				if (data.displayName !== profile.displayName || data.photoURL !== profile.photoURL) {
+				if (
+					data.displayName !== profile.displayName ||
+					data.photoURL !== profile.photoURL
+				) {
 					batch.update(followerRef, {
 						displayName: profile.displayName,
-						photoURL: profile.photoURL
+						photoURL: profile.photoURL,
 					});
 					hasChanges = true;
 				}
@@ -387,11 +425,18 @@ export const FriendsService = {
 			const snapshot = await getDocs(followersRef);
 			const results = snapshot.docs.map((doc) => doc.data() as FollowRecord);
 
-			logService.log("sync", `Fetched followers for ${targetUid}: ${results.length} items`, results.map(r => r.uid));
+			logService.log(
+				"sync",
+				`Fetched followers for ${targetUid}: ${results.length} items`,
+				results.map((r) => r.uid),
+			);
 			return results;
 		} catch (error: unknown) {
 			logService.error("sync", "Error getting followers:", error);
-			logService.logToRemote("friend_get_followers_error", { targetUid, error: (error as Error).message });
+			logService.logToRemote("friend_get_followers_error", {
+				targetUid,
+				error: (error as Error).message,
+			});
 			return [];
 		}
 	},
@@ -448,7 +493,12 @@ export const FriendsService = {
 		searchQuery: string,
 		maxResults = 10,
 	): Promise<UserProfile[]> {
-		if (!searchQuery || searchQuery.length < 2 || (!authStore.user?.uid && !auth().currentUser?.uid)) return [];
+		if (
+			!searchQuery ||
+			searchQuery.length < 2 ||
+			(!authStore.user?.uid && !auth().currentUser?.uid)
+		)
+			return [];
 
 		try {
 			const profilesRef = collection(db(), COLLECTIONS.PROFILES);
@@ -511,7 +561,8 @@ export const FriendsService = {
 	 * Отримати кілька профілів за один запит (Batch Get)
 	 */
 	async getUserProfiles(uids: string[]): Promise<UserProfile[]> {
-		if (!uids.length || (!authStore.user?.uid && !auth().currentUser?.uid)) return [];
+		if (!uids.length || (!authStore.user?.uid && !auth().currentUser?.uid))
+			return [];
 
 		try {
 			const profilesRef = collection(db(), COLLECTIONS.PROFILES);
@@ -531,8 +582,8 @@ export const FriendsService = {
 			}
 
 			const snapshots = await Promise.all(batches);
-			return snapshots.flatMap(snap =>
-				snap.docs.map(doc => ({ ...doc.data(), uid: doc.id }) as UserProfile)
+			return snapshots.flatMap((snap) =>
+				snap.docs.map((doc) => ({ ...doc.data(), uid: doc.id }) as UserProfile),
 			);
 		} catch (error) {
 			logService.error("sync", "Error getting batch user profiles:", error);
@@ -684,7 +735,10 @@ export const FriendsService = {
 		const cacheKey = `${currentUid}_${metric}_${cefrLevel}_${limitCount}`;
 		const now = Date.now();
 
-		if (LEADERBOARD_CACHE[cacheKey] && (now - LEADERBOARD_CACHE[cacheKey].timestamp < CACHE_TTL)) {
+		if (
+			LEADERBOARD_CACHE[cacheKey] &&
+			now - LEADERBOARD_CACHE[cacheKey].timestamp < CACHE_TTL
+		) {
 			logService.log("presence", "Returning cached leaderboard");
 			return LEADERBOARD_CACHE[cacheKey].data;
 		}
@@ -698,15 +752,12 @@ export const FriendsService = {
 			// Визначаємо поле для сортування
 			let sortField: string = metric;
 			if (cefrLevel !== "all") {
-				sortField = metric === "bestStreak" ? metric : `level_${cefrLevel}_${metric}`;
+				sortField =
+					metric === "bestStreak" ? metric : `level_${cefrLevel}_${metric}`;
 			}
 
 			// Створюємо базовий запит
-			let q = query(
-				profilesRef,
-				orderBy(sortField, "desc"),
-				limit(fetchLimit),
-			);
+			let q = query(profilesRef, orderBy(sortField, "desc"), limit(fetchLimit));
 
 			// Якщо обрано рівень, ми також можемо додати фільтр, щоб прибрати тих, хто ще не грав на ньому
 			if (cefrLevel !== "all") {
@@ -716,7 +767,8 @@ export const FriendsService = {
 			const snapshot = await getDocs(q);
 			const results: LeaderboardEntry[] = snapshot.docs.map((doc) => {
 				const data = doc.data() as Record<string, unknown>;
-				const isAnonymous = data.isAnonymous === true ||
+				const isAnonymous =
+					data.isAnonymous === true ||
 					(data.isAnonymous === undefined && !data.searchableEmailHash);
 
 				// Перевірка порогу на основі ГЛОБАЛЬНИХ даних (SSoT)
@@ -727,15 +779,21 @@ export const FriendsService = {
 				const globalTotalAttempts = (data.totalAttempts as number) || 0;
 
 				if (metric === "totalCorrect") {
-					meetsThreshold = globalTotalCorrect >= LEADERBOARD_THRESHOLDS.totalCorrect;
+					meetsThreshold =
+						globalTotalCorrect >= LEADERBOARD_THRESHOLDS.totalCorrect;
 				} else if (metric === "bestStreak") {
-					meetsThreshold = globalBestStreak >= LEADERBOARD_THRESHOLDS.bestStreak;
+					meetsThreshold =
+						globalBestStreak >= LEADERBOARD_THRESHOLDS.bestStreak;
 				} else if (metric === "bestCorrectStreak") {
-					meetsThreshold = globalBestCorrectStreak >= LEADERBOARD_THRESHOLDS.bestCorrectStreak;
+					meetsThreshold =
+						globalBestCorrectStreak >= LEADERBOARD_THRESHOLDS.bestCorrectStreak;
 				} else if (metric === "accuracy") {
-					meetsThreshold = globalTotalAttempts >= LEADERBOARD_THRESHOLDS.accuracy;
+					meetsThreshold =
+						globalTotalAttempts >= LEADERBOARD_THRESHOLDS.accuracy;
 				} else if (metric === "activeDaysCount") {
-					meetsThreshold = ((data.activeDaysCount as number) || 0) >= LEADERBOARD_THRESHOLDS.activeDaysCount;
+					meetsThreshold =
+						((data.activeDaysCount as number) || 0) >=
+						LEADERBOARD_THRESHOLDS.activeDaysCount;
 				}
 
 				return {
@@ -756,24 +814,38 @@ export const FriendsService = {
 			});
 
 			// Якщо поточного користувача немає в ТОП-100, завантажуємо його окремо
-			if (currentUid && !results.find(u => u.uid === currentUid)) {
+			if (currentUid && !results.find((u) => u.uid === currentUid)) {
 				const myDoc = await getDoc(doc(db(), COLLECTIONS.PROFILES, currentUid));
 				if (myDoc.exists()) {
 					const data = myDoc.data() as Record<string, unknown>;
 					const globalTotalCorrect = (data.totalCorrect as number) || 0;
 					const globalBestStreak = (data.bestStreak as number) || 0;
-					const globalBestCorrectStreak = (data.bestCorrectStreak as number) || 0;
+					const globalBestCorrectStreak =
+						(data.bestCorrectStreak as number) || 0;
 					const globalTotalAttempts = (data.totalAttempts as number) || 0;
 
 					let meetsThreshold = true;
-					if (metric === "totalCorrect") meetsThreshold = globalTotalCorrect >= LEADERBOARD_THRESHOLDS.totalCorrect;
-					else if (metric === "bestStreak") meetsThreshold = globalBestStreak >= LEADERBOARD_THRESHOLDS.bestStreak;
-					else if (metric === "bestCorrectStreak") meetsThreshold = globalBestCorrectStreak >= LEADERBOARD_THRESHOLDS.bestCorrectStreak;
-					else if (metric === "accuracy") meetsThreshold = globalTotalAttempts >= LEADERBOARD_THRESHOLDS.accuracy;
-					else if (metric === "activeDaysCount") meetsThreshold = ((data.activeDaysCount as number) || 0) >= LEADERBOARD_THRESHOLDS.activeDaysCount;
+					if (metric === "totalCorrect")
+						meetsThreshold =
+							globalTotalCorrect >= LEADERBOARD_THRESHOLDS.totalCorrect;
+					else if (metric === "bestStreak")
+						meetsThreshold =
+							globalBestStreak >= LEADERBOARD_THRESHOLDS.bestStreak;
+					else if (metric === "bestCorrectStreak")
+						meetsThreshold =
+							globalBestCorrectStreak >=
+							LEADERBOARD_THRESHOLDS.bestCorrectStreak;
+					else if (metric === "accuracy")
+						meetsThreshold =
+							globalTotalAttempts >= LEADERBOARD_THRESHOLDS.accuracy;
+					else if (metric === "activeDaysCount")
+						meetsThreshold =
+							((data.activeDaysCount as number) || 0) >=
+							LEADERBOARD_THRESHOLDS.activeDaysCount;
 
 					// Детекція анонімності для себе
-					const isAnonymous = data.isAnonymous === true ||
+					const isAnonymous =
+						data.isAnonymous === true ||
 						(data.isAnonymous === undefined && !data.searchableEmailHash);
 
 					results.push({
@@ -798,7 +870,9 @@ export const FriendsService = {
 
 			// ПУБЛІЧНА Фільтрація: інші бачать тільки тих, хто пройшов поріг
 			// Поточний користувач ЗАВЖДИ бачить себе (навіть якщо не пройшов поріг)
-			filteredResults = filteredResults.filter((u) => u.isMe || u.meetsThreshold);
+			filteredResults = filteredResults.filter(
+				(u) => u.isMe || u.meetsThreshold,
+			);
 
 			// Сортування результатів: основний score, а при співпадінні - кількість правильних відповідей (вторинний критерій)
 			filteredResults.sort((a, b) => {
@@ -807,34 +881,46 @@ export const FriendsService = {
 			});
 
 			// Відображаємо лише ТОП (ті, хто пройшов поріг)
-			const topVisible = filteredResults.filter(u => u.meetsThreshold).slice(0, limitCount);
+			const topVisible = filteredResults
+				.filter((u) => u.meetsThreshold)
+				.slice(0, limitCount);
 
 			// Додаємо ранг для тих, хто пройшов ліміт
 			let currentRank = 1;
-			const finalPublicResults: LeaderboardEntry[] = topVisible.map((u, index) => {
-				if (index > 0) {
-					const prev = topVisible[index - 1];
-					// Ранг залежить ТІЛЬКИ від основного показника (score)
-					if (u.score !== prev.score) {
-						currentRank = index + 1;
+			const finalPublicResults: LeaderboardEntry[] = topVisible.map(
+				(u, index) => {
+					if (index > 0) {
+						const prev = topVisible[index - 1];
+						// Ранг залежить ТІЛЬКИ від основного показника (score)
+						if (u.score !== prev.score) {
+							currentRank = index + 1;
+						}
 					}
-				}
-				return { ...u, rank: currentRank };
-			});
+					return { ...u, rank: currentRank };
+				},
+			);
 
 			// Якщо я не пройшов ліміт, або я пройшов, але не в ТОП-20 — додаю себе в кінець
-			const myEntry = filteredResults.find(u => u.isMe);
-			const alreadyInTop = topVisible.some(u => u.uid === currentUid && u.meetsThreshold);
+			const myEntry = filteredResults.find((u) => u.isMe);
+			const alreadyInTop = topVisible.some(
+				(u) => u.uid === currentUid && u.meetsThreshold,
+			);
 
 			if (myEntry && !alreadyInTop) {
-				logService.log("score", `Adding current user to bottom. meetsThreshold: ${myEntry.meetsThreshold}`);
+				logService.log(
+					"score",
+					`Adding current user to bottom. meetsThreshold: ${myEntry.meetsThreshold}`,
+				);
 				finalPublicResults.push({
 					...myEntry,
-					rank: null // Немає рангу для прихованих/не-топ
+					rank: null, // Немає рангу для прихованих/не-топ
 				});
 			}
 
-			LEADERBOARD_CACHE[cacheKey] = { data: finalPublicResults, timestamp: Date.now() };
+			LEADERBOARD_CACHE[cacheKey] = {
+				data: finalPublicResults,
+				timestamp: Date.now(),
+			};
 			return finalPublicResults;
 		} catch (error: unknown) {
 			logService.error("sync", "Error getting leaderboard:", error);
@@ -872,7 +958,9 @@ export const FriendsService = {
 	 * Очистити кеш лідерборду
 	 */
 	clearCache(): void {
-		Object.keys(LEADERBOARD_CACHE).forEach(key => delete LEADERBOARD_CACHE[key]);
+		Object.keys(LEADERBOARD_CACHE).forEach(
+			(key) => delete LEADERBOARD_CACHE[key],
+		);
 		logService.log("presence", "Leaderboard cache cleared");
-	}
+	},
 };

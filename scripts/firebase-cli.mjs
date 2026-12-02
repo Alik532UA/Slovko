@@ -24,16 +24,16 @@
  * не запускається взагалі, а `check:rules` мусить працювати на машині автора так
  * само, як у CI.
  */
-import { spawn } from 'node:child_process';
+import { spawn } from "node:child_process";
 
 const args = process.argv.slice(2);
 if (args.length === 0) {
-	console.error('firebase-cli.mjs: потрібні аргументи для firebase CLI');
+	console.error("firebase-cli.mjs: потрібні аргументи для firebase CLI");
 	process.exit(2);
 }
 
 /** Мажор фіксуємо: `latest` міняв би поведінку гейта без жодного коміту. */
-const CLI = 'firebase-tools@15';
+const CLI = "firebase-tools@15";
 
 /*
  * Аргументи склеюються в РЯДОК, і пробільні беруться в лапки вручну.
@@ -45,25 +45,25 @@ const CLI = 'firebase-tools@15';
  * була перша спроба.
  */
 const command = [
-	'npx',
-	'--yes',
+	"npx",
+	"--yes",
 	CLI,
-	...args.map((arg) => (/\s/.test(arg) ? `"${arg}"` : arg))
-].join(' ');
+	...args.map((arg) => (/\s/.test(arg) ? `"${arg}"` : arg)),
+].join(" ");
 
 const child = spawn(command, {
-	stdio: 'inherit',
+	stdio: "inherit",
 	shell: true,
-	env: { ...process.env, npm_config_engine_strict: 'false' }
+	env: { ...process.env, npm_config_engine_strict: "false" },
 });
 
-child.on('error', (error) => {
-	console.error('firebase-cli.mjs: не вдалося запустити npx —', error.message);
+child.on("error", (error) => {
+	console.error("firebase-cli.mjs: не вдалося запустити npx —", error.message);
 	process.exit(1);
 });
 
 // Код виходу передається НАСКРІЗЬ: гейт, який завжди повертає 0, — це не гейт.
-child.on('exit', (code, signal) => {
+child.on("exit", (code, signal) => {
 	if (signal) {
 		console.error(`firebase-cli.mjs: процес зупинено сигналом ${signal}`);
 		process.exit(1);

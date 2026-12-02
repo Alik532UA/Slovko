@@ -51,7 +51,7 @@ describe("гарячі клавіші", () => {
 	it("перевірка жива: обробники на вікні знайдено", () => {
 		expect(
 			globalHandlers.length,
-			"жодного глобального обробника — сканер шукає не там, і решта перевірок нічого не доводить"
+			"жодного глобального обробника — сканер шукає не там, і решта перевірок нічого не доводить",
 		).toBeGreaterThan(0);
 	});
 
@@ -83,10 +83,12 @@ describe("гарячі клавіші", () => {
 		 * мають власне значення, тож на них він не поширюється.
 		 */
 		const onlyEscape = (text: string) => {
-			const keys = [...text.matchAll(/\.(?:key|code)\s*===\s*["'`]([^"'`]+)["'`]/g)].map(
-				(m) => m[1]
+			const keys = [
+				...text.matchAll(/\.(?:key|code)\s*===\s*["'`]([^"'`]+)["'`]/g),
+			].map((m) => m[1]);
+			return (
+				keys.length > 0 && keys.every((k) => k === "Escape" || k === "Esc")
 			);
-			return keys.length > 0 && keys.every((k) => k === "Escape" || k === "Esc");
 		};
 
 		const unguarded = globalHandlers.filter((f) => {
@@ -97,7 +99,7 @@ describe("гарячі клавіші", () => {
 			unguarded.map(short),
 			`клавіші перехоплюються в полях вводу — набір тексту виконуватиме команди:\n${unguarded
 				.map(short)
-				.join("\n")}`
+				.join("\n")}`,
 		).toEqual([]);
 	});
 
@@ -113,11 +115,16 @@ describe("гарячі клавіші", () => {
 	it("літерні скорочення не залежать від розкладки (HIGH)", () => {
 		const bad: string[] = [];
 		for (const file of sources) {
-			for (const m of code(file).matchAll(/\.key\s*===\s*["'`](\p{L})["'`]/gu)) {
+			for (const m of code(file).matchAll(
+				/\.key\s*===\s*["'`](\p{L})["'`]/gu,
+			)) {
 				bad.push(`${short(file)}: .key === "${m[1]}"`);
 			}
 		}
-		expect(bad, `скорочення за символом, а не за клавішею:\n${bad.join("\n")}`).toEqual([]);
+		expect(
+			bad,
+			`скорочення за символом, а не за клавішею:\n${bad.join("\n")}`,
+		).toEqual([]);
 	});
 
 	/**
@@ -130,7 +137,7 @@ describe("гарячі клавіші", () => {
 		for (const file of globalHandlers) {
 			const text = code(file);
 			for (const m of text.matchAll(
-				/function\s+\w*[Kk]ey\w*\s*\([^)]*\)\s*\{([\s\S]{0,120})/g
+				/function\s+\w*[Kk]ey\w*\s*\([^)]*\)\s*\{([\s\S]{0,120})/g,
 			)) {
 				if (/^\s*event\s*\.\s*preventDefault\s*\(/.test(m[1])) {
 					bad.push(short(file));
@@ -159,7 +166,8 @@ describe("гарячі клавіші", () => {
 				const at = text.indexOf(key);
 				if (at < 0) continue; // клавіша не використана — це нормально
 				const branch = text.slice(at, at + 300);
-				if (!expected.test(branch)) problems.push(`${short(file)}: ${key} робить не «${what}»`);
+				if (!expected.test(branch))
+					problems.push(`${short(file)}: ${key} робить не «${what}»`);
 			}
 		}
 		expect(problems, problems.join("\n")).toEqual([]);
@@ -200,25 +208,28 @@ describe("гарячі клавіші", () => {
 		const layout = code(join(ROOT, "src/routes/+layout.svelte"));
 		expect(
 			/enableHotkeys/.test(layout),
-			"обробник не звіряється з прапорцем — вимкнути скорочення нічим"
+			"обробник не звіряється з прапорцем — вимкнути скорочення нічим",
 		).toBe(true);
 
 		const schemas = readFileSync(join(ROOT, "src/lib/data/schemas.ts"), "utf8");
 		expect(
 			/enableHotkeys:\s*z\.boolean\(\)/.test(schemas),
-			"прапорця немає в схемі налаштувань — він не зберігається"
+			"прапорця немає в схемі налаштувань — він не зберігається",
 		).toBe(true);
 
-		const about = readFileSync(join(ROOT, "src/lib/components/settings/AboutModal.svelte"), "utf8");
+		const about = readFileSync(
+			join(ROOT, "src/lib/components/settings/AboutModal.svelte"),
+			"utf8",
+		);
 		expect(
 			/about-hotkeys-toggle-btn/.test(about),
-			"перемикача немає в UI — «спосіб вимкнути» недосяжний для користувача"
+			"перемикача немає в UI — «спосіб вимкнути» недосяжний для користувача",
 		).toBe(true);
 
 		const context = readFileSync(join(ROOT, "PROJECT-CONTEXT.md"), "utf8");
 		expect(
 			/2\.1\.4/.test(context),
-			"обраний шлях WCAG SC 2.1.4 не записаний — наступний агент почне з нуля"
+			"обраний шлях WCAG SC 2.1.4 не записаний — наступний агент почне з нуля",
 		).toBe(true);
 	});
 
@@ -230,13 +241,15 @@ describe("гарячі клавіші", () => {
 	it("скорочення виявні: aria-keyshortcuts на кнопках дії (MEDIUM)", () => {
 		const declared = new Set<string>();
 		for (const file of sources.filter((f) => f.endsWith(".svelte"))) {
-			for (const m of readFileSync(file, "utf8").matchAll(/aria-keyshortcuts="([^"]+)"/g)) {
+			for (const m of readFileSync(file, "utf8").matchAll(
+				/aria-keyshortcuts="([^"]+)"/g,
+			)) {
 				declared.add(m[1]);
 			}
 		}
 		expect(
 			[...declared].sort(),
-			"скорочення T і L мусять бути оголошені для читалки"
+			"скорочення T і L мусять бути оголошені для читалки",
 		).toEqual(["L", "T"]);
 	});
 });

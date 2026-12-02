@@ -64,15 +64,15 @@ describe("рядок цього сайту в таблиці сусідів", ()
 	});
 
 	it("несе базу, з якою збирається сайт", () => {
-		const config = readFileSync("svelte.config.js", "utf8");
+		const config = readFileSync("vite.config.ts", "utf8");
 		const declared = /BASE_PATH \|\| "([^"]+)"/.exec(config)?.[1];
-		expect(declared, "svelte.config.js більше не оголошує базу").toBeTruthy();
+		expect(declared, "vite.config.ts більше не оголошує базу").toBeTruthy();
 		expect(ROW.base).toBe(declared);
 	});
 
 	it("несе той самий origin, що й генератор sitemap", () => {
 		const script = readFileSync("scripts/generate-sitemap.mjs", "utf8");
-		const declared = /SITE_ORIGIN = '([^']+)'/.exec(script)?.[1];
+		const declared = /SITE_ORIGIN = ['"]([^'"]+)['"]/.exec(script)?.[1];
 		expect(ROW.origin).toBe(declared);
 	});
 

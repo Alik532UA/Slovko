@@ -21,7 +21,12 @@
  * приходить він саме тоді, коли в правилах бракує шляху, тобто рівно тоді,
  * коли повтор шкодить найбільше: ховає прогалину за трьома тихими спробами.
  */
-export type SyncFailureKind = "offline" | "transient" | "rules" | "auth" | "data";
+export type SyncFailureKind =
+	| "offline"
+	| "transient"
+	| "rules"
+	| "auth"
+	| "data";
 
 const OFFLINE_CODES = new Set([
 	"unavailable",
@@ -84,6 +89,7 @@ export function computeRetryDelay(
 	baseDelay = 1000,
 	maxDelay = 10000,
 ): number {
-	const safeAttempt = Number.isFinite(attempt) && attempt > 0 ? Math.floor(attempt) : 0;
+	const safeAttempt =
+		Number.isFinite(attempt) && attempt > 0 ? Math.floor(attempt) : 0;
 	return Math.min(baseDelay * Math.pow(2, safeAttempt), maxDelay);
 }

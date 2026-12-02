@@ -57,8 +57,8 @@ gh secret set FIREBASE_SERVICE_ACCOUNT -R Alik532UA/Slovko < "C:/Users/alik5/Dow
 
 ## Крок 3. Видати сервісному акаунтові права
 
-**Цей крок обовʼязковий.** Ключа замало: ключ каже, *хто* стукає, ролі кажуть,
-*що* йому можна. Типовий ключ Firebase Admin SDK вміє читати правила, але
+**Цей крок обовʼязковий.** Ключа замало: ключ каже, _хто_ стукає, ролі кажуть,
+_що_ йому можна. Типовий ключ Firebase Admin SDK вміє читати правила, але
 **не вміє їх викладати** — це виміряно, а не припущено: прогін
 [35539801764](https://github.com/Alik532UA/Slovko/actions/runs/35539801764)
 впав двічі поспіль, спершу на `serviceusage`, потім на `firebaserules`.
@@ -74,12 +74,12 @@ gh secret set FIREBASE_SERVICE_ACCOUNT -R Alik532UA/Slovko < "C:/Users/alik5/Dow
 Ролей саме чотири, бо стільки дій робить один рядок `firebase deploy --only
 firestore:rules,firestore:indexes,database`. Кожна вимагає своєї:
 
-| Що викладається | Роль у консолі | Ідентифікатор |
-|---|---|---|
-| `firestore.rules` | Firebase Rules Admin | `roles/firebaserules.admin` |
-| `firestore.indexes.json` | Cloud Datastore Index Admin | `roles/datastore.indexAdmin` |
-| `database.rules.json` | Firebase Realtime Database Admin | `roles/firebasedatabase.admin` |
-| — (перевірка, що API увімкнені) | Service Usage Consumer | `roles/serviceusage.serviceUsageConsumer` |
+| Що викладається                 | Роль у консолі                   | Ідентифікатор                             |
+| ------------------------------- | -------------------------------- | ----------------------------------------- |
+| `firestore.rules`               | Firebase Rules Admin             | `roles/firebaserules.admin`               |
+| `firestore.indexes.json`        | Cloud Datastore Index Admin      | `roles/datastore.indexAdmin`              |
+| `database.rules.json`           | Firebase Realtime Database Admin | `roles/firebasedatabase.admin`            |
+| — (перевірка, що API увімкнені) | Service Usage Consumer           | `roles/serviceusage.serviceUsageConsumer` |
 
 Останній рядок виглядає зайвим, але без нього `firebase-tools` падає ще до
 першого правила: перед викладенням він питає в Google, чи ввімкнено
@@ -110,10 +110,10 @@ gh run view -R Alik532UA/Slovko --log | grep -A5 "Викласти правил�
 
 ## Що з чого береться
 
-| Значення | Звідки CI його бере | Чи треба щось робити |
-|---|---|---|
-| ключ сервісного акаунта | секрет `FIREBASE_SERVICE_ACCOUNT` | **так, кроки вище** |
-| ідентифікатор проєкту | змінна `vars.VITE_FIREBASE_PROJECT_ID` | ні, вона вже стоїть (`slovko-alik532`) |
+| Значення                | Звідки CI його бере                    | Чи треба щось робити                   |
+| ----------------------- | -------------------------------------- | -------------------------------------- |
+| ключ сервісного акаунта | секрет `FIREBASE_SERVICE_ACCOUNT`      | **так, кроки вище**                    |
+| ідентифікатор проєкту   | змінна `vars.VITE_FIREBASE_PROJECT_ID` | ні, вона вже стоїть (`slovko-alik532`) |
 
 Окремого секрету під ідентифікатор проєкту НЕ заводьте: одне джерело на один
 факт. Значення публічне за побудовою — воно лежить у бандлі, який віддається

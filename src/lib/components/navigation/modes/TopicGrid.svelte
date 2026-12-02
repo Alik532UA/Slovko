@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { ALL_TOPICS } from "$lib/types/index";
-	import { APP_ICONS, type AppIconId } from "$lib/config/icons";
+	import { ALL_TOPICS } from "#lib/types/index.ts";
+	import { APP_ICONS, type AppIconId } from "#lib/config/icons.ts";
 	import { Check } from "lucide-svelte";
 
 	interface Props {
@@ -29,7 +29,7 @@
 				{/if}
 			</span>
 			<span class="item-title">{$_(`topics.${topic.id}`)}</span>
-			
+
 			<div class="check-indicator">
 				{#if selectedIds.includes(topic.id)}
 					<Check size={16} />

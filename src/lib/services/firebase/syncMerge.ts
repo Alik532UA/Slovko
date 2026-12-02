@@ -22,12 +22,21 @@ export function mergeArrays<T>(
 	return Array.from(map.values());
 }
 
-function deepMergeSettings(base: AppSettings, updates: AppSettings): AppSettings {
+function deepMergeSettings(
+	base: AppSettings,
+	updates: AppSettings,
+): AppSettings {
 	const result = { ...base, ...updates };
 	if (base.voicePreferences && updates.voicePreferences) {
-		result.voicePreferences = { ...base.voicePreferences, ...updates.voicePreferences };
+		result.voicePreferences = {
+			...base.voicePreferences,
+			...updates.voicePreferences,
+		};
 	}
-	result.lastSeenFollowerAt = Math.max(base.lastSeenFollowerAt || 0, updates.lastSeenFollowerAt || 0);
+	result.lastSeenFollowerAt = Math.max(
+		base.lastSeenFollowerAt || 0,
+		updates.lastSeenFollowerAt || 0,
+	);
 	return result;
 }
 
@@ -75,12 +84,27 @@ function mergeLevelStats(
 	return merged;
 }
 
-export function mergeProgress(local: ProgressState, cloud: ProgressState): ProgressState {
+export function mergeProgress(
+	local: ProgressState,
+	cloud: ProgressState,
+): ProgressState {
 	const levelStats = mergeLevelStats(local.levelStats, cloud.levelStats || {});
-	const sumLevelCorrect = Object.values(levelStats).reduce((sum, s) => sum + s.totalCorrect, 0);
-	const baseTotalCorrect = Math.max(local.totalCorrect, cloud.totalCorrect || 0);
-	const restored = Math.max(local.restoredPoints || 0, cloud.restoredPoints || 0);
-	const validatedTotalCorrect = Math.max(baseTotalCorrect, sumLevelCorrect + restored);
+	const sumLevelCorrect = Object.values(levelStats).reduce(
+		(sum, s) => sum + s.totalCorrect,
+		0,
+	);
+	const baseTotalCorrect = Math.max(
+		local.totalCorrect,
+		cloud.totalCorrect || 0,
+	);
+	const restored = Math.max(
+		local.restoredPoints || 0,
+		cloud.restoredPoints || 0,
+	);
+	const validatedTotalCorrect = Math.max(
+		baseTotalCorrect,
+		sumLevelCorrect + restored,
+	);
 
 	return {
 		...local,
@@ -90,12 +114,28 @@ export function mergeProgress(local: ProgressState, cloud: ProgressState): Progr
 		restoredPoints: restored,
 		streak: Math.max(local.streak || 0, cloud.streak || 0),
 		dailyCorrect: Math.max(local.dailyCorrect || 0, cloud.dailyCorrect || 0),
-		lastCorrectDate: (local.lastCorrectDate || "") >= (cloud.lastCorrectDate || "") ? local.lastCorrectDate : cloud.lastCorrectDate,
-		lastStreakUpdateDate: (local.lastStreakUpdateDate || "") >= (cloud.lastStreakUpdateDate || "") ? local.lastStreakUpdateDate : cloud.lastStreakUpdateDate,
-		restorationHistory: mergeArrays(local.restorationHistory || [], cloud.restorationHistory || [], (i) => (i.timestamp + i.reason).toString()),
+		lastCorrectDate:
+			(local.lastCorrectDate || "") >= (cloud.lastCorrectDate || "")
+				? local.lastCorrectDate
+				: cloud.lastCorrectDate,
+		lastStreakUpdateDate:
+			(local.lastStreakUpdateDate || "") >= (cloud.lastStreakUpdateDate || "")
+				? local.lastStreakUpdateDate
+				: cloud.lastStreakUpdateDate,
+		restorationHistory: mergeArrays(
+			local.restorationHistory || [],
+			cloud.restorationHistory || [],
+			(i) => (i.timestamp + i.reason).toString(),
+		),
 		bestStreak: Math.max(local.bestStreak, cloud.bestStreak || 0),
-		bestCorrectStreak: Math.max(local.bestCorrectStreak, cloud.bestCorrectStreak || 0),
-		activeDaysCount: Math.max(local.activeDaysCount || 0, cloud.activeDaysCount || 0),
+		bestCorrectStreak: Math.max(
+			local.bestCorrectStreak,
+			cloud.bestCorrectStreak || 0,
+		),
+		activeDaysCount: Math.max(
+			local.activeDaysCount || 0,
+			cloud.activeDaysCount || 0,
+		),
 		lastUpdated: Math.max(local.lastUpdated, cloud.lastUpdated || 0),
 		words: mergeWordProgress(local.words, cloud.words || {}),
 		levelStats,
@@ -106,7 +146,9 @@ function mergePlaylistObjects(local: Playlist, cloud: Playlist): Playlist {
 	return {
 		...cloud,
 		...local,
-		words: mergeArrays(local.words || [], cloud.words || [], (w) => (typeof w === "string" ? w : w.id)),
+		words: mergeArrays(local.words || [], cloud.words || [], (w) =>
+			typeof w === "string" ? w : w.id,
+		),
 	};
 }
 
@@ -122,13 +164,28 @@ export function mergePlaylists(
 		if ((local.updatedAt || 0) > (validCloud.updatedAt || 0)) return local;
 		return {
 			...local,
-			customPlaylists: mergeArrays(local.customPlaylists, validCloud.customPlaylists),
+			customPlaylists: mergeArrays(
+				local.customPlaylists,
+				validCloud.customPlaylists,
+			),
 			systemPlaylists: {
-				favorites: mergePlaylistObjects(local.systemPlaylists.favorites, validCloud.systemPlaylists.favorites),
-				extra: mergePlaylistObjects(local.systemPlaylists.extra, validCloud.systemPlaylists.extra),
-				mistakes: mergePlaylistObjects(local.systemPlaylists.mistakes, validCloud.systemPlaylists.mistakes),
+				favorites: mergePlaylistObjects(
+					local.systemPlaylists.favorites,
+					validCloud.systemPlaylists.favorites,
+				),
+				extra: mergePlaylistObjects(
+					local.systemPlaylists.extra,
+					validCloud.systemPlaylists.extra,
+				),
+				mistakes: mergePlaylistObjects(
+					local.systemPlaylists.mistakes,
+					validCloud.systemPlaylists.mistakes,
+				),
 			},
-			mistakeMetadata: { ...validCloud.mistakeMetadata, ...local.mistakeMetadata },
+			mistakeMetadata: {
+				...validCloud.mistakeMetadata,
+				...local.mistakeMetadata,
+			},
 		};
 	} catch (e) {
 		onParseError?.("Failed to parse playlists", e);

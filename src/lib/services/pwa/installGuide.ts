@@ -72,23 +72,33 @@ const IN_APP =
  */
 export function guideFor(userAgent: string, maxTouchPoints: number): Guide {
 	if (IN_APP.test(userAgent)) return "in-app";
-	const iPad = /iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+	const iPad =
+		/iPad/.test(userAgent) ||
+		(/Macintosh/.test(userAgent) && maxTouchPoints > 1);
 	if (iPad || /iPhone|iPod/.test(userAgent)) {
 		if (/CriOS/.test(userAgent)) return "ios-chrome";
 		if (/FxiOS|EdgiOS|OPiOS/.test(userAgent)) return "ios-other";
 		return iPad ? "ipad-safari" : "ios-safari";
 	}
-	if (/Android/.test(userAgent)) return /EdgA\//.test(userAgent) ? "android-edge" : "android";
+	if (/Android/.test(userAgent))
+		return /EdgA\//.test(userAgent) ? "android-edge" : "android";
 	if (/Firefox\//.test(userAgent)) return "firefox-desktop";
 	if (/Edg\//.test(userAgent)) return "edge";
-	if (/Macintosh/.test(userAgent) && !/Chrome|Chromium|OPR/.test(userAgent)) return "mac-safari";
+	if (/Macintosh/.test(userAgent) && !/Chrome|Chromium|OPR/.test(userAgent))
+		return "mac-safari";
 	return "desktop";
 }
 
 /** Інструкції для комп'ютера — кнопка тоді підписана «Застосунок для комп'ютера». */
-const DESKTOP_GUIDES: ReadonlySet<Guide> = new Set(["desktop", "edge", "mac-safari", "firefox-desktop"]);
+const DESKTOP_GUIDES: ReadonlySet<Guide> = new Set([
+	"desktop",
+	"edge",
+	"mac-safari",
+	"firefox-desktop",
+]);
 
-export const isMobileGuide = (guide: Guide): boolean => !DESKTOP_GUIDES.has(guide);
+export const isMobileGuide = (guide: Guide): boolean =>
+	!DESKTOP_GUIDES.has(guide);
 
 const MANUAL = "pwa.note.manual";
 const ADD_HOME: Step = { text: "pwa.step.addHome", icon: "add" };
@@ -104,7 +114,11 @@ export const GUIDES: Record<Guide, GuideText> = {
 	"ios-safari": {
 		title: "pwa.title.iphone",
 		note: MANUAL,
-		steps: [{ text: "pwa.step.shareBottom", icon: "share" }, ADD_HOME, OPEN_HOME],
+		steps: [
+			{ text: "pwa.step.shareBottom", icon: "share" },
+			ADD_HOME,
+			OPEN_HOME,
+		],
 	},
 	// Chrome буває й на iPad: назва пристрою в заголовку була б неправдою для половини.
 	"ios-chrome": {
@@ -148,12 +162,20 @@ export const GUIDES: Record<Guide, GuideText> = {
 	desktop: {
 		title: "pwa.title.desktop",
 		note: MANUAL,
-		steps: [{ text: "pwa.step.installIcon", icon: "install" }, CONFIRM, OPEN_APP],
+		steps: [
+			{ text: "pwa.step.installIcon", icon: "install" },
+			CONFIRM,
+			OPEN_APP,
+		],
 	},
 	edge: {
 		title: "pwa.title.desktop",
 		note: MANUAL,
-		steps: [{ text: "pwa.step.installIcon", icon: "installEdge" }, CONFIRM, OPEN_APP],
+		steps: [
+			{ text: "pwa.step.installIcon", icon: "installEdge" },
+			CONFIRM,
+			OPEN_APP,
+		],
 	},
 	"mac-safari": {
 		title: "pwa.title.mac",

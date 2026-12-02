@@ -153,7 +153,11 @@ export class GameDataService {
 			targetTranscriptions = tgtTscr;
 
 			// 2. Load Words Pool
-			if (mode === "playlists" && currentPlaylists && currentPlaylists.length > 0) {
+			if (
+				mode === "playlists" &&
+				currentPlaylists &&
+				currentPlaylists.length > 0
+			) {
 				const multipliers: Record<string, number> = {};
 				currentPlaylists.forEach((id) => {
 					multipliers[id] = (multipliers[id] || 0) + 1;
@@ -218,7 +222,7 @@ export class GameDataService {
 				if (ids && ids.length > 0) {
 					// Обчислюємо множники (скільки разів вибрано рівень/фразу)
 					const multipliers: Record<string, number> = {};
-					ids.forEach(id => {
+					ids.forEach((id) => {
 						multipliers[id] = (multipliers[id] || 0) + 1;
 					});
 					const uniqueIds = Object.keys(multipliers);
@@ -242,14 +246,18 @@ export class GameDataService {
 											lvl.words.forEach((w) => {
 												// Фільтруємо слова без перекладу в будь-якій з мов
 												if (!sourceTranslations[w] || !targetTranslations[w]) {
-													logService.warn("data", `Word "${w}" from level ${l} missing translation. Skipping.`);
+													logService.warn(
+														"data",
+														`Word "${w}" from level ${l} missing translation. Skipping.`,
+													);
 													return;
 												}
 												wordLevels[w] = l;
 												for (let i = 0; i < multiplier; i++) {
 													words.push(w);
 												}
-											});										}),
+											});
+										}),
 									);
 								} else {
 									const lvl = await loadLevel(levelId as CEFRLevel);
@@ -257,7 +265,10 @@ export class GameDataService {
 									lvl.words.forEach((w) => {
 										// Фільтруємо слова без перекладу в будь-якій з мов
 										if (!sourceTranslations[w] || !targetTranslations[w]) {
-											logService.warn("data", `Word "${w}" from level ${levelId} missing translation. Skipping.`);
+											logService.warn(
+												"data",
+												`Word "${w}" from level ${levelId} missing translation. Skipping.`,
+											);
 											return;
 										}
 										wordLevels[w] = levelId;
@@ -276,7 +287,10 @@ export class GameDataService {
 									if (!wordLevels[w]) {
 										// Фільтруємо слова без перекладу
 										if (!sourceTranslations[w] || !targetTranslations[w]) {
-											logService.warn("data", `Word "${w}" from topic ${id} missing translation. Skipping.`);
+											logService.warn(
+												"data",
+												`Word "${w}" from topic ${id} missing translation. Skipping.`,
+											);
 											return;
 										}
 										wordLevels[w] = id;
@@ -293,7 +307,10 @@ export class GameDataService {
 								phraseLevel.words.forEach((w) => {
 									// Фільтруємо слова без перекладу
 									if (!sourceTranslations[w] || !targetTranslations[w]) {
-										logService.warn("data", `Phrase "${w}" missing translation. Skipping.`);
+										logService.warn(
+											"data",
+											`Phrase "${w}" missing translation. Skipping.`,
+										);
 										return;
 									}
 									wordLevels[w] = id;
@@ -343,7 +360,11 @@ export class GameDataService {
 			}
 
 			// 3. Expansion Logic
-			words = this.expandWordList(words, sourceTranslations, targetTranslations);
+			words = this.expandWordList(
+				words,
+				sourceTranslations,
+				targetTranslations,
+			);
 			// Propagate level to expanded words
 			// (Semantic groups usually belong to the same level as the root word)
 			for (const word of words) {

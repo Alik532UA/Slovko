@@ -12,8 +12,8 @@
 	import { _ } from "svelte-i18n";
 	import { Key } from "lucide-svelte";
 	import PasswordInput from "../ui/PasswordInput.svelte";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
-	import { errorToMessageKey } from "$lib/errors";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
+	import { errorToMessageKey } from "#lib/errors/index.ts";
 
 	interface Props {
 		onback: () => void;
@@ -108,12 +108,20 @@
 			/>
 
 			{#if errorMessage}
-				<p class="security-form__error" role="alert" data-testid="change-password-error">
+				<p
+					class="security-form__error"
+					role="alert"
+					data-testid="change-password-error"
+				>
 					{errorMessage}
 				</p>
 			{/if}
 			{#if successMessage}
-				<p class="security-form__success" role="status" data-testid="change-password-status">
+				<p
+					class="security-form__success"
+					role="status"
+					data-testid="change-password-status"
+				>
 					{successMessage}
 				</p>
 			{/if}

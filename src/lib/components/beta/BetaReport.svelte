@@ -9,8 +9,8 @@
 	 * полі поруч.
 	 */
 	import { ClipboardCopy, RotateCcw } from "lucide-svelte";
-	import { betaChecklistStore } from "$lib/controllers/BetaChecklistStore.svelte";
-	import { logService } from "$lib/services/logService.svelte";
+	import { betaChecklistStore } from "#lib/controllers/BetaChecklistStore.svelte.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
 
 	interface Props {
 		lang: "uk" | "en";
@@ -32,13 +32,21 @@
 		} catch (error) {
 			clipboardRefused = true;
 			reportText = text;
-			logService.warn("ui", "Буфер обміну відмовив, звіт показано в полі", error);
+			logService.warn(
+				"ui",
+				"Буфер обміну відмовив, звіт показано в полі",
+				error,
+			);
 		}
 	}
 </script>
 
 <footer class="report">
-	<button class="report__action" data-testid="beta-report-btn" onclick={copyReport}>
+	<button
+		class="report__action"
+		data-testid="beta-report-btn"
+		onclick={copyReport}
+	>
 		<ClipboardCopy size={17} />
 		{lang === "uk" ? "Скопіювати звіт" : "Copy the report"}
 	</button>
@@ -76,7 +84,9 @@
 	-->
 	{#if copied}
 		<p class="report__hint" role="status" data-testid="beta-report-hint">
-			{lang === "uk" ? "Звіт у буфері обміну." : "The report is in the clipboard."}
+			{lang === "uk"
+				? "Звіт у буфері обміну."
+				: "The report is in the clipboard."}
 		</p>
 	{/if}
 

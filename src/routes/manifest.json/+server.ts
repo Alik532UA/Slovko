@@ -1,5 +1,5 @@
-import { base } from '$app/paths';
-import { json } from '@sveltejs/kit';
+import { resolve } from "$app/paths";
+import { json } from "@sveltejs/kit";
 
 /**
  * МАНІФЕСТ PWA — виводиться з `base`, а не лежить статичним файлом.
@@ -40,22 +40,22 @@ export const prerender = true;
  * його потребують: `/Slovko` без слеша охоплює ще й `/Slovko2`, якби такий
  * колись з'явився на сусідньому шляху.
  */
-const scope = `${base}/`;
+const scope = resolve("/");
 
 export function GET() {
 	return json({
-		name: 'Slovko',
-		short_name: 'Slovko',
-		description: 'Easy and fun language learning by matching word pairs',
+		name: "Slovko",
+		short_name: "Slovko",
+		description: "Easy and fun language learning by matching word pairs",
 		id: scope,
 		start_url: scope,
 		scope,
-		display: 'standalone',
-		background_color: '#23272f',
-		theme_color: '#e95420',
-		orientation: 'portrait-primary',
-		lang: 'uk',
-		categories: ['education', 'games'],
+		display: "standalone",
+		background_color: "#23272f",
+		theme_color: "#e95420",
+		orientation: "portrait-primary",
+		lang: "uk",
+		categories: ["education", "games"],
 		/*
 		 * `any`, а не `any maskable` — заміряно декодуванням PNG (числа й
 		 * причина в `PROJECT-CONTEXT.md`). Коротко: тло тут суцільне, але
@@ -70,16 +70,16 @@ export function GET() {
 		icons: [
 			{
 				src: `${scope}icon-192.png`,
-				sizes: '192x192',
-				type: 'image/png',
-				purpose: 'any'
+				sizes: "192x192",
+				type: "image/png",
+				purpose: "any",
 			},
 			{
 				src: `${scope}icon-512.png`,
-				sizes: '512x512',
-				type: 'image/png',
-				purpose: 'any'
-			}
-		]
+				sizes: "512x512",
+				type: "image/png",
+				purpose: "any",
+			},
+		],
 	});
 }

@@ -17,8 +17,8 @@
 	import { _ } from "svelte-i18n";
 	import { TriangleAlert } from "lucide-svelte";
 	import PasswordInput from "../ui/PasswordInput.svelte";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
-	import { errorToMessageKey } from "$lib/errors";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
+	import { errorToMessageKey } from "#lib/errors/index.ts";
 
 	interface Props {
 		onback: () => void;
@@ -58,7 +58,11 @@
 		{$_("profile.deleteAccount")}
 	</h3>
 
-	<p class="security-form__warning" role="alert" data-testid="delete-account-warning">
+	<p
+		class="security-form__warning"
+		role="alert"
+		data-testid="delete-account-warning"
+	>
 		{$_("profile.deleteWarning")}
 	</p>
 
@@ -79,7 +83,11 @@
 		{/if}
 
 		{#if errorMessage}
-			<p class="security-form__error" role="alert" data-testid="delete-account-error">
+			<p
+				class="security-form__error"
+				role="alert"
+				data-testid="delete-account-error"
+			>
 				{errorMessage}
 			</p>
 		{/if}

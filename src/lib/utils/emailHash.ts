@@ -26,7 +26,8 @@
  */
 
 /** Нормалізація — щоб `  Ivan@Example.COM ` і `ivan@example.com` дали той самий хеш. */
-export const normalizeEmail = (email: string): string => email.trim().toLowerCase();
+export const normalizeEmail = (email: string): string =>
+	email.trim().toLowerCase();
 
 /**
  * SHA-256 від нормалізованої пошти, у шістнадцятковому вигляді.
@@ -35,7 +36,9 @@ export const normalizeEmail = (email: string): string => email.trim().toLowerCas
  * Повертає `null`, коли його немає: пошук тоді не знайде нікого, і це краще, ніж
  * тихо записати адресу відкритим текстом у публічну колекцію.
  */
-export async function hashEmail(email: string | null | undefined): Promise<string | null> {
+export async function hashEmail(
+	email: string | null | undefined,
+): Promise<string | null> {
 	if (!email) return null;
 	const subtle = globalThis.crypto?.subtle;
 	if (!subtle) return null;

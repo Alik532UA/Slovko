@@ -24,17 +24,17 @@ npm run dev
 
 ## Команди
 
-| Команда | Що робить |
-|---|---|
-| `npm run dev` | dev-сервер |
-| `npm run check` | `svelte-check` — має бути 0 помилок |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier |
-| `npm run test:unit` | юніт-тести (Vitest) |
-| `npm run test:e2e` | Playwright |
-| `npm run build` | збірка в `build/` |
-| `npm run i18n:check` | паритет ключів локалізацій |
-| `npm run bump` | підняття версії |
+| Команда              | Що робить                           |
+| -------------------- | ----------------------------------- |
+| `npm run dev`        | dev-сервер                          |
+| `npm run check`      | `svelte-check` — має бути 0 помилок |
+| `npm run lint`       | ESLint                              |
+| `npm run format`     | Prettier                            |
+| `npm run test:unit`  | юніт-тести (Vitest)                 |
+| `npm run test:e2e`   | Playwright                          |
+| `npm run build`      | збірка в `build/`                   |
+| `npm run i18n:check` | паритет ключів локалізацій          |
+| `npm run bump`       | підняття версії                     |
 
 Крім них є набір службових скриптів для роботи зі словниками —
 `check:duplicates`, `check:missing`, `analyze:polysemy`, `check:transcriptions`,

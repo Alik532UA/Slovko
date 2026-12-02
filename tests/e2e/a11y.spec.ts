@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from './fixtures';
-import { A11Y_BASELINE, A11Y_KNOWN } from './a11y-baseline';
-import { waitForAnimationsToSettle } from './settled';
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "./fixtures";
+import { A11Y_BASELINE, A11Y_KNOWN } from "./a11y-baseline";
+import { waitForAnimationsToSettle } from "./settled";
 
 /**
  * Машинний аудит доступності (ACCESSIBILITY-v8 § 10.1).
@@ -19,15 +19,19 @@ import { waitForAnimationsToSettle } from './settled';
 const SEED_SETTINGS = { hasCompletedOnboarding: true };
 
 const STATES: { key: string; path: string; marker: string }[] = [
-	{ key: 'home', path: '', marker: 'app-root-container' },
-	{ key: 'levels', path: '?modal=levels', marker: 'level-topic-modal-panel' },
-	{ key: 'profile', path: '?modal=profile&tab=account', marker: 'profile-panel' }
+	{ key: "home", path: "", marker: "app-root-container" },
+	{ key: "levels", path: "?modal=levels", marker: "level-topic-modal-panel" },
+	{
+		key: "profile",
+		path: "?modal=profile&tab=account",
+		marker: "profile-panel",
+	},
 ];
 
 for (const { key, path, marker } of STATES) {
 	test(`axe: ${key}`, async ({ page }) => {
 		await page.addInitScript((settings) => {
-			localStorage.setItem('slovko_settings', JSON.stringify(settings));
+			localStorage.setItem("slovko_settings", JSON.stringify(settings));
 		}, SEED_SETTINGS);
 		await page.goto(path);
 		// Маркер стану, а не networkidle: Firestore тримає постійне з'єднання, і
@@ -44,19 +48,21 @@ for (const { key, path, marker } of STATES) {
 		await waitForAnimationsToSettle(page);
 
 		const { violations } = await new AxeBuilder({ page })
-			.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+			.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
 			.analyze();
 
 		const ids = [...new Set(violations.map((v) => v.id))].sort();
 		const detail = violations
 			.map((v) => `${v.id} (${v.nodes.length}): ${v.help}`)
-			.join('\n');
+			.join("\n");
 
 		// Перелік типів — щоб нове порушення не сховалося за лімітом.
-		expect(ids, `нове порушення, якого не було в базі:\n${detail}`).toEqual(A11Y_KNOWN[key]);
+		expect(ids, `нове порушення, якого не було в базі:\n${detail}`).toEqual(
+			A11Y_KNOWN[key],
+		);
 		expect(
 			violations.length,
-			`порушень більше, ніж у базі (${A11Y_BASELINE[key]}):\n${detail}`
+			`порушень більше, ніж у базі (${A11Y_BASELINE[key]}):\n${detail}`,
 		).toBeLessThanOrEqual(A11Y_BASELINE[key]);
 	});
 }

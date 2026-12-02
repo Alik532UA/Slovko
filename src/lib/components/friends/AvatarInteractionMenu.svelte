@@ -1,13 +1,13 @@
 ﻿<script lang="ts">
 	import { Hand, UserPlus, UserCheck, Loader2 } from "lucide-svelte";
-	import { PresenceService } from "$lib/services/firebase/PresenceService.svelte";
-	import { FriendsService } from "$lib/services/firebase/FriendsService";
-	import { friendsStore } from "$lib/controllers/FriendsStore.svelte";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
+	import { PresenceService } from "#lib/services/firebase/PresenceService.svelte.ts";
+	import { FriendsService } from "#lib/services/firebase/FriendsService.ts";
+	import { friendsStore } from "#lib/controllers/FriendsStore.svelte.ts";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
 	import { _ } from "svelte-i18n";
 	import { fade } from "svelte/transition";
 	import { onMount, tick } from "svelte";
-	import { portal } from "$lib/utils/actions/portal";
+	import { portal } from "#lib/utils/actions/portal.ts";
 
 	interface Props {
 		uid: string;
@@ -31,15 +31,19 @@
 	function updatePosition() {
 		if (!anchorEl) return;
 		const rect = anchorEl.getBoundingClientRect();
-		
+
 		// Якщо елемент зник або має нульові розміри (наприклад, під час ре-рендеру списку)
-		if (rect.width === 0 || rect.height === 0 || rect.top === 0 && rect.bottom === 0) {
+		if (
+			rect.width === 0 ||
+			rect.height === 0 ||
+			(rect.top === 0 && rect.bottom === 0)
+		) {
 			return;
 		}
 
 		const menuWidth = 180;
 		const menuHeight = 100;
-		
+
 		let top = rect.bottom + 8;
 		let left = rect.left;
 
@@ -47,7 +51,7 @@
 		if (top + menuHeight > window.innerHeight) {
 			top = rect.top - menuHeight - 8;
 		}
-		
+
 		// Перевірка лівої/правої меж
 		if (left + menuWidth > window.innerWidth) {
 			left = window.innerWidth - menuWidth - 16;
@@ -57,7 +61,7 @@
 		position = { top, left };
 	}
 
-	import { throttle } from "$lib/utils/throttle";
+	import { throttle } from "#lib/utils/throttle.ts";
 
 	const throttledUpdatePosition = throttle(updatePosition, 100);
 
@@ -66,27 +70,29 @@
 			updatePosition();
 			requestAnimationFrame(updatePosition);
 			// Фокусуємося на першому елементі меню для a11y
-			menuEl?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+			menuEl
+				?.querySelector<HTMLButtonElement>("button:not(:disabled)")
+				?.focus();
 		});
 
-		window.addEventListener('scroll', throttledUpdatePosition, true);
-		window.addEventListener('resize', throttledUpdatePosition);
+		window.addEventListener("scroll", throttledUpdatePosition, true);
+		window.addEventListener("resize", throttledUpdatePosition);
 
 		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') {
+			if (e.key === "Escape") {
 				onclose();
 			}
 		};
-		window.addEventListener('keydown', handleKeyDown);
+		window.addEventListener("keydown", handleKeyDown);
 
 		const timer = setTimeout(() => {
 			canClose = true;
 		}, 100);
 
 		return () => {
-			window.removeEventListener('scroll', throttledUpdatePosition, true);
-			window.removeEventListener('resize', throttledUpdatePosition);
-			window.removeEventListener('keydown', handleKeyDown);
+			window.removeEventListener("scroll", throttledUpdatePosition, true);
+			window.removeEventListener("resize", throttledUpdatePosition);
+			window.removeEventListener("keydown", handleKeyDown);
 			clearTimeout(timer);
 		};
 	});
@@ -102,7 +108,7 @@
 		if (isWaved) return;
 		const senderProfile = {
 			name: authStore.displayName || "Гравець",
-			photoURL: authStore.photoURL
+			photoURL: authStore.photoURL,
 		};
 		await PresenceService.sendWave(uid, senderProfile);
 		isWaved = true;
@@ -117,9 +123,9 @@
 			if (isFollowing) {
 				await FriendsService.unfollow(uid);
 			} else {
-				await FriendsService.follow(uid, { 
-					displayName, 
-					photoURL 
+				await FriendsService.follow(uid, {
+					displayName,
+					photoURL,
 				});
 			}
 			await friendsStore.refreshAll();
@@ -132,27 +138,27 @@
 
 <div use:portal>
 	<!-- Бекдроп невидимий для скрінрідерів, бо закриття є на Escape та кнопках -->
-	<div 
-		class="menu-backdrop" 
-		onclick={handleBackdropClick} 
+	<div
+		class="menu-backdrop"
+		onclick={handleBackdropClick}
 		aria-hidden="true"
 		data-testid="avatar-menu-backdrop"
 	></div>
 
-	<div 
+	<div
 		bind:this={menuEl}
-		class="interaction-menu" 
+		class="interaction-menu"
 		role="dialog"
 		aria-label={$_("a11y.userActions")}
-		style:top="{position.top}px" 
+		style:top="{position.top}px"
 		style:left="{position.left}px"
-		style:visibility={position.top === -999 ? 'hidden' : 'visible'}
-		transition:fade={{duration: 100}}
+		style:visibility={position.top === -999 ? "hidden" : "visible"}
+		transition:fade={{ duration: 100 }}
 		data-testid="avatar-interaction-menu"
 	>
-		<button 
-			class="menu-item" 
-			onclick={handleWave} 
+		<button
+			class="menu-item"
+			onclick={handleWave}
 			disabled={isWaved}
 			aria-label={isWaved ? $_("interaction.youWaved") : $_("interaction.wave")}
 			data-testid="avatar-menu-wave"
@@ -164,12 +170,14 @@
 					<Hand size={18} />
 				{/if}
 			</div>
-			<span>{isWaved ? $_("interaction.youWaved") : $_("interaction.wave")}</span>
+			<span
+				>{isWaved ? $_("interaction.youWaved") : $_("interaction.wave")}</span
+			>
 		</button>
 
-		<button 
-			class="menu-item" 
-			onclick={handleFollow} 
+		<button
+			class="menu-item"
+			onclick={handleFollow}
 			disabled={isProcessing}
 			aria-busy={isProcessing}
 			data-testid="avatar-menu-follow"
@@ -183,7 +191,13 @@
 					<UserPlus size={18} />
 				{/if}
 			</div>
-			<span>{isFollowing ? $_("friends.unfollow") : (friendsStore.isFollower(uid) ? $_("friends.followBack") : $_("friends.follow"))}</span>
+			<span
+				>{isFollowing
+					? $_("friends.unfollow")
+					: friendsStore.isFollower(uid)
+						? $_("friends.followBack")
+						: $_("friends.follow")}</span
+			>
 		</button>
 	</div>
 </div>
@@ -275,20 +289,13 @@
 		background: rgba(46, 204, 113, 0.1);
 	}
 
-		@keyframes spin {
-
-			from {
-
-				transform: rotate(0deg);
-
-			}
-
-			to {
-
-				transform: rotate(360deg);
-
-			}
-
+	@keyframes spin {
+		from {
+			transform: rotate(0deg);
 		}
 
-	</style>
+		to {
+			transform: rotate(360deg);
+		}
+	}
+</style>

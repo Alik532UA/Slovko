@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { ALL_LEVELS } from "$lib/types/index";
-	import { APP_ICONS } from "$lib/config/icons";
+	import { ALL_LEVELS } from "#lib/types/index.ts";
+	import { APP_ICONS } from "#lib/config/icons.ts";
 	import { Check, Plus, Minus } from "lucide-svelte";
 
 	interface Props {
@@ -46,11 +46,20 @@
 					onkeydown={(e) => e.stopPropagation()}
 					role="presentation"
 				>
-					<button class="ctrl-btn" aria-label={$_("common.decrease")} onclick={() => onchange(level, "remove")}>
+					<button
+						class="ctrl-btn"
+						aria-label={$_("common.decrease")}
+						onclick={() => onchange(level, "remove")}
+					>
 						<Minus size={14} />
 					</button>
 					<span class="count-badge">x{count}</span>
-					<button class="ctrl-btn" aria-label={$_("common.increase")} onclick={() => onchange(level, "add")} disabled={count >= 5}>
+					<button
+						class="ctrl-btn"
+						aria-label={$_("common.increase")}
+						onclick={() => onchange(level, "add")}
+						disabled={count >= 5}
+					>
 						<Plus size={14} />
 					</button>
 				</div>

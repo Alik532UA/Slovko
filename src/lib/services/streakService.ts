@@ -18,7 +18,7 @@ export const streakService = {
 		lastCorrectDate: string;
 		lastStreakUpdateDate: string | null;
 	} {
-		const today = new Date().toLocaleDateString('en-CA');
+		const today = new Date().toLocaleDateString("en-CA");
 		let newStreak = currentStreak;
 		let newDailyCorrect = dailyCorrect;
 		let newLastStreakUpdateDate = lastStreakUpdateDate || null;
@@ -28,7 +28,7 @@ export const streakService = {
 			currentStreak,
 			dailyCorrect,
 			lastCorrectDate,
-			lastStreakUpdateDate
+			lastStreakUpdateDate,
 		});
 
 		if (!lastCorrectDate || lastCorrectDate !== today) {
@@ -45,12 +45,12 @@ export const streakService = {
 		if (newDailyCorrect >= 10 && needsUpdate) {
 			const yesterday = new Date();
 			yesterday.setDate(yesterday.getDate() - 1);
-			const yesterdayStr = yesterday.toLocaleDateString('en-CA');
+			const yesterdayStr = yesterday.toLocaleDateString("en-CA");
 
 			logService.log("stats", `Daily goal reached (10+). Checking records:`, {
 				yesterdayStr,
 				lastStreakUpdateDate,
-				currentStreak: newStreak
+				currentStreak: newStreak,
 			});
 
 			if (lastStreakUpdateDate === yesterdayStr) {
@@ -63,17 +63,21 @@ export const streakService = {
 			}
 			newLastStreakUpdateDate = today;
 		} else {
-			logService.log("stats", `Daily goal not yet met or already updated today`, {
-				count: newDailyCorrect,
-				updatedToday: lastStreakUpdateDate === today
-			});
+			logService.log(
+				"stats",
+				`Daily goal not yet met or already updated today`,
+				{
+					count: newDailyCorrect,
+					updatedToday: lastStreakUpdateDate === today,
+				},
+			);
 		}
 
 		const result = {
 			streak: newStreak,
 			dailyCorrect: newDailyCorrect,
 			lastCorrectDate: today,
-			lastStreakUpdateDate: newLastStreakUpdateDate
+			lastStreakUpdateDate: newLastStreakUpdateDate,
 		};
 
 		logService.log("stats", `Streak calculation finished`, result);

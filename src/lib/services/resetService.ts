@@ -1,6 +1,9 @@
-﻿import { base } from "$app/paths";
+import { resolve } from "$app/paths";
 import { ownCacheNames, unregisterOwnServiceWorkers } from "./ownScope";
-import { localStorageProvider, sessionStorageProvider } from "./storage/storageProvider";
+import {
+	localStorageProvider,
+	sessionStorageProvider,
+} from "./storage/storageProvider";
 
 /**
  * Reset Service — Повне очищення даних додатка.
@@ -56,7 +59,8 @@ export async function hardReset(confirmMessage?: string | null) {
 		const cookie = cookies[i];
 		const eqPos = cookie.indexOf("=");
 		const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
-		document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=" + (base || "/") + "/";
+		document.cookie =
+			name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=" + resolve("/");
 	}
 
 	// 5. Force Reload

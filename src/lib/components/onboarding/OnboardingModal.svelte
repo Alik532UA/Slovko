@@ -2,10 +2,10 @@
 	import { onMount } from "svelte";
 	import { fade, fly } from "svelte/transition";
 	import { waitLocale, _ } from "svelte-i18n";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import { setInterfaceLanguage, LANGUAGES } from "$lib/i18n/init";
-	import { LANGUAGE_NAMES, type Language } from "$lib/types/index";
-	import { base } from "$app/paths";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import { setInterfaceLanguage, LANGUAGES } from "#lib/i18n/init.ts";
+	import { LANGUAGE_NAMES, type Language } from "#lib/types/index.ts";
+	import { asset } from "$app/paths";
 	import {
 		Languages,
 		Speech,
@@ -16,10 +16,10 @@
 		GraduationCap,
 		Lightbulb,
 	} from "lucide-svelte";
-	import BaseModal from "$lib/components/ui/BaseModal.svelte";
-	import { pwaStore } from "$lib/controllers/PwaStore.svelte";
+	import BaseModal from "#lib/components/ui/BaseModal.svelte";
+	import { pwaStore } from "#lib/controllers/PwaStore.svelte.ts";
 	import InstallGuide from "../pwa/InstallGuide.svelte";
-	import { gameController } from "$lib/services/gameController";
+	import { gameController } from "#lib/services/gameController.ts";
 
 	let step = $state(1);
 	let hintStep = $state(1);
@@ -192,7 +192,7 @@
 									`image-redundant-alt`.
 								-->
 								<img
-									src="{base}/svg/flags/{lang}.svg"
+									src={asset(`svg/flags/${lang}.svg`)}
 									alt=""
 									loading="lazy"
 									width="80"

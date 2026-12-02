@@ -13,7 +13,10 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const TRANSLATIONS_DIR = path.join(__dirname, "../../src/lib/data/translations");
+const TRANSLATIONS_DIR = path.join(
+	__dirname,
+	"../../src/lib/data/translations",
+);
 const LANGUAGES = ["uk", "en", "de", "crh", "nl", "el", "pl"];
 const CATEGORIES = ["levels", "phrases", "tenses"];
 
@@ -45,7 +48,7 @@ function analyzePolysemy() {
 				if (fs.existsSync(filePath)) {
 					try {
 						let content = fs.readFileSync(filePath, "utf-8");
-						content = content.replace(/^\uFEFF+/, '');
+						content = content.replace(/^\uFEFF+/, "");
 						allTranslations[lang] = JSON.parse(content);
 					} catch (e) {
 						console.error(`❌ Помилка читання ${filePath}: ${e.message}`);
@@ -62,7 +65,7 @@ function analyzePolysemy() {
 
 				for (const lang of LANGUAGES) {
 					const translation = allTranslations[lang]?.[key];
-					if (translation && typeof translation === 'string') {
+					if (translation && typeof translation === "string") {
 						translationsWithSlash[lang] = translation;
 						if (translation.includes("/")) {
 							hasMultipleMeanings = true;
@@ -79,7 +82,11 @@ function analyzePolysemy() {
 					const meanings = {};
 					for (const lang of LANGUAGES) {
 						const translation = allTranslations[lang]?.[key];
-						if (translation && typeof translation === 'string' && translation.includes("/")) {
+						if (
+							translation &&
+							typeof translation === "string" &&
+							translation.includes("/")
+						) {
 							meanings[lang] = translation.split("/").map((s) => s.trim());
 						}
 					}

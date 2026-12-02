@@ -31,12 +31,8 @@ describe("FlowPackSchema та вбудовані офлайн-паки", () => {
 
 		expect(en.entries.length).toBe(uk.entries.length);
 
-		const enKeys = en.entries
-			.map((e) => `${e.id}|${e.tense}|${e.form}`)
-			.sort();
-		const ukKeys = uk.entries
-			.map((e) => `${e.id}|${e.tense}|${e.form}`)
-			.sort();
+		const enKeys = en.entries.map((e) => `${e.id}|${e.tense}|${e.form}`).sort();
+		const ukKeys = uk.entries.map((e) => `${e.id}|${e.tense}|${e.form}`).sort();
 
 		expect(enKeys).toEqual(ukKeys);
 	});
@@ -56,7 +52,9 @@ describe("FlowPackSchema та вбудовані офлайн-паки", () => {
 				app: "SlovkoFlow",
 				version: 1,
 				language: "xx",
-				entries: [{ id: "1", tense: "present_simple", form: "aff", text: "Hi" }],
+				entries: [
+					{ id: "1", tense: "present_simple", form: "aff", text: "Hi" },
+				],
 			}).success,
 		).toBe(false);
 	});

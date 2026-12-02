@@ -1,14 +1,17 @@
-﻿/// <reference types="@sveltejs/kit" />
-import { base, build, files, prerendered, version } from "$service-worker";
+import { version } from "$app/env";
+import { assets, immutable, prerendered } from "$app/manifest";
+import { resolve } from "$app/paths";
 
 // Назва кешу з версією для автоматичного оновлення
 const CACHE = `slovko-cache-${version}`;
 
+const base = resolve("/").replace(/\/$/, "");
 // Список всіх файлів для попереднього кешування
+const toAssetUrl = (entry) => `${base}/${entry.path.replace(/^\//, "")}`;
 const ASSETS = [
-	...build, // файли, згенеровані Vite (js, css)
-	...files, // статичні файли з папки static
-	...prerendered, // пререндерені сторінки
+	...immutable.map(toAssetUrl), // файли, згенеровані Vite (js, css)
+	...assets.map(toAssetUrl), // статичні файли з папки static
+	...prerendered.map(toAssetUrl), // пререндерені сторінки
 ];
 
 /**
@@ -157,8 +160,8 @@ self.addEventListener("fetch", (event) => {
 		(async () => {
 			const cache = await caches.open(CACHE);
 			const isAsset = ASSETS.includes(url.pathname);
-			const isVersionFile = url.pathname.endsWith('app-version.json');
-			const isForceUpdate = url.searchParams.has('upd');
+			const isVersionFile = url.pathname.endsWith("app-version.json");
+			const isForceUpdate = url.searchParams.has("upd");
 
 			// Для файлів збірки використовуємо Cache First (але НЕ для файлу версії та НЕ при форсованому оновленні)
 			if (isAsset && !isVersionFile && !isForceUpdate) {
@@ -193,7 +196,9 @@ self.addEventListener("fetch", (event) => {
 				return response;
 			} catch (err) {
 				// Якщо ми офлайн, шукаємо в кеші
-				const cachedResponse = await cache.match(event.request, { ignoreSearch: true });
+				const cachedResponse = await cache.match(event.request, {
+					ignoreSearch: true,
+				});
 				if (cachedResponse) return cachedResponse;
 
 				// Якщо це запит навігації (сторінка), повертаємо оболонку застосунку.

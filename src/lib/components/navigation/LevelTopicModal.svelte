@@ -6,18 +6,18 @@
 	import { _ } from "svelte-i18n";
 	import { fade } from "svelte/transition";
 	import { goto } from "$app/navigation";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
 	import type {
 		GameMode,
 		InteractionMode,
 		PlaylistId,
 		TenseForm,
-	} from "$lib/types/index";
+	} from "#lib/types/index.ts";
 	import BaseModal from "../ui/BaseModal.svelte";
 	import SegmentedControl from "../ui/SegmentedControl.svelte";
-	import { smoothHeight } from "$lib/utils/actions/smoothHeight";
+	import { smoothHeight } from "#lib/utils/actions/smoothHeight.ts";
 	import { page } from "$app/state";
-	import { navigationState } from "$lib/controllers/NavigationState.svelte";
+	import { navigationState } from "#lib/controllers/NavigationState.svelte.ts";
 	import {
 		applyIdUpdate,
 		getVisibleTabs,
@@ -144,7 +144,7 @@
 		if (selectedIds.length === 0) return;
 
 		const idsStr = selectedIds.join(",");
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.delete("modal");
 		url.searchParams.delete("tab");
 		url.searchParams.delete("subtab");
@@ -175,7 +175,7 @@
 			url.searchParams.set("forms", formsStr);
 			url.searchParams.set("qty", tenseQuantity);
 		}
-		goto(url, { keepFocus: true, noScroll: true });
+		goto(url, { reset: false });
 	}
 
 	function selectPlaylist(playlistId: PlaylistId) {

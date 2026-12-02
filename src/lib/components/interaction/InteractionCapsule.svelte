@@ -1,17 +1,12 @@
 ﻿<script lang="ts">
-	import type { InteractionEvent } from "$lib/services/firebase/PresenceService.svelte";
+	import type { InteractionEvent } from "#lib/services/firebase/PresenceService.svelte.ts";
 	import { _ } from "svelte-i18n";
 	import UserAvatar from "../friends/UserAvatar.svelte";
 	import { slide, scale } from "svelte/transition";
-	import {
-		Hand,
-		Check,
-		TrendingUp,
-		Trophy,
-	} from "lucide-svelte";
-	import { dev } from "$app/environment";
+	import { Hand, Check, TrendingUp, Trophy } from "lucide-svelte";
+	import { dev } from "$app/env";
 	import { onMount } from "svelte";
-	import { getPluralForm } from "$lib/utils/pluralize";
+	import { getPluralForm } from "#lib/utils/pluralize.ts";
 
 	interface Props {
 		event: InteractionEvent;
@@ -114,7 +109,7 @@
 		if (event.type === "incoming_wave") return $_("interaction.wavingAtYou");
 		if (event.type === "new_follower") return $_("interaction.followedYou");
 		if (event.type === "online") return $_("interaction.onlineNow");
-		
+
 		return $_("interaction.wave");
 	});
 </script>
@@ -188,7 +183,9 @@
 						onclick={handleActionClick}
 						aria-label={event.type === "new_follower"
 							? $_("interaction.followBack")
-							: (event.type === "incoming_wave" ? $_("interaction.waveBack") : $_("interaction.wave"))}
+							: event.type === "incoming_wave"
+								? $_("interaction.waveBack")
+								: $_("interaction.wave")}
 						data-testid="interaction-action-btn"
 					>
 						<Hand size={18} data-testid="icon-hand-wave" />
@@ -364,12 +361,25 @@
 	}
 
 	@keyframes waving {
-		0%, 100% { transform: rotate(0deg); }
-		15% { transform: rotate(-15deg); }
-		30% { transform: rotate(12deg); }
-		45% { transform: rotate(-10deg); }
-		60% { transform: rotate(7deg); }
-		75% { transform: rotate(0deg); }
+		0%,
+		100% {
+			transform: rotate(0deg);
+		}
+		15% {
+			transform: rotate(-15deg);
+		}
+		30% {
+			transform: rotate(12deg);
+		}
+		45% {
+			transform: rotate(-10deg);
+		}
+		60% {
+			transform: rotate(7deg);
+		}
+		75% {
+			transform: rotate(0deg);
+		}
 	}
 
 	.sent-indicator {

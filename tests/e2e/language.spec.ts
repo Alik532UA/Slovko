@@ -38,7 +38,9 @@ test.beforeEach(async ({ page }) => {
 
 test("мова документа збігається з мовою інтерфейсу", async ({ page }) => {
 	await page.goto("?modal=languages");
-	await expect(page.getByTestId("language-settings-modal")).toBeVisible({ timeout: 30_000 });
+	await expect(page.getByTestId("language-settings-modal")).toBeVisible({
+		timeout: 30_000,
+	});
 
 	// Типова мова проєкту. Локаль браузера в конфігу — `uk-UA`, тож застосунок
 	// стартує українською, і `<html lang>` мусить це відображати.
@@ -47,7 +49,9 @@ test("мова документа збігається з мовою інтер�
 
 test("перемикання мови інтерфейсу змінює lang документа", async ({ page }) => {
 	await page.goto("?modal=languages");
-	await expect(page.getByTestId("language-settings-modal")).toBeVisible({ timeout: 30_000 });
+	await expect(page.getByTestId("language-settings-modal")).toBeVisible({
+		timeout: 30_000,
+	});
 
 	await page.getByTestId("interface-lang-option-en").click();
 

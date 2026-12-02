@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { load } from 'js-yaml';
-import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { load } from "js-yaml";
+import { describe, expect, it } from "vitest";
 
 /**
  * CI-CD-AND-TOOLS-v8 § 3 — workflow теж код, і його стан перевіряється.
@@ -10,9 +10,11 @@ import { describe, expect, it } from 'vitest';
  * наступному push (у кращому разі), або взагалі ніколи — коли крок мовчки
  * перестає щось перевіряти, а зелена галочка лишається.
  */
-const DIR = '.github/workflows';
+const DIR = ".github/workflows";
 
-const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => /\.ya?ml$/.test(f)) : [];
+const files = existsSync(DIR)
+	? readdirSync(DIR).filter((f) => /\.ya?ml$/.test(f))
+	: [];
 
 /**
  * ВМІСТ WORKFLOW ЧИТАЄТЬСЯ ЛИШЕ ЧЕРЕЗ ЦЕ, і `\r\n` тут нормалізується.
@@ -42,10 +44,10 @@ const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => /\.ya?ml$/.test(f
  * допишуть. Один раз при читанні = клас зникає для всіх перевірок файлу.
  */
 const readWorkflow = (file: string): string =>
-	readFileSync(`${DIR}/${file}`, 'utf8').replace(/\r\n/g, '\n');
+	readFileSync(`${DIR}/${file}`, "utf8").replace(/\r\n/g, "\n");
 
-const all = files.map((f) => readWorkflow(f)).join('\n');
-const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
+const all = files.map((f) => readWorkflow(f)).join("\n");
+const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
 	scripts?: Record<string, string>;
 };
 const scripts = pkg.scripts ?? {};
@@ -56,12 +58,15 @@ const scripts = pkg.scripts ?? {};
  * тобто правило забороняло б розповідати, чому воно існує.
  */
 function withoutYamlComments(source: string): string {
-	return source.replace(/^\s*#.*$/gm, '');
+	return source.replace(/^\s*#.*$/gm, "");
 }
 
-describe('перевірка жива', () => {
-	it('workflow знайдено', () => {
-		expect(files.length, 'у .github/workflows немає жодного yml — перевіряти нема що').toBeGreaterThan(0);
+describe("перевірка жива", () => {
+	it("workflow знайдено", () => {
+		expect(
+			files.length,
+			"у .github/workflows немає жодного yml — перевіряти нема що",
+		).toBeGreaterThan(0);
 	});
 });
 
@@ -90,13 +95,13 @@ describe('перевірка жива', () => {
  * транзитивно: перевірка на транзитивному пакеті помирає від чужого оновлення,
  * і помирає тихо — з ним зникне і сам гейт.
  */
-describe('синтаксис workflow', () => {
-	it.each(files)('«%s» розбирається як YAML', (file) => {
+describe("синтаксис workflow", () => {
+	it.each(files)("«%s» розбирається як YAML", (file) => {
 		const source = readWorkflow(file);
 		expect(
 			() => load(source),
-			'GitHub відмовиться запускати пайплайн ЦІЛКОМ — жоден гейт не виконається, ' +
-				'а локально всі перевірки лишаться зеленими'
+			"GitHub відмовиться запускати пайплайн ЦІЛКОМ — жоден гейт не виконається, " +
+				"а локально всі перевірки лишаться зеленими",
 		).not.toThrow();
 	});
 
@@ -105,72 +110,90 @@ describe('синтаксис workflow', () => {
 	 * кроку з `: ` усередині. Дублювання тут навмисне: повідомлення парсера
 	 * («bad indentation of a mapping entry») не називає ні причини, ні лікування.
 	 */
-	it.each(files)('«%s»: жодна назва кроку не містить незакутої двокрапки', (file) => {
-		const bad: string[] = [];
-		readWorkflow(file)
-			.split('\n')
-			.forEach((line, index) => {
-				const value = /^\s*-?\s*name:\s*(.*)$/.exec(line)?.[1];
-				if (!value) return;
-				const quoted = /^["'].*["']$/.test(value.trim());
-				if (!quoted && /:\s/.test(value)) bad.push(`${file}:${index + 1} — ${value.trim()}`);
-			});
-		expect(
-			bad,
-			`двокрапка з пробілом у незакутій назві робить із неї відображення:\n${bad.join('\n')}`
-		).toEqual([]);
-	});
+	it.each(files)(
+		"«%s»: жодна назва кроку не містить незакутої двокрапки",
+		(file) => {
+			const bad: string[] = [];
+			readWorkflow(file)
+				.split("\n")
+				.forEach((line, index) => {
+					const value = /^\s*-?\s*name:\s*(.*)$/.exec(line)?.[1];
+					if (!value) return;
+					const quoted = /^["'].*["']$/.test(value.trim());
+					if (!quoted && /:\s/.test(value))
+						bad.push(`${file}:${index + 1} — ${value.trim()}`);
+				});
+			expect(
+				bad,
+				`двокрапка з пробілом у незакутій назві робить із неї відображення:\n${bad.join("\n")}`,
+			).toEqual([]);
+		},
+	);
 
 	/**
 	 * І структура, яку регекс не бачить у принципі: кожен крок мусить щось
 	 * РОБИТИ. Крок з однією назвою — це не помилка синтаксису, а порожнє місце,
 	 * що читається як покриття.
 	 */
-	it.each(files)('«%s»: кожен крок має run або uses', (file) => {
+	it.each(files)("«%s»: кожен крок має run або uses", (file) => {
 		const doc = load(readWorkflow(file)) as {
 			jobs?: Record<string, { steps?: Array<Record<string, unknown>> }>;
 		};
 		const jobs = Object.entries(doc.jobs ?? {});
-		expect(jobs.length, 'у workflow немає жодного джоба — перевіряти нема що').toBeGreaterThan(0);
+		expect(
+			jobs.length,
+			"у workflow немає жодного джоба — перевіряти нема що",
+		).toBeGreaterThan(0);
 
 		const empty: string[] = [];
 		for (const [jobName, job] of jobs) {
 			for (const step of job.steps ?? []) {
-				if (!('run' in step) && !('uses' in step)) {
-					empty.push(`${file} → ${jobName} → ${String(step.name ?? '(без назви)')}`);
+				if (!("run" in step) && !("uses" in step)) {
+					empty.push(
+						`${file} → ${jobName} → ${String(step.name ?? "(без назви)")}`,
+					);
 				}
 			}
 		}
-		expect(empty, `крок, який нічого не робить:\n${empty.join('\n')}`).toEqual([]);
+		expect(empty, `крок, який нічого не робить:\n${empty.join("\n")}`).toEqual(
+			[],
+		);
 	});
 });
 
-describe('CI', () => {
-	it('тести запускаються в CI (§ 1.6)', () => {
-		expect(/run:\s*npm (test|run test)/.test(all), 'у workflow немає кроку з тестами').toBe(true);
+describe("CI", () => {
+	it("тести запускаються в CI (§ 1.6)", () => {
+		expect(
+			/run:\s*npm (test|run test)/.test(all),
+			"у workflow немає кроку з тестами",
+		).toBe(true);
 	});
 
-	it('використовується npm ci, а не npm install', () => {
-		expect(/run:\s*npm install\b/.test(all), 'npm install робить білд невідтворюваним').toBe(
-			false
-		);
+	it("використовується npm ci, а не npm install", () => {
+		expect(
+			/run:\s*npm install\b/.test(all),
+			"npm install робить білд невідтворюваним",
+		).toBe(false);
 	});
 
-	it('Playwright має крок встановлення браузерів (§ 1.3)', () => {
+	it("Playwright має крок встановлення браузерів (§ 1.3)", () => {
 		if (!/playwright test/.test(all)) return;
-		expect(/playwright install/.test(all), 'без install крок падає на відсутньому браузері').toBe(
-			true
-		);
+		expect(
+			/playwright install/.test(all),
+			"без install крок падає на відсутньому браузері",
+		).toBe(true);
 	});
 
-	it('жоден тестовий скрипт не у watch-режимі (§ 1.4)', () => {
+	it("жоден тестовий скрипт не у watch-режимі (§ 1.4)", () => {
 		// Не лише `test`: гейтом у workflow буває `test:unit`, `test:report`,
 		// `test:ci` — і саме там watch і зустрічається, бо `test` перевіряють, а
 		// решту ні. `test:watch` виключений навмисно: він для цього й існує.
 		const watchers = Object.entries(scripts)
-			.filter(([name]) => /^test(:|$)/.test(name) && name !== 'test:watch')
+			.filter(([name]) => /^test(:|$)/.test(name) && name !== "test:watch")
 			.filter(([, cmd]) => /^vitest\s*$/.test(cmd));
-		expect(watchers, 'watch-режим підвисне поза CI, де немає CI=true').toEqual([]);
+		expect(watchers, "watch-режим підвисне поза CI, де немає CI=true").toEqual(
+			[],
+		);
 	});
 
 	/**
@@ -182,14 +205,14 @@ describe('CI', () => {
 	 * скасовується до цього кроку. Гейт при цьому не червоний і не зелений — у
 	 * переліку кроків він просто відсутній, і це читається як «усе гаразд».
 	 */
-	it('деплой-пайплайн не скасовує проміжні прогони (§ 1.3)', () => {
+	it("деплой-пайплайн не скасовує проміжні прогони (§ 1.3)", () => {
 		const offenders = files.filter((f) =>
-			/cancel-in-progress:\s*true/.test(withoutYamlComments(readWorkflow(f)))
+			/cancel-in-progress:\s*true/.test(withoutYamlComments(readWorkflow(f))),
 		);
 		expect(
 			offenders,
-			'скасований прогін = гейт, про який невідомо, чи він виконувався: ' +
-				offenders.join(', ')
+			"скасований прогін = гейт, про який невідомо, чи він виконувався: " +
+				offenders.join(", "),
 		).toEqual([]);
 	});
 
@@ -198,14 +221,17 @@ describe('CI', () => {
 	 * збірки не комітиться». Крок перевіряється лише в тому workflow, який
 	 * справді збирає: у решті йому нема що ловити.
 	 */
-	it('після збірки стоїть git diff --exit-code (§ 1.5)', () => {
+	it("після збірки стоїть git diff --exit-code (§ 1.5)", () => {
 		const missing = files.filter((f) => {
 			const source = readWorkflow(f);
-			return /run:\s*npm run build/.test(source) && !/git diff --exit-code/.test(source);
+			return (
+				/run:\s*npm run build/.test(source) &&
+				!/git diff --exit-code/.test(source)
+			);
 		});
 		expect(
 			missing,
-			`збірка може мовчки міняти відстежувані файли, і цього ніхто не побачить: ${missing.join(', ')}`
+			`збірка може мовчки міняти відстежувані файли, і цього ніхто не побачить: ${missing.join(", ")}`,
 		).toEqual([]);
 	});
 
@@ -217,12 +243,16 @@ describe('CI', () => {
 	 * ламає рівно той крок CI, який на нього посилався, і виявляється це вже
 	 * після push. Тут це видно до коміту.
 	 */
-	it('кожен npm-скрипт із workflow існує в package.json', () => {
-		const referenced = [...all.matchAll(/run:\s*npm run ([\w:-]+)/g)].map((m) => m[1]);
-		const missing = [...new Set(referenced)].filter((name) => !(name in scripts));
+	it("кожен npm-скрипт із workflow існує в package.json", () => {
+		const referenced = [...all.matchAll(/run:\s*npm run ([\w:-]+)/g)].map(
+			(m) => m[1],
+		);
+		const missing = [...new Set(referenced)].filter(
+			(name) => !(name in scripts),
+		);
 		expect(
 			missing,
-			`workflow кличе скрипт, якого немає — крок упаде на push: ${missing.join(', ')}`
+			`workflow кличе скрипт, якого немає — крок упаде на push: ${missing.join(", ")}`,
 		).toEqual([]);
 	});
 
@@ -241,21 +271,24 @@ describe('CI', () => {
 	 * `script-src` без хешів валить `smoke.spec.ts` на прев'ю і не валив на dev.
 	 */
 	it("E2E піднімає превʼю зібраного сайту, а не dev-сервер (§ 5.7)", () => {
-		const config = readFileSync('playwright.config.ts', 'utf8');
+		const config = readFileSync("playwright.config.ts", "utf8");
 		const command = /command:\s*`([^`]+)`/.exec(config)?.[1];
 
-		expect(command, 'у playwright.config.ts немає webServer.command').toBeDefined();
+		expect(
+			command,
+			"у playwright.config.ts немає webServer.command",
+		).toBeDefined();
 		expect(
 			/\bvite preview\b|\bnpm run preview\b/.test(command!),
-			`webServer підіймає «${command}» — превʼю зібраного сайту тут немає`
+			`webServer підіймає «${command}» — превʼю зібраного сайту тут немає`,
 		).toBe(true);
 		expect(
 			/\bnpm run dev\b|\bvite dev\b/.test(command!),
-			`webServer підіймає dev-сервер («${command}») — це інший застосунок, ніж той, що їде на хостинг`
+			`webServer підіймає dev-сервер («${command}») — це інший застосунок, ніж той, що їде на хостинг`,
 		).toBe(false);
 		expect(
 			/\bnpm run build\b/.test(command!),
-			"превʼю без збірки віддає СТАРУ збірку — падіння виглядатиме як регресія у свіжому коді"
+			"превʼю без збірки віддає СТАРУ збірку — падіння виглядатиме як регресія у свіжому коді",
 		).toBe(true);
 	});
 
@@ -266,11 +299,11 @@ describe('CI', () => {
 	 * `getLocaleFromNavigator()`. Без цього рядка весь E2E ходить по
 	 * англійській версії — не по тій, що в `<html lang="uk">` збірки.
 	 */
-	it('локаль браузера в E2E задана явно (§ 5.7)', () => {
-		const config = readFileSync('playwright.config.ts', 'utf8');
+	it("локаль браузера в E2E задана явно (§ 5.7)", () => {
+		const config = readFileSync("playwright.config.ts", "utf8");
 		expect(
 			/locale:\s*['"`][a-z]{2}(-[A-Z]{2})?['"`]/.test(config),
-			'локаль не задана — тести ходять по en-US незалежно від мови сайту'
+			"локаль не задана — тести ходять по en-US незалежно від мови сайту",
 		).toBe(true);
 	});
 });
@@ -344,8 +377,8 @@ const BUILD_DEPENDENT = /check:build|check:bundle|git diff --exit-code|lhci/;
  */
 function stepsOf(text: string): { job: string; name: string; body: string }[] {
 	const steps: { job: string; name: string; body: string }[] = [];
-	const lines = text.split('\n');
-	let job = '(поза job)';
+	const lines = text.split("\n");
+	let job = "(поза job)";
 	for (let i = 0; i < lines.length; i++) {
 		const jobLine = /^ {2}([A-Za-z0-9_.-]+):\s*$/.exec(lines[i]);
 		if (jobLine) {
@@ -366,29 +399,31 @@ function stepsOf(text: string): { job: string; name: string; body: string }[] {
 		) {
 			j++;
 		}
-		steps.push({ job, name: name.trim(), body: lines.slice(i, j).join('\n') });
+		steps.push({ job, name: name.trim(), body: lines.slice(i, j).join("\n") });
 	}
 	return steps;
 }
 
-describe('гейти не ховають один одного (CI-CD-AND-TOOLS-v8 § 1.8)', () => {
+describe("гейти не ховають один одного (CI-CD-AND-TOOLS-v8 § 1.8)", () => {
 	// Свій перелік файлів, а не спільний `all`: назва файлу потрібна в тексті
 	// помилки, а склеєний вміст її втрачає.
 	const gates = files.flatMap((file) =>
 		stepsOf(readWorkflow(file))
-			.filter((s) => INDEPENDENT_GATE.test(s.body) && !BUILD_DEPENDENT.test(s.body))
-			.map((s) => ({ ...s, file }))
+			.filter(
+				(s) => INDEPENDENT_GATE.test(s.body) && !BUILD_DEPENDENT.test(s.body),
+			)
+			.map((s) => ({ ...s, file })),
 	);
 
-	it('розбір живий: незалежні статичні гейти знайдено', () => {
+	it("розбір живий: незалежні статичні гейти знайдено", () => {
 		expect(
 			gates.length,
-			'у workflow не знайдено жодного кроку з `npm run check/lint/test/audit` — ' +
-				'або розбір зламався, або гейтів справді немає; обидва випадки червоні'
+			"у workflow не знайдено жодного кроку з `npm run check/lint/test/audit` — " +
+				"або розбір зламався, або гейтів справді немає; обидва випадки червоні",
 		).toBeGreaterThan(0);
 	});
 
-	it('кожен гейт після першого в job несе `if: !cancelled()`', () => {
+	it("кожен гейт після першого в job несе `if: !cancelled()`", () => {
 		const seen = new Set<string>();
 		const offenders: string[] = [];
 		for (const gate of gates) {
@@ -402,7 +437,7 @@ describe('гейти не ховають один одного (CI-CD-AND-TOOLS-
 		}
 		expect(
 			offenders,
-			`перший червоний гейт забере звіт у цих кроків:\n${offenders.join('\n')}`
+			`перший червоний гейт забере звіт у цих кроків:\n${offenders.join("\n")}`,
 		).toEqual([]);
 	});
 
@@ -424,20 +459,22 @@ describe('гейти не ховають один одного (CI-CD-AND-TOOLS-
 	 * `browserType.launch: Executable doesn't exist` — тобто стан ГІРШИЙ за той,
 	 * що був до послаблення: доти E2E чесно пропускали.
 	 */
-	it('підготовка E2E несе ту саму умову, що й сам E2E', () => {
+	it("підготовка E2E несе ту саму умову, що й сам E2E", () => {
 		const PREP = /playwright install|ms-playwright/;
 		const E2E_STEP = /playwright test|npm run test:e2e/;
 		const offenders: string[] = [];
 
 		for (const file of files) {
-			const steps = stepsOf(readFileSync(`${DIR}/${file}`, 'utf8'));
+			const steps = stepsOf(readFileSync(`${DIR}/${file}`, "utf8"));
 			const byJob = new Map<string, typeof steps>();
 			for (const step of steps) {
 				if (!byJob.has(step.job)) byJob.set(step.job, []);
 				byJob.get(step.job)!.push(step);
 			}
 			for (const [job, jobSteps] of byJob) {
-				const gate = jobSteps.find((s) => E2E_STEP.test(s.body) && !PREP.test(s.body));
+				const gate = jobSteps.find(
+					(s) => E2E_STEP.test(s.body) && !PREP.test(s.body),
+				);
 				if (!gate || !/!cancelled\(\)/.test(gate.body)) continue;
 				for (const step of jobSteps) {
 					if (!PREP.test(step.body)) continue;
@@ -449,7 +486,7 @@ describe('гейти не ховають один одного (CI-CD-AND-TOOLS-
 
 		expect(
 			offenders,
-			`E2E побіжить без браузерів і впаде не на дефекті:\n${offenders.join('\n')}`
+			`E2E побіжить без браузерів і впаде не на дефекті:\n${offenders.join("\n")}`,
 		).toEqual([]);
 	});
 
@@ -467,11 +504,13 @@ describe('гейти не ховають один одного (CI-CD-AND-TOOLS-
 	 */
 	const isFailureHandler = (body: string) => /if:.*failure\(\)/.test(body);
 
-	it('післязбірковий гейт несе умову на результат збірки', () => {
+	it("післязбірковий гейт несе умову на результат збірки", () => {
 		const afterBuild = files.flatMap((file) =>
 			stepsOf(readWorkflow(file))
-				.filter((s) => BUILD_DEPENDENT.test(s.body) && !isFailureHandler(s.body))
-				.map((s) => ({ ...s, file }))
+				.filter(
+					(s) => BUILD_DEPENDENT.test(s.body) && !isFailureHandler(s.body),
+				)
+				.map((s) => ({ ...s, file })),
 		);
 		const seenBuild = new Set<string>();
 		const offenders: string[] = [];
@@ -480,24 +519,28 @@ describe('гейти не ховають один одного (CI-CD-AND-TOOLS-
 			const isFirst = !seenBuild.has(key);
 			seenBuild.add(key);
 			if (isFirst) continue;
-			if (!/!cancelled\(\)\s*&&\s*steps\.\w+\.outcome\s*==\s*'success'/.test(gate.body)) {
+			if (
+				!/!cancelled\(\)\s*&&\s*steps\.\w+\.outcome\s*==\s*'success'/.test(
+					gate.body,
+				)
+			) {
 				offenders.push(`${gate.file} → ${gate.job} → «${gate.name}»`);
 			}
 		}
 		expect(
 			offenders,
-			`післязбірковий гейт без умови на збірку:\n${offenders.join('\n')}`
+			`післязбірковий гейт без умови на збірку:\n${offenders.join("\n")}`,
 		).toEqual([]);
 	});
 
-	it('`continue-on-error` не стоїть на гейтах', () => {
+	it("`continue-on-error` не стоїть на гейтах", () => {
 		// `continue-on-error: true` — не альтернатива `!cancelled()`, а
 		// протилежність: job зеленіє при червоному гейті. Це рівно те, що § 1.6
 		// забороняє.
 		const lax = gates
 			.filter((g) => /continue-on-error:\s*true/.test(g.body))
 			.map((g) => `${g.file} → «${g.name}»`);
-		expect(lax, `гейт, який не валить job:\n${lax.join('\n')}`).toEqual([]);
+		expect(lax, `гейт, який не валить job:\n${lax.join("\n")}`).toEqual([]);
 	});
 });
 
@@ -519,21 +562,24 @@ describe('гейти не ховають один одного (CI-CD-AND-TOOLS-
  * ратчет на нулі коштує нічого — зате перша ж спроба «швидко полагодити install»
  * стає видимою в прогоні, а не через пів року.
  */
-describe('install у CI не глушить перевірку peer-залежностей', () => {
-	it('жоден workflow не кличе npm із --legacy-peer-deps', () => {
+describe("install у CI не глушить перевірку peer-залежностей", () => {
+	it("жоден workflow не кличе npm із --legacy-peer-deps", () => {
 		const offenders = files.filter((file) =>
-			/--legacy-peer-deps/.test(readWorkflow(file))
+			/--legacy-peer-deps/.test(readWorkflow(file)),
 		);
 		expect(
 			offenders,
-			'прапорець знімає перевірку peer-залежностей для всього дерева; ' +
-				'для інструмента з конфліктом engines є обгортка над npx (DEPENDENCIES-v8 § 2.4):\n' +
-				offenders.join('\n')
+			"прапорець знімає перевірку peer-залежностей для всього дерева; " +
+				"для інструмента з конфліктом engines є обгортка над npx (DEPENDENCIES-v8 § 2.4):\n" +
+				offenders.join("\n"),
 		).toEqual([]);
 	});
 
-	it('перевірка жива: workflow прочитано', () => {
-		expect(files.length, 'у .github/workflows немає жодного yml').toBeGreaterThan(0);
+	it("перевірка жива: workflow прочитано", () => {
+		expect(
+			files.length,
+			"у .github/workflows немає жодного yml",
+		).toBeGreaterThan(0);
 	});
 });
 
@@ -552,60 +598,72 @@ describe('install у CI не глушить перевірку peer-залежн
  * Форма `engines.node` — `">=X.Y.Z"`: перевірка порівнює мажори, а не рядки,
  * інакше `">= 22"` і `">=22.12.0"` читалися б як розбіжність.
  */
-describe('версія Node узгоджена в трьох місцях (§ 2.3)', () => {
+describe("версія Node узгоджена в трьох місцях (§ 2.3)", () => {
 	/** Найбільший мажор із діапазону виду `>=22.12.0`; null, якщо форма інша. */
 	const majorOfRange = (range: string): number | null => {
 		const m = /^>=\s*(\d+)/.exec(range.trim());
 		return m ? Number(m[1]) : null;
 	};
 
-	it('engines.node, .nvmrc і node-version у CI називають той самий мажор', () => {
-		const pkgJson = JSON.parse(readFileSync('package.json', 'utf8')) as {
+	it("engines.node, .nvmrc і node-version у CI називають той самий мажор", () => {
+		const pkgJson = JSON.parse(readFileSync("package.json", "utf8")) as {
 			engines?: Record<string, string>;
 		};
 		const engines = pkgJson.engines?.node;
-		expect(engines, 'у package.json немає engines.node').toBeDefined();
+		expect(engines, "у package.json немає engines.node").toBeDefined();
 
 		const enginesMajor = majorOfRange(engines as string);
-		expect(enginesMajor, `engines.node="${engines}" не у формі ">=X"`).not.toBeNull();
+		expect(
+			enginesMajor,
+			`engines.node="${engines}" не у формі ">=X"`,
+		).not.toBeNull();
 
 		expect(
-			existsSync('.nvmrc'),
-			'немає .nvmrc — локальна версія ні з чим не звіряється'
+			existsSync(".nvmrc"),
+			"немає .nvmrc — локальна версія ні з чим не звіряється",
 		).toBe(true);
 		const nvmrcMajor = Number(
-			readFileSync('.nvmrc', 'utf8').trim().replace(/^v/, '').split('.')[0]
+			readFileSync(".nvmrc", "utf8").trim().replace(/^v/, "").split(".")[0],
 		);
-		expect(nvmrcMajor, '.nvmrc не містить номера версії').not.toBeNaN();
+		expect(nvmrcMajor, ".nvmrc не містить номера версії").not.toBeNaN();
 
-		const ciMajors = files
-			.flatMap((file) => [
-				...readWorkflow(file).matchAll(/node-version:\s*["']?v?(\d+)/g)
-			])
-			.map((m) => Number(m[1]));
+		const ciMajors = files.flatMap((file) => {
+			const wf = readWorkflow(file);
+			const explicit = [...wf.matchAll(/node-version:\s*["']?v?(\d+)/g)].map(
+				(m) => Number(m[1]),
+			);
+			const fromNvmrc = /node-version-file:\s*\.nvmrc/.test(wf)
+				? [nvmrcMajor]
+				: [];
+			return [...explicit, ...fromNvmrc];
+		});
 		expect(
 			ciMajors.length,
-			'у workflow не знайдено node-version — перевірка мертва'
+			"у workflow не знайдено node-version — перевірка мертва",
 		).toBeGreaterThan(0);
 
 		const mismatch = [...new Set(ciMajors.filter((v) => v !== nvmrcMajor))];
 		expect(
 			mismatch,
-			`node-version у CI (${mismatch.join(', ')}) розходиться з .nvmrc (${nvmrcMajor})`
+			`node-version у CI (${mismatch.join(", ")}) розходиться з .nvmrc (${nvmrcMajor})`,
 		).toEqual([]);
 		expect(
 			nvmrcMajor,
-			`.nvmrc ${nvmrcMajor} не збігається з мажором engines.node "${engines}"`
+			`.nvmrc ${nvmrcMajor} не збігається з мажором engines.node "${engines}"`,
 		).toBe(enginesMajor);
 	});
 
-	it('check:rules фіксує --config firebase.json, а деплой викладає й звіряє правила та індекси', () => {
-		expect(scripts['check:rules']).toContain('--config firebase.json');
-		const deploy = readWorkflow('deploy.yml');
-		expect(deploy).toContain('--only firestore:rules,firestore:indexes,database');
-		expect(deploy).toContain('verify-deployed-rules.mjs');
-		for (const wf of ['deploy.yml', 'deploy-dev.yml']) {
-			expect(readWorkflow(wf), `${wf} мусить запускати check:rules`).toContain('npm run check:rules');
+	it("check:rules фіксує --config firebase.json, а деплой викладає й звіряє правила та індекси", () => {
+		expect(scripts["check:rules"]).toContain("--config firebase.json");
+		const deploy = readWorkflow("deploy.yml");
+		expect(deploy).toContain(
+			"--only firestore:rules,firestore:indexes,database",
+		);
+		expect(deploy).toContain("verify-deployed-rules.mjs");
+		for (const wf of ["deploy.yml", "deploy-dev.yml"]) {
+			expect(readWorkflow(wf), `${wf} мусить запускати check:rules`).toContain(
+				"npm run check:rules",
+			);
 		}
 	});
 });

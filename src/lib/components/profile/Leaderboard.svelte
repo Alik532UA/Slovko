@@ -1,8 +1,8 @@
 ﻿<script lang="ts">
-	import { logService } from "$lib/services/logService.svelte";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import { _ } from "svelte-i18n";
 	import { fade, slide } from "svelte/transition";
-	import { ALL_LEVELS } from "$lib/types/index";
+	import { ALL_LEVELS } from "#lib/types/index.ts";
 	import {
 		Medal,
 		Crown,
@@ -18,19 +18,23 @@
 	import {
 		FriendsService,
 		LEADERBOARD_THRESHOLDS,
-		type LeaderboardEntry
-	} from "$lib/services/firebase/FriendsService";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
-	import { progressStore } from "$lib/controllers/ProgressStore.svelte";
+		type LeaderboardEntry,
+	} from "#lib/services/firebase/FriendsService.ts";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
+	import { progressStore } from "#lib/controllers/ProgressStore.svelte.ts";
 	import UserAvatar from "../friends/UserAvatar.svelte";
 	import SegmentedControl from "../ui/SegmentedControl.svelte";
-	import { smoothHeight } from "$lib/utils/actions/smoothHeight";
+	import { smoothHeight } from "#lib/utils/actions/smoothHeight.ts";
 
 	let selectedLevel = $state("all");
 	let lastSelectedLevel = $state("all");
 	const levelOptions = $derived([
-		{ id: 'all', label: 'common.all', testId: 'level-tab-all' },
-		...ALL_LEVELS.map(level => ({ id: level, label: level, testId: `level-tab-${level}` }))
+		{ id: "all", label: "common.all", testId: "level-tab-all" },
+		...ALL_LEVELS.map((level) => ({
+			id: level,
+			label: level,
+			testId: `level-tab-${level}`,
+		})),
 	]);
 
 	let selectedMetric = $state<
@@ -44,39 +48,77 @@
 	let isMetricExpanded = $state(false);
 
 	const supportsLevels = $derived(
-		selectedMetric !== "activeDaysCount" && selectedMetric !== "bestStreak"
+		selectedMetric !== "activeDaysCount" && selectedMetric !== "bestStreak",
 	);
 
 	const allMetricOptions = [
-		{ id: 'totalCorrect', label: 'profile.stats.correct', icon: CheckCircle, testId: 'metric-tab-correct-total' },
-		{ id: 'activeDaysCount', label: 'profile.stats.activeDays', icon: Calendar, testId: 'metric-tab-active-days' },
-		{ id: 'bestStreak', label: 'profile.stats.bestStreak', icon: Flame, testId: 'metric-tab-streak-days' },
-		{ id: 'bestCorrectStreak', label: 'profile.stats.bestCorrectStreak', icon: Medal, testId: 'metric-tab-streak-correct' },
-		{ id: 'accuracy', label: 'profile.stats.accuracy', icon: Target, testId: 'metric-tab-accuracy' }
+		{
+			id: "totalCorrect",
+			label: "profile.stats.correct",
+			icon: CheckCircle,
+			testId: "metric-tab-correct-total",
+		},
+		{
+			id: "activeDaysCount",
+			label: "profile.stats.activeDays",
+			icon: Calendar,
+			testId: "metric-tab-active-days",
+		},
+		{
+			id: "bestStreak",
+			label: "profile.stats.bestStreak",
+			icon: Flame,
+			testId: "metric-tab-streak-days",
+		},
+		{
+			id: "bestCorrectStreak",
+			label: "profile.stats.bestCorrectStreak",
+			icon: Medal,
+			testId: "metric-tab-streak-correct",
+		},
+		{
+			id: "accuracy",
+			label: "profile.stats.accuracy",
+			icon: Target,
+			testId: "metric-tab-accuracy",
+		},
 	];
 
 	const metricOptions = $derived.by(() => {
 		if (isMetricExpanded) {
 			return [
 				...allMetricOptions,
-				{ id: 'show-less', label: 'profile.stats.showLess', icon: ChevronUp, testId: 'metric-tab-show-less' }
+				{
+					id: "show-less",
+					label: "profile.stats.showLess",
+					icon: ChevronUp,
+					testId: "metric-tab-show-less",
+				},
 			];
 		}
 		return [
 			allMetricOptions[0], // totalCorrect
 			allMetricOptions[1], // activeDaysCount
-			{ id: 'show-more', label: 'profile.stats.showMore', icon: ChevronDown, testId: 'metric-tab-show-more' }
+			{
+				id: "show-more",
+				label: "profile.stats.showMore",
+				icon: ChevronDown,
+				testId: "metric-tab-show-more",
+			},
 		];
 	});
 
 	function handleMetricChange(id: string) {
-		if (id === 'show-more') {
+		if (id === "show-more") {
 			isMetricExpanded = true;
-		} else if (id === 'show-less') {
+		} else if (id === "show-less") {
 			isMetricExpanded = false;
 		} else {
 			selectedMetric = id as typeof selectedMetric;
-			if (selectedMetric === "activeDaysCount" || selectedMetric === "bestStreak") {
+			if (
+				selectedMetric === "activeDaysCount" ||
+				selectedMetric === "bestStreak"
+			) {
 				selectedLevel = "all";
 			} else {
 				selectedLevel = lastSelectedLevel;
@@ -90,19 +132,27 @@
 	}
 
 	let isLoading = $state(true);
-	let leaderboardData = $state<(LeaderboardEntry & { _shuffleWeight?: number })[]>([]);
+	let leaderboardData = $state<
+		(LeaderboardEntry & { _shuffleWeight?: number })[]
+	>([]);
 	let latestRequestId = 0;
 
 	$effect(() => {
 		loadLeaderboard(selectedMetric, selectedLevel);
 	});
 
-	async function loadLeaderboard(metric: typeof selectedMetric, level: typeof selectedLevel) {
+	async function loadLeaderboard(
+		metric: typeof selectedMetric,
+		level: typeof selectedLevel,
+	) {
 		const requestId = ++latestRequestId;
 		isLoading = true;
 		try {
 			// Запускаємо оновлення профілю у фоні, тільки якщо користувач залогінений
-			if (!authStore.isGuest && authStore.user?.uid) FriendsService.updatePublicProfile().catch((e) => logService.error("debug", "Promise rejection:", e));
+			if (!authStore.isGuest && authStore.user?.uid)
+				FriendsService.updatePublicProfile().catch((e) =>
+					logService.error("debug", "Promise rejection:", e),
+				);
 			const data = await FriendsService.getLeaderboard(metric, level);
 			if (requestId !== latestRequestId) return;
 
@@ -186,7 +236,7 @@
 	<div class="filters">
 		<div class="metric-tabs-wrapper" use:smoothHeight={{ duration: 300 }}>
 			<div class="modal-content-measure">
-				<SegmentedControl 
+				<SegmentedControl
 					options={metricOptions}
 					value={selectedMetric}
 					onchange={handleMetricChange}
@@ -199,7 +249,7 @@
 
 		{#if supportsLevels}
 			<div transition:slide={{ duration: 300 }}>
-				<SegmentedControl 
+				<SegmentedControl
 					options={levelOptions}
 					value={selectedLevel}
 					onchange={handleLevelChange}
@@ -238,7 +288,9 @@
 						{@const isMe = String(user.uid) === String(authStore.uid)}
 
 						{@const realName =
-							isMe && authStore.displayName ? authStore.displayName : user.displayName}
+							isMe && authStore.displayName
+								? authStore.displayName
+								: user.displayName}
 						{@const realPhoto =
 							isMe && authStore.photoURL ? authStore.photoURL : user.photoURL}
 
@@ -248,7 +300,8 @@
 						{@const displayScore = isMe
 							? Math.max(user.score, localValue)
 							: user.score}
-						{@const config = thresholdMap[selectedMetric as keyof typeof thresholdMap]}
+						{@const config =
+							thresholdMap[selectedMetric as keyof typeof thresholdMap]}
 						{@const optimisticMeetsThreshold =
 							isMe && config && localValue >= config.val
 								? true

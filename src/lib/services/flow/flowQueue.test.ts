@@ -11,7 +11,11 @@ import {
 } from "./flowQueue";
 import type { FlowItem } from "./flowPackSchema";
 
-function makeItem(id: string, sourceText: string, targetText: string): FlowItem {
+function makeItem(
+	id: string,
+	sourceText: string,
+	targetText: string,
+): FlowItem {
 	return {
 		id,
 		wordKey: id,

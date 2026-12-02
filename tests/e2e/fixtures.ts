@@ -1,4 +1,4 @@
-import { test as base, type BrowserContext, type Page } from '@playwright/test';
+import { test as base, type BrowserContext, type Page } from "@playwright/test";
 
 /**
  * ВЛАСНИЙ `test` ПРОЄКТУ: аналітика в тестах глушиться сама, а не за згадкою.
@@ -49,10 +49,16 @@ import { test as base, type BrowserContext, type Page } from '@playwright/test';
  * пропускає `https://example.com/?r=google-analytics.com` і водночас не ловить
  * регіональні `region1.google-analytics.com`, якщо форму патерна трохи змінити.
  */
-const ANALYTICS_HOSTS = ['google-analytics.com', 'googletagmanager.com', 'analytics.google.com'];
+const ANALYTICS_HOSTS = [
+	"google-analytics.com",
+	"googletagmanager.com",
+	"analytics.google.com",
+];
 
 const isAnalytics = (url: URL) =>
-	ANALYTICS_HOSTS.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`));
+	ANALYTICS_HOSTS.some(
+		(host) => url.hostname === host || url.hostname.endsWith(`.${host}`),
+	);
 
 /**
  * Глушить аналітику для всього контексту (або однієї сторінки).
@@ -73,10 +79,10 @@ export const test = base.extend({
 	context: async ({ context }, use) => {
 		await blockAnalytics(context);
 		await use(context);
-	}
+	},
 });
 
-export { devices, expect } from '@playwright/test';
+export { devices, expect } from "@playwright/test";
 export type {
 	BrowserContext,
 	Locator,
@@ -84,5 +90,5 @@ export type {
 	Request,
 	Response,
 	Route,
-	TestInfo
-} from '@playwright/test';
+	TestInfo,
+} from "@playwright/test";

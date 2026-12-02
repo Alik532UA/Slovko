@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
 	import {
 		User as UserIcon,
 		Cat,
@@ -16,10 +16,10 @@
 		Target,
 	} from "lucide-svelte";
 	import { _ } from "svelte-i18n";
-	import { PresenceService } from "$lib/services/firebase/PresenceService.svelte";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
-	import { logService } from "$lib/services/logService.svelte";
-	import { base } from "$app/paths";
+	import { PresenceService } from "#lib/services/firebase/PresenceService.svelte.ts";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
+	import { resolve } from "$app/paths";
 	import AvatarInteractionMenu from "./AvatarInteractionMenu.svelte";
 
 	interface Props {
@@ -32,14 +32,14 @@
 		showStatus?: boolean;
 	}
 
-	let { 
-		uid, 
-		photoURL, 
-		displayName, 
-		size = 24, 
-		className = "", 
+	let {
+		uid,
+		photoURL,
+		displayName,
+		size = 24,
+		className = "",
 		interactive = true,
-		showStatus = true 
+		showStatus = true,
 	}: Props = $props();
 
 	const AVATAR_ICONS: Record<string, typeof UserIcon> = {
@@ -75,7 +75,9 @@
 
 	let isInternal = $derived(photoURL?.startsWith("internal:"));
 	let iconId = $derived(getIconId(photoURL));
-	let Icon = $derived(iconId === "none" ? null : (AVATAR_ICONS[iconId] || UserIcon));
+	let Icon = $derived(
+		iconId === "none" ? null : AVATAR_ICONS[iconId] || UserIcon,
+	);
 	let rawColor = $derived(getAvatarColor(photoURL));
 	let isFlagColor = $derived(rawColor?.startsWith("flag-"));
 	let bgColor = $derived(isFlagColor ? "transparent" : rawColor);
@@ -96,8 +98,9 @@
 
 	function handleClick(e: MouseEvent | KeyboardEvent) {
 		if (interactive && uid && !isCurrentUser) {
-			if (e instanceof KeyboardEvent && e.key !== 'Enter' && e.key !== ' ') return;
-			
+			if (e instanceof KeyboardEvent && e.key !== "Enter" && e.key !== " ")
+				return;
+
 			logService.log("interaction", `[UserAvatar] Toggle menu for ${uid}`);
 			e.preventDefault();
 			e.stopPropagation();
@@ -106,15 +109,17 @@
 		}
 	}
 
-	let avatarLabel = $derived(`${displayName || 'User'} avatar${isOnline ? ', online' : ''}`);
+	let avatarLabel = $derived(
+		`${displayName || "User"} avatar${isOnline ? ", online" : ""}`,
+	);
 </script>
 
-<button 
+<button
 	type="button"
-	class="avatar-container {className}" 
+	class="avatar-container {className}"
 	class:interactive={interactive && uid && !isCurrentUser}
 	class:menu-open={showMenu}
-	style:width="{size * 1.6}px" 
+	style:width="{size * 1.6}px"
 	style:height="{size * 1.6}px"
 	onclick={handleClick}
 	onkeydown={handleClick}
@@ -126,21 +131,33 @@
 	data-uid={uid}
 >
 	{#if isInternal}
-		<div class="avatar-circle" style:background-color={bgColor} aria-hidden="true" data-testid="user-avatar-internal-container">
+		<div
+			class="avatar-circle"
+			style:background-color={bgColor}
+			aria-hidden="true"
+			data-testid="user-avatar-internal-container"
+		>
 			{#if isFlagColor}
 				{@const lang = rawColor.replace("flag-", "")}
 				<div class="flag-bg-wrapper">
-					<img src="{base}/svg/flags/{lang}.svg" alt="" class="flag-bg-img" loading="lazy" width="100%" height="100%" />
+					<img
+						src="{resolve('/')}svg/flags/{lang}.svg"
+						alt=""
+						class="flag-bg-img"
+						loading="lazy"
+						width="100%"
+						height="100%"
+					/>
 				</div>
 			{/if}
 			{#if Icon}
-				<Icon size={size} color="white" />
+				<Icon {size} color="white" />
 			{/if}
 		</div>
 	{:else if photoURL}
-		<img 
-			src={photoURL} 
-			alt="" 
+		<img
+			src={photoURL}
+			alt=""
 			class="avatar-img"
 			loading="lazy"
 			decoding="async"
@@ -151,8 +168,12 @@
 			data-testid="user-avatar-img"
 		/>
 	{:else}
-		<div class="avatar-circle fallback" aria-hidden="true" data-testid="user-avatar-fallback-text">
-			<UserIcon size={size} />
+		<div
+			class="avatar-circle fallback"
+			aria-hidden="true"
+			data-testid="user-avatar-fallback-text"
+		>
+			<UserIcon {size} />
 		</div>
 	{/if}
 

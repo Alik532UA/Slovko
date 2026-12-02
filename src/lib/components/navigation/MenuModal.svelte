@@ -18,8 +18,8 @@
 		TriangleAlert,
 		Layers,
 	} from "lucide-svelte";
-	import { SyncService } from "$lib/services/firebase/SyncService.svelte";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
+	import { SyncService } from "#lib/services/firebase/SyncService.svelte.ts";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
 
 	interface Props {
 		onclose: () => void;
@@ -199,7 +199,9 @@
 					{:else if syncStatus === "error"}
 						{$_(SyncService.lastErrorKey || "sync.status.error")}
 					{:else}
-						{authStore.displayName || authStore.email || $_("sync.status.synced")}
+						{authStore.displayName ||
+							authStore.email ||
+							$_("sync.status.synced")}
 					{/if}
 				</span>
 			</div>

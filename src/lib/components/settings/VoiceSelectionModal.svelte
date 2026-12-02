@@ -6,10 +6,10 @@
 	 */
 	import { _ } from "svelte-i18n";
 	import { Check } from "lucide-svelte";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import { logService } from "$lib/services/logService.svelte";
-	import type { Language } from "$lib/types/index";
-	import { findBestVoice } from "$lib/services/speechService";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
+	import type { Language } from "#lib/types/index.ts";
+	import { findBestVoice } from "#lib/services/speechService.ts";
 	import { tick, onMount } from "svelte";
 	import BaseModal from "../ui/BaseModal.svelte";
 
@@ -93,14 +93,14 @@
 		if (isDestroyed) return;
 		try {
 			logService.log("settings", "Processing voices...");
-			if (typeof window === 'undefined' || !window.speechSynthesis) return;
+			if (typeof window === "undefined" || !window.speechSynthesis) return;
 
 			const allVoices = window.speechSynthesis.getVoices();
 			if (!allVoices || allVoices.length === 0) {
 				logService.log("settings", "No voices available yet");
 				return;
 			}
-			
+
 			if (isDestroyed) return;
 			voices = allVoices;
 
@@ -113,7 +113,8 @@
 			}
 
 			// Filter Logic
-			const targetLangPrefix: string = language === "crh" ? "tr" : (language || "en");
+			const targetLangPrefix: string =
+				language === "crh" ? "tr" : language || "en";
 			const region = PREFERRED_REGIONS[targetLangPrefix];
 
 			const filteredPrimary = allVoices
@@ -130,7 +131,13 @@
 
 			const secondaryRegion = PREFERRED_REGIONS["en"];
 			const filteredSecondary = allVoices
-				.filter((v) => v && v.lang && !v.lang.startsWith(targetLangPrefix) && v.lang.startsWith("en"))
+				.filter(
+					(v) =>
+						v &&
+						v.lang &&
+						!v.lang.startsWith(targetLangPrefix) &&
+						v.lang.startsWith("en"),
+				)
 				.sort((a, b) => {
 					if (secondaryRegion) {
 						const aPref = a.lang.includes(`-${secondaryRegion}`);
@@ -140,11 +147,14 @@
 					}
 					return (a.name || "").localeCompare(b.name || "");
 				});
-				
+
 			if (!isDestroyed) {
 				primaryVoices = filteredPrimary;
 				secondaryVoices = filteredSecondary;
-				logService.log("settings", "Voices processed", { primary: primaryVoices.length, secondary: secondaryVoices.length });
+				logService.log("settings", "Voices processed", {
+					primary: primaryVoices.length,
+					secondary: secondaryVoices.length,
+				});
 				scrollToSelected();
 			}
 		} catch (err) {
@@ -154,24 +164,30 @@
 
 	onMount(() => {
 		logService.log("settings", "VoiceSelectionModal mounted", { language });
-		
+
 		// Initial load
 		processVoices();
-		
+
 		// Setup listener
 		const voicesChangedHandler = () => {
 			if (!isDestroyed) processVoices();
 		};
 
-		if (typeof window !== 'undefined' && window.speechSynthesis) {
-			window.speechSynthesis.addEventListener('voiceschanged', voicesChangedHandler);
+		if (typeof window !== "undefined" && window.speechSynthesis) {
+			window.speechSynthesis.addEventListener(
+				"voiceschanged",
+				voicesChangedHandler,
+			);
 		}
 
 		return () => {
 			logService.log("settings", "VoiceSelectionModal destroying...");
 			isDestroyed = true;
-			if (typeof window !== 'undefined' && window.speechSynthesis) {
-				window.speechSynthesis.removeEventListener('voiceschanged', voicesChangedHandler);
+			if (typeof window !== "undefined" && window.speechSynthesis) {
+				window.speechSynthesis.removeEventListener(
+					"voiceschanged",
+					voicesChangedHandler,
+				);
 			}
 		};
 	});

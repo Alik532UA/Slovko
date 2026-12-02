@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 	import { fade } from "svelte/transition";
-	import { browser } from "$app/environment";
-	import { portal } from "$lib/utils/actions/portal";
+	import { browser } from "$app/env";
+	import { portal } from "#lib/utils/actions/portal.ts";
 	import type { Snippet } from "svelte";
 
 	interface Props {
@@ -57,8 +57,14 @@
 		void children;
 		needsOwnFocus = triggerEl ? !triggerEl.querySelector(FOCUSABLE) : false;
 	});
-	
-	let coords = $state({ top: 0, left: 0, arrowLeft: 50, maxWidth: 300, placement: 'top' });
+
+	let coords = $state({
+		top: 0,
+		left: 0,
+		arrowLeft: 50,
+		maxWidth: 300,
+		placement: "top",
+	});
 
 	function updatePosition() {
 		if (!triggerEl || !tooltipEl || !browser) return;
@@ -69,7 +75,7 @@
 		const padding = 12;
 
 		// 1. Встановлюємо maxWidth заздалегідь
-		const availableWidth = screenWidth - (padding * 2);
+		const availableWidth = screenWidth - padding * 2;
 		coords.maxWidth = Math.min(availableWidth, 280);
 
 		// 2. Вимірюємо розміри тултіпа
@@ -78,18 +84,19 @@
 		// 3. Визначаємо вертикальну позицію (Flip logic)
 		const spaceAbove = triggerRect.top;
 		const spaceBelow = screenHeight - triggerRect.bottom;
-		
-		let placement = 'top';
+
+		let placement = "top";
 		if (spaceAbove < tooltipRect.height + 20 && spaceBelow > spaceAbove) {
-			placement = 'bottom';
+			placement = "bottom";
 		}
 		coords.placement = placement;
 
 		// 4. Розраховуємо X та Y
 		let left = triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2;
-		let top = placement === 'top' 
-			? triggerRect.top - tooltipRect.height - 10
-			: triggerRect.bottom + 10;
+		let top =
+			placement === "top"
+				? triggerRect.top - tooltipRect.height - 10
+				: triggerRect.bottom + 10;
 
 		// 5. Clamping X (горизонтальні межі)
 		if (left < padding) left = padding;
@@ -100,18 +107,21 @@
 		// 6. Розраховуємо позицію стрілки
 		const triggerCenter = triggerRect.left + triggerRect.width / 2;
 		const arrowLeftRelative = triggerCenter - left;
-		const arrowLeftPercent = Math.max(15, Math.min(85, (arrowLeftRelative / tooltipRect.width) * 100));
+		const arrowLeftPercent = Math.max(
+			15,
+			Math.min(85, (arrowLeftRelative / tooltipRect.width) * 100),
+		);
 
 		coords = {
 			top: top + window.scrollY,
 			left: left + window.scrollX,
 			arrowLeft: arrowLeftPercent,
 			maxWidth: coords.maxWidth,
-			placement
+			placement,
 		};
 	}
 
-	import { throttle } from "$lib/utils/throttle";
+	import { throttle } from "#lib/utils/throttle.ts";
 
 	const throttledUpdatePosition = throttle(updatePosition, 100);
 
@@ -130,11 +140,13 @@
 
 	$effect(() => {
 		if (isVisible) {
-			window.addEventListener('resize', throttledUpdatePosition);
-			window.addEventListener('scroll', throttledUpdatePosition, { passive: true });
+			window.addEventListener("resize", throttledUpdatePosition);
+			window.addEventListener("scroll", throttledUpdatePosition, {
+				passive: true,
+			});
 			return () => {
-				window.removeEventListener('resize', throttledUpdatePosition);
-				window.removeEventListener('scroll', throttledUpdatePosition);
+				window.removeEventListener("resize", throttledUpdatePosition);
+				window.removeEventListener("scroll", throttledUpdatePosition);
 			};
 		}
 	});
@@ -212,12 +224,12 @@
 		box-shadow: var(--shadow-lg);
 		font-weight: 600;
 		text-align: center;
-		white-space: normal; 
+		white-space: normal;
 		word-wrap: break-word;
 	}
 
 	.tooltip-content::after {
-		content: '';
+		content: "";
 		position: absolute;
 		border: 6px solid transparent;
 		left: var(--arrow-left);

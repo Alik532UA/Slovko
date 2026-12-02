@@ -18,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const handle = vi.fn();
-vi.mock("$lib/services/errorHandler", () => ({
+vi.mock("#lib/services/errorHandler.ts", () => ({
 	errorHandler: { handle: (...args: unknown[]) => handle(...args) },
 }));
 
@@ -50,9 +50,16 @@ describe("handleError клієнта", () => {
 		handle.mockClear();
 	});
 
-	const call = async (status: number, error: unknown) => {
+	const call = async (status: number, err: unknown) => {
 		const { handleError } = await import("./hooks.client");
-		return handleError({ error, event, status, message: String(status) });
+		if (status === 404) {
+			return handleError({
+				kind: "framework",
+				error: { status: 404, message: "Not Found" },
+				event,
+			});
+		}
+		return handleError({ kind: "unknown", error: err, event });
 	};
 
 	it("404 НЕ потрапляє ні в журнал, ні в лічильник помилок", async () => {
@@ -111,7 +118,7 @@ describe("вкладка, відкрита до деплою (VER-OPEN-TAB-SURVI
 
 	const call = async (error: unknown) => {
 		const { handleError } = await import("./hooks.client");
-		return handleError({ error, event, status: 500, message: "500" });
+		return handleError({ kind: "unknown", error, event });
 	};
 
 	/**

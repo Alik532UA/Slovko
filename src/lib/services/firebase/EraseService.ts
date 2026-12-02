@@ -6,7 +6,7 @@ import {
 	limit,
 	query,
 	writeBatch,
-	type Firestore
+	type Firestore,
 } from "firebase/firestore";
 import { get, ref, remove } from "firebase/database";
 import { getDb, getRtdb } from "./config";
@@ -87,7 +87,7 @@ function db(): Firestore {
 async function erasePaged(path: string[], label: string): Promise<void> {
 	for (let page = 0; page < MAX_PAGES; page++) {
 		const found = await getDocs(
-			query(collection(db(), path[0], ...path.slice(1)), limit(PAGE))
+			query(collection(db(), path[0], ...path.slice(1)), limit(PAGE)),
 		);
 		if (found.empty) return;
 
@@ -119,14 +119,16 @@ async function eraseFollows(uid: string): Promise<void> {
 
 	for (const [mine, theirs] of [
 		["following", "followers"],
-		["followers", "following"]
+		["followers", "following"],
 	] as const) {
-		const found = await getDocs(query(collection(db(), "users", uid, mine), limit(PAGE)));
+		const found = await getDocs(
+			query(collection(db(), "users", uid, mine), limit(PAGE)),
+		);
 		await Promise.all(
 			found.docs.flatMap((entry) => [
 				forgive(deleteDoc(entry.ref)),
-				forgive(deleteDoc(doc(db(), "users", entry.id, theirs, uid)))
-			])
+				forgive(deleteDoc(doc(db(), "users", entry.id, theirs, uid))),
+			]),
 		);
 	}
 }
@@ -156,11 +158,16 @@ async function eraseRealtime(uid: string): Promise<void> {
 	}
 
 	const box = await get(ref(getRtdb(), `/signals/${uid}`)).catch(() => null);
-	const slots = box?.exists() ? Object.keys(box.val() as Record<string, unknown>) : [];
+	const slots = box?.exists()
+		? Object.keys(box.val() as Record<string, unknown>)
+		: [];
 	await Promise.all(
 		slots.map((from) =>
-			forgive(`/signals/${uid}/${from}`, remove(ref(getRtdb(), `/signals/${uid}/${from}`)))
-		)
+			forgive(
+				`/signals/${uid}/${from}`,
+				remove(ref(getRtdb(), `/signals/${uid}/${from}`)),
+			),
+		),
 	);
 }
 
@@ -176,10 +183,12 @@ export async function eraseUserData(uid: string): Promise<void> {
 	// тож зайвий запит на перелічування колекції тут не потрібен.
 	await Promise.all(
 		allShardIds().map((shard) =>
-			deleteDoc(doc(db(), "users", uid, "words", shard)).catch((error: unknown) => {
-				logService.warn("sync", `Word shard not erased: ${shard}`, error);
-			})
-		)
+			deleteDoc(doc(db(), "users", uid, "words", shard)).catch(
+				(error: unknown) => {
+					logService.warn("sync", `Word shard not erased: ${shard}`, error);
+				},
+			),
+		),
 	);
 
 	await erasePaged(["users", uid, "history"], "history");

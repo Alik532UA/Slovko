@@ -1,17 +1,17 @@
-import { browser } from "$app/environment";
-import { notificationStore } from "$lib/controllers/NotificationStore.svelte";
-import { playlistStore } from "$lib/controllers/PlaylistStore.svelte";
-import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-import { logService } from "$lib/services/logService.svelte";
-import { speakText, stopSpeech } from "$lib/services/speechService";
-import { localStorageProvider } from "$lib/services/storage/storageProvider";
+import { browser } from "$app/env";
+import { notificationStore } from "#lib/controllers/NotificationStore.svelte.ts";
+import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
+import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+import { logService } from "#lib/services/logService.svelte.ts";
+import { speakText, stopSpeech } from "#lib/services/speechService.ts";
+import { localStorageProvider } from "#lib/services/storage/storageProvider.ts";
 import {
 	buildSessionQueue,
 	getExtraWordId,
 	requeueCard,
 	shouldStoreAsCustomExtra,
 	toFlowCardInstance,
-} from "$lib/services/flow/flowQueue";
+} from "#lib/services/flow/flowQueue.ts";
 import {
 	FlowSettingsSchema,
 	type FlowCardInstance,
@@ -19,8 +19,8 @@ import {
 	type FlowDurationMinutes,
 	type FlowItem,
 	type FlowSettings,
-} from "$lib/services/flow/flowPackSchema";
-import type { CustomWord, Language } from "$lib/types";
+} from "#lib/services/flow/flowPackSchema.ts";
+import type { CustomWord, Language } from "#lib/types/index.ts";
 
 const STORAGE_KEY = "flow_settings";
 
@@ -58,7 +58,6 @@ class FlowSessionStore {
 	currentCard = $derived<FlowCardInstance | null>(
 		this.queue[this.currentIndex] ?? null,
 	);
-
 	accuracy = $derived(
 		this.stats.reviewed > 0
 			? Math.round((this.stats.known / this.stats.reviewed) * 100)

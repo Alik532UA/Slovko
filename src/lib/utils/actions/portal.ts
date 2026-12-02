@@ -5,6 +5,6 @@
 			if (node.parentNode) {
 				node.parentNode.removeChild(node);
 			}
-		}
+		},
 	};
 }

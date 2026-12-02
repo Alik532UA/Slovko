@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { notificationStore } from "$lib/controllers/NotificationStore.svelte";
-	import { logService } from "$lib/services/logService.svelte";
+	import { notificationStore } from "#lib/controllers/NotificationStore.svelte.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import { X, ClipboardCopy } from "lucide-svelte";
 	import { fade, fly } from "svelte/transition";
 	import { _ } from "svelte-i18n";
@@ -11,7 +11,9 @@
 		const ok = await logService.copyLogsToClipboard();
 		if (ok) {
 			copiedId = id;
-			setTimeout(() => { if (copiedId === id) copiedId = null; }, 2000);
+			setTimeout(() => {
+				if (copiedId === id) copiedId = null;
+			}, 2000);
 		}
 	}
 </script>
@@ -22,7 +24,7 @@
 			class="toast {note.type}"
 			in:fly={{ y: 20, duration: 300 }}
 			out:fade={{ duration: 200 }}
-			role={note.type === 'error' ? 'alert' : 'status'}
+			role={note.type === "error" ? "alert" : "status"}
 			data-testid="toast-{note.type}"
 			onmouseenter={() => notificationStore.pauseTimer(note.id)}
 			onmouseleave={() => notificationStore.resumeTimer(note.id)}
@@ -33,16 +35,19 @@
 				<span data-testid="toast-message">{note.message}</span>
 				<div class="toast-actions">
 					{#if note.action}
-						<button 
+						<button
 							class="action-btn"
-							onclick={() => { note.action?.onClick(); notificationStore.remove(note.id); }}
+							onclick={() => {
+								note.action?.onClick();
+								notificationStore.remove(note.id);
+							}}
 						>
 							{note.action.label}
 						</button>
 					{/if}
-					{#if note.type === 'error' && !note.hideLogs}
-						<button 
-							class="copy-logs-btn" 
+					{#if note.type === "error" && !note.hideLogs}
+						<button
+							class="copy-logs-btn"
 							onclick={() => handleCopyLogs(note.id)}
 							title="Copy debug logs"
 						>
@@ -108,8 +113,12 @@
 	}
 
 	@keyframes toast-shrink {
-		from { transform: scaleX(1); }
-		to   { transform: scaleX(0); }
+		from {
+			transform: scaleX(1);
+		}
+		to {
+			transform: scaleX(0);
+		}
 	}
 
 	.toast-progress {
@@ -138,7 +147,8 @@
 		align-self: flex-start;
 	}
 
-	.copy-logs-btn, .action-btn {
+	.copy-logs-btn,
+	.action-btn {
 		background: var(--bg-hover);
 		border: 1px solid var(--glass-border);
 		color: var(--text-primary);
@@ -153,21 +163,38 @@
 		transition: all 0.2s;
 	}
 
-	.copy-logs-btn:hover, .action-btn:hover {
+	.copy-logs-btn:hover,
+	.action-btn:hover {
 		background: var(--bg-active);
 	}
 
-	.toast.info { border-left-color: var(--toast-info, #3b82f6); }
-	.toast.info .toast-progress { background: var(--toast-info, #3b82f6); }
-	
-	.toast.success { border-left-color: var(--toast-success, #22c55e); }
-	.toast.success .toast-progress { background: var(--toast-success, #22c55e); }
-	
-	.toast.warning { border-left-color: var(--toast-warning, #f59e0b); }
-	.toast.warning .toast-progress { background: var(--toast-warning, #f59e0b); }
-	
-	.toast.error { border-left-color: var(--toast-error, #ef4444); }
-	.toast.error .toast-progress { background: var(--toast-error, #ef4444); }
+	.toast.info {
+		border-left-color: var(--toast-info, #3b82f6);
+	}
+	.toast.info .toast-progress {
+		background: var(--toast-info, #3b82f6);
+	}
+
+	.toast.success {
+		border-left-color: var(--toast-success, #22c55e);
+	}
+	.toast.success .toast-progress {
+		background: var(--toast-success, #22c55e);
+	}
+
+	.toast.warning {
+		border-left-color: var(--toast-warning, #f59e0b);
+	}
+	.toast.warning .toast-progress {
+		background: var(--toast-warning, #f59e0b);
+	}
+
+	.toast.error {
+		border-left-color: var(--toast-error, #ef4444);
+	}
+	.toast.error .toast-progress {
+		background: var(--toast-error, #ef4444);
+	}
 
 	.close-btn {
 		margin-left: auto;

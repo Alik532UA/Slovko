@@ -11,10 +11,10 @@
 		TrendingUp,
 		Percent,
 	} from "lucide-svelte";
-	import { speakText } from "$lib/services/speechService";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import type { LevelStats } from "$lib/data/schemas";
-	import { ALL_LEVELS } from "$lib/types/index";
+	import { speakText } from "#lib/services/speechService.ts";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import type { LevelStats } from "#lib/data/schemas.ts";
+	import { ALL_LEVELS } from "#lib/types/index.ts";
 	import SegmentedControl from "../ui/SegmentedControl.svelte";
 
 	interface Props {
@@ -45,27 +45,27 @@
 
 	const displayDays = $derived(activeDaysCount || daysInApp);
 
-		let showMore = $state(false);
-		let selectedLevel = $state("all");
-	
-		const currentLevelStats = $derived.by(() => {
-			if (selectedLevel === "all") {
-				return {
-					totalCorrect,
-					totalAttempts: 0, // Not used for 'all' directly here
-					bestCorrectStreak,
-					currentCorrectStreak: 0,
-				};
+	let showMore = $state(false);
+	let selectedLevel = $state("all");
+
+	const currentLevelStats = $derived.by(() => {
+		if (selectedLevel === "all") {
+			return {
+				totalCorrect,
+				totalAttempts: 0, // Not used for 'all' directly here
+				bestCorrectStreak,
+				currentCorrectStreak: 0,
+			};
+		}
+		return (
+			levelStats[selectedLevel] || {
+				totalCorrect: 0,
+				totalAttempts: 0,
+				bestCorrectStreak: 0,
+				currentCorrectStreak: 0,
 			}
-			return (
-				levelStats[selectedLevel] || {
-					totalCorrect: 0,
-					totalAttempts: 0,
-					bestCorrectStreak: 0,
-					currentCorrectStreak: 0,
-				}
-			);
-		});
+		);
+	});
 	const levelAccuracy = $derived.by(() => {
 		if (selectedLevel === "all") return accuracy;
 		return currentLevelStats.totalAttempts > 0
@@ -89,10 +89,14 @@
 			{$_("profile.stats.byLevel")}
 		</h3>
 
-		<SegmentedControl 
+		<SegmentedControl
 			options={[
-				{ id: 'all', label: 'common.all', testId: 'level-stats-tab-all' },
-				...ALL_LEVELS.map(level => ({ id: level, label: level, testId: `level-stats-tab-${level}` }))
+				{ id: "all", label: "common.all", testId: "level-stats-tab-all" },
+				...ALL_LEVELS.map((level) => ({
+					id: level,
+					label: level,
+					testId: `level-stats-tab-${level}`,
+				})),
 			]}
 			value={selectedLevel}
 			onchange={(id) => (selectedLevel = id)}
@@ -102,42 +106,54 @@
 
 		<div class="stats-grid-wrapper">
 			{#key selectedLevel}
-				<div in:fade={{ duration: 250, delay: 50 }} out:fade={{ duration: 150 }} class="stats-grid safe-scale-container" data-testid="level-stats-list">
-					<button 
+				<div
+					in:fade={{ duration: 250, delay: 50 }}
+					out:fade={{ duration: 150 }}
+					class="stats-grid safe-scale-container"
+					data-testid="level-stats-list"
+				>
+					<button
 						type="button"
-						class="stat-card level-stat" 
-						data-testid="level-stat-correct-value" 
+						class="stat-card level-stat"
+						data-testid="level-stat-correct-value"
 						onclick={() => playLabel("correct")}
 						aria-label={$_("profile.stats.correct")}
 					>
-						<div class="stat-icon-box" aria-hidden="true"><Target size={20} /></div>
-																	<div class="stat-content">
-																		<span class="value">
-																			{currentLevelStats.totalCorrect}
-																		</span>
-																		<span class="label">{$_("profile.stats.correct")}</span>
-																	</div>					</button>
-					<button 
+						<div class="stat-icon-box" aria-hidden="true">
+							<Target size={20} />
+						</div>
+						<div class="stat-content">
+							<span class="value">
+								{currentLevelStats.totalCorrect}
+							</span>
+							<span class="label">{$_("profile.stats.correct")}</span>
+						</div>
+					</button>
+					<button
 						type="button"
-						class="stat-card level-stat" 
-						data-testid="level-stat-streak-value" 
+						class="stat-card level-stat"
+						data-testid="level-stat-streak-value"
 						onclick={() => playLabel("bestCorrectStreak")}
 						aria-label={$_("profile.stats.bestCorrectStreak")}
 					>
-						<div class="stat-icon-box" aria-hidden="true"><Medal size={20} /></div>
+						<div class="stat-icon-box" aria-hidden="true">
+							<Medal size={20} />
+						</div>
 						<div class="stat-content">
 							<span class="value">{currentLevelStats.bestCorrectStreak}</span>
 							<span class="label">{$_("profile.stats.bestCorrectStreak")}</span>
 						</div>
 					</button>
-					<button 
+					<button
 						type="button"
-						class="stat-card level-stat" 
-						data-testid="level-stat-accuracy-value" 
+						class="stat-card level-stat"
+						data-testid="level-stat-accuracy-value"
 						onclick={() => playLabel("accuracy")}
 						aria-label={$_("profile.stats.accuracy")}
 					>
-						<div class="stat-icon-box" aria-hidden="true"><Percent size={20} /></div>
+						<div class="stat-icon-box" aria-hidden="true">
+							<Percent size={20} />
+						</div>
 						<div class="stat-content">
 							<span class="value">{levelAccuracy}%</span>
 							<span class="label">{$_("profile.stats.accuracy")}</span>
@@ -165,7 +181,9 @@
 					onclick={() => playLabel("streak")}
 					aria-label={$_("profile.stats.streak")}
 				>
-					<div class="stat-icon-box" aria-hidden="true"><Flame size={22} /></div>
+					<div class="stat-icon-box" aria-hidden="true">
+						<Flame size={22} />
+					</div>
 					<div class="stat-content">
 						<span class="value">{streak}</span>
 						<span class="label">{$_("profile.stats.streak")}</span>
@@ -178,7 +196,9 @@
 					onclick={() => playLabel("bestStreak")}
 					aria-label={$_("profile.stats.bestStreak")}
 				>
-					<div class="stat-icon-box" aria-hidden="true"><Trophy size={22} /></div>
+					<div class="stat-icon-box" aria-hidden="true">
+						<Trophy size={22} />
+					</div>
 					<div class="stat-content">
 						<span class="value">{bestStreak}</span>
 						<span class="label">{$_("profile.stats.bestStreak")}</span>
@@ -191,7 +211,9 @@
 					onclick={() => playLabel("correctToday")}
 					aria-label={$_("profile.stats.correctToday")}
 				>
-					<div class="stat-icon-box" aria-hidden="true"><CheckCircle size={20} /></div>
+					<div class="stat-icon-box" aria-hidden="true">
+						<CheckCircle size={20} />
+					</div>
 					<div class="stat-content">
 						<span class="value">{correctToday}</span>
 						<span class="label">{$_("profile.stats.correctToday")}</span>
@@ -204,7 +226,9 @@
 					onclick={() => playLabel("dailyAverage")}
 					aria-label={$_("profile.stats.dailyAverage")}
 				>
-					<div class="stat-icon-box" aria-hidden="true"><TrendingUp size={20} /></div>
+					<div class="stat-icon-box" aria-hidden="true">
+						<TrendingUp size={20} />
+					</div>
 					<div class="stat-content">
 						<span class="value">{dailyAverage}</span>
 						<span class="label">{$_("profile.stats.dailyAverage")}</span>
@@ -217,7 +241,9 @@
 					onclick={() => playLabel("activeDays")}
 					aria-label={$_("profile.stats.activeDays")}
 				>
-					<div class="stat-icon-box" aria-hidden="true"><Calendar size={20} /></div>
+					<div class="stat-icon-box" aria-hidden="true">
+						<Calendar size={20} />
+					</div>
 					<div class="stat-content">
 						<span class="value">{displayDays}</span>
 						<span class="label">{$_("profile.stats.activeDays")}</span>

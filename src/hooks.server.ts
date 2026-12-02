@@ -1,5 +1,5 @@
-import type { Handle } from "@sveltejs/kit";
-import { isHiddenRoute } from "$lib/config/hiddenRoutes";
+import type { Handle } from "@sveltejs/kit/hooks";
+import { isHiddenRoute } from "#lib/config/hiddenRoutes.ts";
 
 /**
  * Прибирає `canonical` зі сторінок, яких не мусить бути в пошуку

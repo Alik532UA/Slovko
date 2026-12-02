@@ -7,7 +7,7 @@ import { notificationStore } from "./NotificationStore.svelte";
 import { settingsStore } from "./SettingsStore.svelte";
 import { localStorageProvider } from "../services/storage/storageProvider";
 import type { User } from "firebase/auth";
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 /**
  * Інтерфейс для серіалізованого стану користувача
@@ -113,15 +113,29 @@ class AuthStore {
 		});
 	}
 
-	get user() { return this._state; }
-	get isInitialized() { return this._isInitialized; }
-	get isDataReady() {
-		return this._isInitialized && (this._state.isGuest || SyncService.hasInitialData);
+	get user() {
+		return this._state;
 	}
-	get isAnonymous() { return this._state.isAnonymous; }
-	get isGuest() { return this._state.isGuest; }
-	get uid() { return this._state.uid; }
-	get email() { return this._state.email; }
+	get isInitialized() {
+		return this._isInitialized;
+	}
+	get isDataReady() {
+		return (
+			this._isInitialized && (this._state.isGuest || SyncService.hasInitialData)
+		);
+	}
+	get isAnonymous() {
+		return this._state.isAnonymous;
+	}
+	get isGuest() {
+		return this._state.isGuest;
+	}
+	get uid() {
+		return this._state.uid;
+	}
+	get email() {
+		return this._state.email;
+	}
 	/**
 	 * Ім'я акаунта, а для гостя — те, яке він дав собі сам.
 	 *
@@ -135,8 +149,12 @@ class AuthStore {
 			this._state.displayName || (this._state.isGuest ? this._guestName : null)
 		);
 	}
-	get photoURL() { return this._state.photoURL; }
-	get originalPhotoURL() { return this._state.originalPhotoURL; }
+	get photoURL() {
+		return this._state.photoURL;
+	}
+	get originalPhotoURL() {
+		return this._state.originalPhotoURL;
+	}
 	/**
 	 * Вхід керується Google, тобто пароля в Slovko немає.
 	 *
@@ -144,14 +162,16 @@ class AuthStore {
 	 * видалення потрібна повторна автентифікація вікном Google, а не полем
 	 * пароля (`AuthService.deleteAccount` розгалужується так само).
 	 */
-	get isGoogleAccount() { return this._state.providerId === "google.com"; }
+	get isGoogleAccount() {
+		return this._state.providerId === "google.com";
+	}
 
 	private updateState(user: User | null) {
 		const oldUid = this._state.uid;
-		this.firebaseUser = user;
 
-		void import("../services/firebase/FriendsService").then(({ FriendsService }) =>
-			FriendsService.clearCache(),
+		this.firebaseUser = user;
+		void import("../services/firebase/FriendsService").then(
+			({ FriendsService }) => FriendsService.clearCache(),
 		);
 		statisticsState.clearCache();
 		notificationStore.clear();
@@ -160,14 +180,14 @@ class AuthStore {
 		if (user) {
 			this._state = serializeUser(user);
 			SyncService.init(user.uid);
-			void import("../services/firebase/PresenceService.svelte").then(({ PresenceService }) =>
-				PresenceService.init(user.uid),
+			void import("../services/firebase/PresenceService.svelte").then(
+				({ PresenceService }) => PresenceService.init(user.uid),
 			);
 			friendsStore.init(user.uid);
 		} else {
 			if (oldUid) {
-				void import("../services/firebase/PresenceService.svelte").then(({ PresenceService }) =>
-					PresenceService.goOffline(oldUid),
+				void import("../services/firebase/PresenceService.svelte").then(
+					({ PresenceService }) => PresenceService.goOffline(oldUid),
 				);
 			}
 			SyncService.stop();
@@ -206,7 +226,8 @@ class AuthStore {
 	}
 
 	async sendPasswordReset() {
-		if (this._state.email) return await AuthService.sendPasswordReset(this._state.email);
+		if (this._state.email)
+			return await AuthService.sendPasswordReset(this._state.email);
 	}
 
 	async deleteAccount(password: string) {
@@ -216,9 +237,13 @@ class AuthStore {
 	async updateProfile(displayName?: string, photoURL?: string) {
 		if (!this.firebaseUser) return;
 		try {
-			const updatedUser = await AuthService.updateProfile(displayName, photoURL);
+			const updatedUser = await AuthService.updateProfile(
+				displayName,
+				photoURL,
+			);
 			this.updateState(updatedUser as User);
-			const { FriendsService } = await import("../services/firebase/FriendsService");
+			const { FriendsService } =
+				await import("../services/firebase/FriendsService");
 			await FriendsService.updatePublicProfile();
 		} catch (error) {
 			logService.error("debug", "[AuthStore] Failed to update profile", error);
@@ -268,10 +293,15 @@ class AuthStore {
 		try {
 			const updated = await AuthService.updateProfile(claimed);
 			if (updated) this.updateState(updated);
-			const { FriendsService } = await import("../services/firebase/FriendsService");
+			const { FriendsService } =
+				await import("../services/firebase/FriendsService");
 			await FriendsService.updatePublicProfile();
 		} catch (error) {
-			logService.error("debug", "[AuthStore] Failed to claim guest name", error);
+			logService.error(
+				"debug",
+				"[AuthStore] Failed to claim guest name",
+				error,
+			);
 		}
 	}
 
@@ -280,7 +310,11 @@ class AuthStore {
 		try {
 			await SyncService.uploadAll(true);
 		} catch (e) {
-			logService.error("debug", "[AuthStore] Final sync failed, proceeding with logout", e);
+			logService.error(
+				"debug",
+				"[AuthStore] Final sync failed, proceeding with logout",
+				e,
+			);
 		}
 		SyncService.resetLocalData();
 		await AuthService.logout();

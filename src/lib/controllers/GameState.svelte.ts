@@ -40,35 +40,73 @@ class GameState {
 	private _isLearningMode = $state(false);
 
 	// Getters
-	get sourceCards() { return this._sourceCards; }
-	get targetCards() { return this._targetCards; }
-	get selectedCard() { return this._selectedCard; }
-	get isProcessing() { return this._isProcessing; }
-	get isLoading() { return this._isLoading; }
-	get error() { return this._error; }
-	get streak() { return this._streak; }
+	get sourceCards() {
+		return this._sourceCards;
+	}
+	get targetCards() {
+		return this._targetCards;
+	}
+	get selectedCard() {
+		return this._selectedCard;
+	}
+	get isProcessing() {
+		return this._isProcessing;
+	}
+	get isLoading() {
+		return this._isLoading;
+	}
+	get error() {
+		return this._error;
+	}
+	get streak() {
+		return this._streak;
+	}
 	get accuracy() {
 		const total = this._correctAnswersHistory.length + this._mistakesCount;
-		return total === 0 ? 100 : Math.round((this._correctAnswersHistory.length / total) * 100);
+		return total === 0
+			? 100
+			: Math.round((this._correctAnswersHistory.length / total) * 100);
 	}
-	get totalAttempts() { return this._correctAnswersHistory.length + this._mistakesCount; }
+	get totalAttempts() {
+		return this._correctAnswersHistory.length + this._mistakesCount;
+	}
 	get wordsPerMinute() {
 		if (this._correctAnswersHistory.length === 0) return 0;
 		const startTime = this._correctAnswersHistory[0];
 		const elapsed = Date.now() - startTime - this._ignoredTime;
-		return Math.round((this._correctAnswersHistory.length / Math.max(elapsed, 1000)) * 60000);
+		return Math.round(
+			(this._correctAnswersHistory.length / Math.max(elapsed, 1000)) * 60000,
+		);
 	}
-	get hasHistory() { return this._correctAnswersHistory.length > 0; }
-	get totalCardsCount() { return this._sourceCards.length; }
-	get isLearningMode() { return this._isLearningMode; }
-	get data() { return this._data; }
-	getData() { return this._data; }
+	get hasHistory() {
+		return this._correctAnswersHistory.length > 0;
+	}
+	get totalCardsCount() {
+		return this._sourceCards.length;
+	}
+	get isLearningMode() {
+		return this._isLearningMode;
+	}
+	get data() {
+		return this._data;
+	}
+	getData() {
+		return this._data;
+	}
 
 	// Setters/Actions
-	setLoading(val: boolean) { this._isLoading = val; }
-	setError(val: string | null) { this._error = val; }
-	setProcessing(val: boolean) { this._isProcessing = val; }
-	setLearningMode(val: boolean) { this._isLearningMode = val; }
+	setLoading(val: boolean) {
+		this._isLoading = val;
+	}
+	setError(val: string | null) {
+		this._error = val;
+	}
+	setProcessing(val: boolean) {
+		this._isProcessing = val;
+	}
+	setLearningMode(val: boolean) {
+		this._isLearningMode = val;
+	}
 
 	setData(newData: GameData) {
 		this._data = newData;
@@ -79,7 +117,10 @@ class GameState {
 	}
 
 	setCards(source: ActiveCard[], target: ActiveCard[]) {
-		logService.log("game", `Setting cards: source=${source.length}, target=${target.length}`);
+		logService.log(
+			"game",
+			`Setting cards: source=${source.length}, target=${target.length}`,
+		);
 		this._sourceCards = source;
 		this._targetCards = target;
 		this._selectedCard = null;
@@ -100,7 +141,9 @@ class GameState {
 		this._targetCards.forEach(reset);
 	}
 
-	setSelectedCard(card: ActiveCard | null) { this._selectedCard = card; }
+	setSelectedCard(card: ActiveCard | null) {
+		this._selectedCard = card;
+	}
 
 	recordMatch() {
 		const now = Date.now();
@@ -123,33 +166,52 @@ class GameState {
 		this._targetCards = [];
 	}
 
-	addIgnoredTime(time: number) { this._ignoredTime += time; }
+	addIgnoredTime(time: number) {
+		this._ignoredTime += time;
+	}
 
 	resetWrongCards(id1: string, id2: string) {
 		const reset = (c: ActiveCard) => {
-			if ((c.id === id1 || c.id === id2) && c.status === "wrong") c.status = "idle";
+			if ((c.id === id1 || c.id === id2) && c.status === "wrong")
+				c.status = "idle";
 		};
 		this._sourceCards.forEach(reset);
 		this._targetCards.forEach(reset);
 	}
 
-	getPairsLimit() { return 6; }
-	getVisiblePairCount() { return this._sourceCards.filter((c) => c.status !== "correct").length; }
+	getPairsLimit() {
+		return 6;
+	}
+	getVisiblePairCount() {
+		return this._sourceCards.filter((c) => c.status !== "correct").length;
+	}
 
 	getAvailableWords(needed: number): WordKey[] {
 		if (this._currentWords.length === 0) return [];
 		const selected: WordKey[] = [];
-		const currentlyOnBoard = new Set(this._sourceCards.filter((c) => c.status !== "correct").map((c) => c.wordKey));
+		const currentlyOnBoard = new Set(
+			this._sourceCards
+				.filter((c) => c.status !== "correct")
+				.map((c) => c.wordKey),
+		);
 
 		let attempts = 0;
 		const maxAttempts = Math.max(this._wordPool.length * 2, 50);
 
 		while (selected.length < needed && attempts < maxAttempts) {
-			if (this._wordPool.length === 0) this._wordPool = shuffle([...this._currentWords]);
+			if (this._wordPool.length === 0)
+				this._wordPool = shuffle([...this._currentWords]);
 			const w = this._wordPool.pop();
-			if (!w) { attempts++; continue; }
+			if (!w) {
+				attempts++;
+				continue;
+			}
 			if (currentlyOnBoard.has(w) || selected.includes(w)) {
-				this._wordPool.splice(Math.floor(Math.random() * (this._wordPool.length + 1)), 0, w);
+				this._wordPool.splice(
+					Math.floor(Math.random() * (this._wordPool.length + 1)),
+					0,
+					w,
+				);
 				attempts++;
 			} else {
 				selected.push(w);
@@ -162,7 +224,8 @@ class GameState {
 	markWordAsUsed(_word: WordKey) {}
 
 	refillCards(newSource: ActiveCard[], newTarget: ActiveCard[]) {
-		let sIdx = 0, tIdx = 0;
+		let sIdx = 0,
+			tIdx = 0;
 		this._sourceCards.forEach((c, i) => {
 			if (c.status === "correct" && sIdx < newSource.length) {
 				this._sourceCards[i] = { ...newSource[sIdx++], slot: c.slot };
@@ -173,40 +236,61 @@ class GameState {
 				this._targetCards[i] = { ...newTarget[tIdx++], slot: c.slot };
 			}
 		});
-		if (sIdx < newSource.length) this._sourceCards.push(...newSource.slice(sIdx));
-		if (tIdx < newTarget.length) this._targetCards.push(...newTarget.slice(tIdx));
+		if (sIdx < newSource.length)
+			this._sourceCards.push(...newSource.slice(sIdx));
+		if (tIdx < newTarget.length)
+			this._targetCards.push(...newTarget.slice(tIdx));
 	}
 
 	getTranslations(type: "source" | "target") {
-		return type === "source" ? this._data.sourceTranslations : this._data.targetTranslations;
+		return type === "source"
+			? this._data.sourceTranslations
+			: this._data.targetTranslations;
 	}
 
 	getTranscriptions(type: "source" | "target") {
-		return type === "source" ? this._data.sourceTranscriptions : this._data.targetTranscriptions;
+		return type === "source"
+			? this._data.sourceTranscriptions
+			: this._data.targetTranscriptions;
 	}
 
 	constructWordPair(wordKey: WordKey, settings: AppSettings): WordPair {
 		return {
 			id: wordKey,
-			source: getTranslation(wordKey, this._data.sourceTranslations, settings.sourceLanguage),
-			target: getTranslation(wordKey, this._data.targetTranslations, settings.targetLanguage),
+			source: getTranslation(
+				wordKey,
+				this._data.sourceTranslations,
+				settings.sourceLanguage,
+			),
+			target: getTranslation(
+				wordKey,
+				this._data.targetTranslations,
+				settings.targetLanguage,
+			),
 		};
 	}
 
 	findAvailableMatch() {
-		const idleSrc = this._sourceCards.filter((c) => c.status === "idle" && c.isVisible);
-		const idleTgt = this._targetCards.filter((c) => c.status === "idle" && c.isVisible);
+		const idleSrc = this._sourceCards.filter(
+			(c) => c.status === "idle" && c.isVisible,
+		);
+		const idleTgt = this._targetCards.filter(
+			(c) => c.status === "idle" && c.isVisible,
+		);
 		const matches: { src: ActiveCard; tgt: ActiveCard }[] = [];
 		for (const src of idleSrc) {
 			const tgt = idleTgt.find((t) => t.wordKey === src.wordKey);
 			if (tgt) matches.push({ src, tgt });
 		}
-		return matches.length > 0 ? matches[Math.floor(Math.random() * matches.length)] : null;
+		return matches.length > 0
+			? matches[Math.floor(Math.random() * matches.length)]
+			: null;
 	}
 
 	clearHint(id1: string, id2: string, status: CardStatus) {
 		const reset = (c: ActiveCard) => {
-			if ((c.id === id1 || c.id === id2) && c.status === status) c.status = "idle";
+			if ((c.id === id1 || c.id === id2) && c.status === status)
+				c.status = "idle";
 		};
 		this._sourceCards.forEach(reset);
 		this._targetCards.forEach(reset);

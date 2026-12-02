@@ -25,19 +25,28 @@ import { describe, expect, it, vi } from "vitest";
 const html = readFileSync("src/app.html", "utf8");
 
 /** Тіла інлайн-скриптів `app.html` — рівно те, що виконає браузер. */
-const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-const installScripts = inlineScripts.filter((body) => body.includes("beforeinstallprompt"));
+const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+	(m) => m[1],
+);
+const installScripts = inlineScripts.filter((body) =>
+	body.includes("beforeinstallprompt"),
+);
 const installScript = installScripts[0] ?? "";
 
 /** Прогнати скрипт на підставному `window`. */
 function runInstallScript(window: Record<string, unknown> = {}) {
 	const listeners = new Map<string, (event: unknown) => void>();
-	window.addEventListener ??= (type: string, listener: (event: unknown) => void) =>
-		listeners.set(type, listener);
+	window.addEventListener ??= (
+		type: string,
+		listener: (event: unknown) => void,
+	) => listeners.set(type, listener);
 	// Окремий контекст, а не `new Function`: скрипт бачить рівно ці імена — як браузер на
 	// першому кадрі, коли застосунку ще немає.
 	runInNewContext(installScript, { window });
-	return { window, fire: (type: string, event: unknown = {}) => listeners.get(type)?.(event) };
+	return {
+		window,
+		fire: (type: string, event: unknown = {}) => listeners.get(type)?.(event),
+	};
 }
 
 describe("подія «можна встановити» — на першому кадрі", () => {
@@ -47,7 +56,9 @@ describe("подія «можна встановити» — на першому
 	});
 
 	it("стоїть нижче %sveltekit.head%: мета-політика CSP покриває лише те, що після неї", () => {
-		expect(html.indexOf(installScript)).toBeGreaterThan(html.indexOf("%sveltekit.head%"));
+		expect(html.indexOf(installScript)).toBeGreaterThan(
+			html.indexOf("%sveltekit.head%"),
+		);
 	});
 
 	it("ловить, глушить смужку браузера й зберігає для натиску", () => {
@@ -70,7 +81,10 @@ describe("подія «можна встановити» — на першому
 	});
 
 	it("той самий сховок читає модуль встановлення", () => {
-		const module = readFileSync("src/lib/services/pwa/installPrompt.ts", "utf8");
+		const module = readFileSync(
+			"src/lib/services/pwa/installPrompt.ts",
+			"utf8",
+		);
 		expect(installScript).toContain("window.__pwaInstallPrompt = event");
 		expect(module).toContain("__pwaInstallPrompt");
 	});
@@ -82,7 +96,10 @@ function walk(dir: string, out: string[] = []): string[] {
 	for (const entry of readdirSync(dir)) {
 		const full = join(dir, entry);
 		if (statSync(full).isDirectory()) walk(full, out);
-		else if (/\.(ts|js|svelte)$/.test(entry) && !/\.(test|spec)\.(ts|js)$/.test(entry))
+		else if (
+			/\.(ts|js|svelte)$/.test(entry) &&
+			!/\.(test|spec)\.(ts|js)$/.test(entry)
+		)
 			out.push(full.replace(/\\/g, "/"));
 	}
 	return out;
@@ -103,13 +120,22 @@ describe("шлях події один", () => {
 	});
 
 	it("слухач beforeinstallprompt один — у app.html", () => {
-		const second = sources.filter((file) => /["'`]beforeinstallprompt["'`]/.test(code(file)));
-		expect(second, "другий слухач — це подвійний журнал і два шляхи до однієї події").toEqual([]);
+		const second = sources.filter((file) =>
+			/["'`]beforeinstallprompt["'`]/.test(code(file)),
+		);
+		expect(
+			second,
+			"другий слухач — це подвійний журнал і два шляхи до однієї події",
+		).toEqual([]);
 	});
 
 	it("другого виклику init немає: єдиного слухача ставить конструктор стору", () => {
-		const calls = sources.filter((file) => /pwaStore\.init\s*\(/.test(code(file)));
+		const calls = sources.filter((file) =>
+			/pwaStore\.init\s*\(/.test(code(file)),
+		);
 		expect(calls).toEqual([]);
-		expect(code("src/lib/controllers/PwaStore.svelte.ts")).not.toMatch(/\binit\s*\(/);
+		expect(code("src/lib/controllers/PwaStore.svelte.ts")).not.toMatch(
+			/\binit\s*\(/,
+		);
 	});
 });

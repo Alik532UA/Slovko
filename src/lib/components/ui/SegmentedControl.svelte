@@ -24,26 +24,29 @@
 		class?: string;
 	}
 
-	let { 
-		options, 
-		value, 
-		onchange, 
+	let {
+		options,
+		value,
+		onchange,
 		variant = "horizontal",
 		testid,
-		class: className = ""
+		class: className = "",
 	}: Props = $props();
 
-	const activeIndex = $derived(options.findIndex(o => o.id === value));
-	const itemWidthPercent = $derived(options.length > 0 ? 100 / options.length : 0);
+	const activeIndex = $derived(options.findIndex((o) => o.id === value));
+	const itemWidthPercent = $derived(
+		options.length > 0 ? 100 / options.length : 0,
+	);
 
 	function formatLabel(label?: string) {
 		if (!label) return "";
-		if (label.includes(".") || label === "all" || label.startsWith("common.")) return $_(label);
+		if (label.includes(".") || label === "all" || label.startsWith("common."))
+			return $_(label);
 		return label;
 	}
 </script>
 
-<div 
+<div
 	class="segmented-control {className}"
 	class:horizontal={variant === "horizontal"}
 	class:vertical={variant === "vertical"}
@@ -51,9 +54,10 @@
 >
 	<div class="slider-container">
 		{#if activeIndex !== -1}
-			<div 
-				class="selection-slider-track" 
-				style="width: {itemWidthPercent}%; transform: translateX({activeIndex * 100}%);"
+			<div
+				class="selection-slider-track"
+				style="width: {itemWidthPercent}%; transform: translateX({activeIndex *
+					100}%);"
 			>
 				<div class="selection-slider-thumb"></div>
 			</div>
@@ -87,7 +91,11 @@
 			aria-disabled={option.disabled ? "true" : undefined}
 			onclick={() => !option.disabled && onchange(option.id)}
 			data-testid={option.testId || `segment-${option.id}`}
-			title={option.title ? $_(option.title) : (option.label ? formatLabel(option.label) : undefined)}
+			title={option.title
+				? $_(option.title)
+				: option.label
+					? formatLabel(option.label)
+					: undefined}
 		>
 			{#if option.icon}
 				<div class="icon-box">
@@ -95,7 +103,9 @@
 				</div>
 			{/if}
 			{#if option.label}
-				<span class="label" data-text={formatLabel(option.label)}>{formatLabel(option.label)}</span>
+				<span class="label" data-text={formatLabel(option.label)}
+					>{formatLabel(option.label)}</span
+				>
 			{/if}
 		</button>
 	{/each}
@@ -227,7 +237,9 @@
 
 	.segment-btn.active .icon-box {
 		background: var(--accent) !important;
-		color: var(--text-on-accent) !important; /* Текст/іконка на акцентному фоні */
+		color: var(
+			--text-on-accent
+		) !important; /* Текст/іконка на акцентному фоні */
 		transform: scale(1.1);
 		box-shadow: 0 4px 10px rgba(var(--accent-rgb), 0.3);
 	}
@@ -312,7 +324,7 @@
 			border-radius: 14px;
 			box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
 		}
-		
+
 		.slider-container {
 			top: 4px;
 			bottom: 4px;

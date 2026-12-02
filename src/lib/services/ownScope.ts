@@ -1,4 +1,4 @@
-import { base } from "$app/paths";
+import { resolve } from "$app/paths";
 
 /**
  * Межа «своє / чуже» на СПІЛЬНОМУ origin (STORAGE-NAMESPACE § 1,
@@ -42,7 +42,7 @@ import { base } from "$app/paths";
  * збіглося б ніколи й фільтр тихо відкинув би все, включно зі своїм.
  */
 function ownScopePrefix(): string {
-	return new URL(`${base || ""}/`, window.location.origin).href;
+	return new URL(resolve("/"), window.location.origin).href;
 }
 
 /** Реєстрації service worker, що належать саме цьому застосунку. */

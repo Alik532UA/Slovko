@@ -15,7 +15,7 @@
 		type FeedbackCategory,
 	} from "../../services/firebase/FeedbackService";
 	import BaseModal from "../ui/BaseModal.svelte";
-	import { errorToMessageKey } from "$lib/errors";
+	import { errorToMessageKey } from "#lib/errors/index.ts";
 
 	interface Props {
 		onclose: () => void;

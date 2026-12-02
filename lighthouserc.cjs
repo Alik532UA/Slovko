@@ -1,7 +1,7 @@
 module.exports = {
 	ci: {
 		collect: {
-			staticDistDir: './build',
+			staticDistDir: "./build",
 
 			/*
 			 * Адреса вказана ЯВНО, і це не уточнення, а виправлення.
@@ -17,19 +17,19 @@ module.exports = {
 			 * Хост тут фіктивний: LHCI піднімає власний сервер на випадковому
 			 * порті й підставляє його origin, беручи з цього рядка лише шлях.
 			 */
-			url: ['http://localhost/index.html'],
-			numberOfRuns: 1
+			url: ["http://localhost/index.html"],
+			numberOfRuns: 1,
 		},
 		assert: {
 			assertions: {
-				'categories:performance': ['warn', { minScore: 0.8 }],
-				'categories:accessibility': ['error', { minScore: 0.95 }],
-				'categories:best-practices': ['error', { minScore: 0.9 }],
-				'categories:seo': ['error', { minScore: 0.9 }]
-			}
+				"categories:performance": ["warn", { minScore: 0.8 }],
+				"categories:accessibility": ["error", { minScore: 0.95 }],
+				"categories:best-practices": ["error", { minScore: 0.9 }],
+				"categories:seo": ["error", { minScore: 0.9 }],
+			},
 		},
 		upload: {
-			target: 'temporary-public-storage'
-		}
-	}
+			target: "temporary-public-storage",
+		},
+	},
 };

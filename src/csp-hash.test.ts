@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import config from '../svelte.config.js';
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { kitCsp } from "../vite.config.ts";
 
 /**
  * Хеш інлайн-скрипта у CSP мусить збігатися з тим, що обчислить БРАУЗЕР
@@ -31,16 +31,16 @@ import config from '../svelte.config.js';
  */
 
 /** Рівно те, що робить HTML-парсер із текстом скрипта перед хешуванням. */
-const asBrowserSees = (text: string): string => text.replace(/\r\n/g, '\n');
+const asBrowserSees = (text: string): string => text.replace(/\r\n/g, "\n");
 
 const sha256 = (text: string): string =>
-	`sha256-${createHash('sha256').update(text).digest('base64')}`;
+	`sha256-${createHash("sha256").update(text).digest("base64")}`;
 
 /** Усі інлайн-скрипти `app.html` без атрибутів — саме ті, що потребують хеша. */
 function inlineScripts(): string[] {
-	const html = readFileSync('src/app.html', 'utf8');
-	const open = '<script>';
-	const close = '</' + 'script>';
+	const html = readFileSync("src/app.html", "utf8");
+	const open = "<script>";
+	const close = "</" + "script>";
 	const bodies: string[] = [];
 	let from = 0;
 	for (;;) {
@@ -56,36 +56,43 @@ function inlineScripts(): string[] {
 
 /** Хеші зі зібраного конфігу — те, що справді поїде в заголовок. */
 const cspHashes: string[] = (
-	(config as { kit?: { csp?: { directives?: Record<string, string[]> } } }).kit?.csp
-		?.directives?.['script-src'] ?? []
-).filter((value) => typeof value === 'string' && value.startsWith('sha256-'));
+	(kitCsp as { directives?: Record<string, string[]> }).directives?.[
+		"script-src"
+	] ?? []
+).filter((value) => typeof value === "string" && value.startsWith("sha256-"));
 
-describe('CSP: хеш інлайн-скрипта збігається з тим, що обчислить браузер', () => {
-	it('перевірка жива: інлайн-скрипт знайдено і в CSP є sha256', () => {
-		expect(inlineScripts().length, 'у app.html немає інлайн-скриптів — хешувати нічого').toBeGreaterThan(0);
-		expect(cspHashes.length, 'у script-src немає жодного sha256').toBeGreaterThan(0);
+describe("CSP: хеш інлайн-скрипта збігається з тим, що обчислить браузер", () => {
+	it("перевірка жива: інлайн-скрипт знайдено і в CSP є sha256", () => {
+		expect(
+			inlineScripts().length,
+			"у app.html немає інлайн-скриптів — хешувати нічого",
+		).toBeGreaterThan(0);
+		expect(
+			cspHashes.length,
+			"у script-src немає жодного sha256",
+		).toBeGreaterThan(0);
 	});
 
-	it('кожен інлайн-скрипт має в політиці свій браузерний хеш', () => {
+	it("кожен інлайн-скрипт має в політиці свій браузерний хеш", () => {
 		const missing = inlineScripts()
 			.map((body) => sha256(asBrowserSees(body)))
 			.filter((hash) => !cspHashes.includes(hash));
 		expect(
 			missing,
-			`браузер вимагає ${missing.join(', ')}, а в script-src лежить ${cspHashes.join(', ')}. ` +
-				'Якщо різниця лише в переносах рядків — хеш обчислено над CRLF; ' +
-				'у svelte.config.js перед хешуванням треба .replace(/\\r\\n/g, "\\n").'
+			`браузер вимагає ${missing.join(", ")}, а в script-src лежить ${cspHashes.join(", ")}. ` +
+				"Якщо різниця лише в переносах рядків — хеш обчислено над CRLF; " +
+				'у svelte.config.js перед хешуванням треба .replace(/\\r\\n/g, "\\n").',
 		).toEqual([]);
 	});
 
-	it('CRLF-хеш у політику НЕ потрапляє', () => {
+	it("CRLF-хеш у політику НЕ потрапляє", () => {
 		const crlf = inlineScripts()
-			.filter((body) => body.includes('\r'))
+			.filter((body) => body.includes("\r"))
 			.map((body) => sha256(body))
 			.filter((hash) => cspHashes.includes(hash));
 		expect(
 			crlf,
-			`у script-src лежить хеш над CRLF (${crlf.join(', ')}) — браузер його не приймає`
+			`у script-src лежить хеш над CRLF (${crlf.join(", ")}) — браузер його не приймає`,
 		).toEqual([]);
 	});
 });

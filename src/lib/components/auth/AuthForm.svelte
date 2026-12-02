@@ -1,11 +1,11 @@
 <!-- src/lib/components/auth/AuthForm.svelte -->
 <script lang="ts">
-	import PasswordInput from '$lib/components/ui/PasswordInput.svelte';
-	import { AlertTriangle, Info, Mail } from 'lucide-svelte';
-	import { _ } from 'svelte-i18n';
+	import PasswordInput from "#lib/components/ui/PasswordInput.svelte";
+	import { AlertTriangle, Info, Mail } from "lucide-svelte";
+	import { _ } from "svelte-i18n";
 
 	interface Props {
-		mode?: 'auth' | 'forgot';
+		mode?: "auth" | "forgot";
 		loading?: boolean;
 		error?: string;
 		info?: string;
@@ -14,23 +14,23 @@
 		onregister: (email: string, password: string) => void;
 		onforgot: (email: string) => void;
 		ongoogle?: () => void;
-		onmode: (m: 'auth' | 'forgot') => void;
+		onmode: (m: "auth" | "forgot") => void;
 	}
 
 	let {
-		mode = 'auth',
+		mode = "auth",
 		loading = false,
-		error = '',
-		info = '',
+		error = "",
+		info = "",
 		withGoogle = false,
 		onlogin,
 		onregister,
 		onforgot,
 		ongoogle,
-		onmode
+		onmode,
 	}: Props = $props();
 
-	let email = $state('');
+	let email = $state("");
 	/**
 	 * Чи розкрито довідку «як працює акаунт».
 	 *
@@ -55,7 +55,7 @@
 		hints = false;
 		infoBtn?.focus();
 	}
-	let password = $state('');
+	let password = $state("");
 
 	function handleLoginSubmit(e: Event) {
 		e.preventDefault();
@@ -75,24 +75,25 @@
 -->
 <svelte:window
 	onpointerdown={(event) => {
-		if (hints && infoRoot && !infoRoot.contains(event.target as Node)) hints = false;
+		if (hints && infoRoot && !infoRoot.contains(event.target as Node))
+			hints = false;
 	}}
 	onkeydown={(event) => {
-		if (hints && event.key === 'Escape') closeHints();
+		if (hints && event.key === "Escape") closeHints();
 	}}
 />
 
 <div class="auth-card" data-testid="auth-card">
-	{#if mode === 'forgot'}
+	{#if mode === "forgot"}
 		<h2 class="auth-title">
-			{$_('profile.forgotPasswordTitle')}
+			{$_("profile.forgotPasswordTitle")}
 		</h2>
 		<p class="auth-subtitle">
-			{$_('profile.forgotPasswordSubtitle')}
+			{$_("profile.forgotPasswordSubtitle")}
 		</p>
 		<p class="spam-warning">
 			<AlertTriangle size={16} aria-hidden="true" />
-			<span>{$_('profile.spamWarning')}</span>
+			<span>{$_("profile.spamWarning")}</span>
 		</p>
 
 		<form onsubmit={handleForgotSubmit}>
@@ -111,26 +112,35 @@
 				<label for="reset-email" class="floating-label">Email</label>
 			</div>
 
-			{#if error}<p class="auth-error" data-testid="reset-error">{error}</p>{/if}
-			{#if info}<p class="auth-info" data-testid="reset-info-message">{info}</p>{/if}
+			{#if error}<p class="auth-error" data-testid="reset-error">
+					{error}
+				</p>{/if}
+			{#if info}<p class="auth-info" data-testid="reset-info-message">
+					{info}
+				</p>{/if}
 
-			<button class="btn-primary" type="submit" disabled={loading} data-testid="reset-submit-btn">
-				{loading ? '…' : $_('profile.sendResetEmail')}
+			<button
+				class="btn-primary"
+				type="submit"
+				disabled={loading}
+				data-testid="reset-submit-btn"
+			>
+				{loading ? "…" : $_("profile.sendResetEmail")}
 			</button>
 
 			<button
 				class="btn-link back-link"
 				type="button"
-				onclick={() => onmode('auth')}
+				onclick={() => onmode("auth")}
 				data-testid="reset-back-btn"
 			>
-				{$_('profile.backToSignin')}
+				{$_("profile.backToSignin")}
 			</button>
 		</form>
 	{:else}
 		<div class="auth-head">
 			<h2 class="auth-title">
-				{$_('profile.signinTitle')}
+				{$_("profile.signinTitle")}
 			</h2>
 
 			<!--
@@ -147,8 +157,8 @@
 					bind:this={infoBtn}
 					aria-expanded={hints}
 					aria-controls="auth-hints"
-					aria-label={$_('profile.accountInfoOpen')}
-					title={$_('profile.accountInfoOpen')}
+					aria-label={$_("profile.accountInfoOpen")}
+					title={$_("profile.accountInfoOpen")}
 					onclick={() => (hints ? closeHints() : (hints = true))}
 					data-testid="auth-info-btn"
 				>
@@ -157,18 +167,23 @@
 
 				{#if hints}
 					<div class="auth-hints" id="auth-hints" data-testid="auth-info-panel">
-						<p>{$_('profile.accountInfoWhy')}</p>
-						<p>{$_('profile.accountInfoRegister')}</p>
-						<p>{$_('profile.accountInfoSignIn')}</p>
-						<p>{$_('profile.accountInfoFriends')}</p>
+						<p>{$_("profile.accountInfoWhy")}</p>
+						<p>{$_("profile.accountInfoRegister")}</p>
+						<p>{$_("profile.accountInfoSignIn")}</p>
+						<p>{$_("profile.accountInfoFriends")}</p>
 					</div>
 				{/if}
 			</div>
 		</div>
 
-
 		{#if withGoogle}
-			<button class="btn-google" type="button" onclick={ongoogle} disabled={loading} data-testid="auth-google-btn">
+			<button
+				class="btn-google"
+				type="button"
+				onclick={ongoogle}
+				disabled={loading}
+				data-testid="auth-google-btn"
+			>
 				<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
 					<path
 						fill="#4285F4"
@@ -187,9 +202,9 @@
 						d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
 					/>
 				</svg>
-				<span>{$_('profile.googleAuth')}</span>
+				<span>{$_("profile.googleAuth")}</span>
 			</button>
-			<div class="divider"><span>{$_('common.or')}</span></div>
+			<div class="divider"><span>{$_("common.or")}</span></div>
 		{/if}
 
 		<form onsubmit={handleLoginSubmit}>
@@ -211,7 +226,7 @@
 			<PasswordInput
 				id="auth-password"
 				testId="auth-password"
-				label={$_('profile.passwordPlaceholderShort')}
+				label={$_("profile.passwordPlaceholderShort")}
 				autocomplete="current-password"
 				bind:value={password}
 			/>
@@ -220,18 +235,25 @@
 			<button
 				class="btn-link reset-link"
 				type="button"
-				onclick={() => onmode('forgot')}
+				onclick={() => onmode("forgot")}
 				data-testid="auth-forgot-btn"
 			>
-				{$_('profile.forgotPasswordTitle')}
+				{$_("profile.forgotPasswordTitle")}
 			</button>
 
 			{#if error}<p class="auth-error" data-testid="auth-error">{error}</p>{/if}
-			{#if info}<p class="auth-info" data-testid="auth-info-message">{info}</p>{/if}
+			{#if info}<p class="auth-info" data-testid="auth-info-message">
+					{info}
+				</p>{/if}
 
 			<div class="auth-actions">
-				<button class="btn-primary" type="submit" disabled={loading} data-testid="auth-login-btn">
-					{loading ? '…' : $_('profile.login')}
+				<button
+					class="btn-primary"
+					type="submit"
+					disabled={loading}
+					data-testid="auth-login-btn"
+				>
+					{loading ? "…" : $_("profile.login")}
 				</button>
 				<button
 					class="btn-secondary"
@@ -240,7 +262,7 @@
 					disabled={loading}
 					data-testid="auth-register-btn"
 				>
-					{$_('profile.register')}
+					{$_("profile.register")}
 				</button>
 			</div>
 		</form>
@@ -318,7 +340,7 @@
 	}
 
 	.info-btn:hover,
-	.info-btn[aria-expanded='true'] {
+	.info-btn[aria-expanded="true"] {
 		opacity: 1;
 		background: rgba(255, 255, 255, 0.08);
 	}
@@ -432,7 +454,10 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.75rem;
-		transition: transform 0.15s, filter 0.15s, background-color 0.15s;
+		transition:
+			transform 0.15s,
+			filter 0.15s,
+			background-color 0.15s;
 		box-sizing: border-box;
 	}
 
@@ -520,7 +545,7 @@
 
 	.divider::before,
 	.divider::after {
-		content: '';
+		content: "";
 		flex: 1;
 		border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.3));
 	}
@@ -589,7 +614,10 @@
 		pointer-events: none;
 		background: var(--input-bg);
 		padding: 0 0.25rem;
-		transition: top 0.15s, transform 0.15s, color 0.15s;
+		transition:
+			top 0.15s,
+			transform 0.15s,
+			color 0.15s;
 		border-radius: 4px;
 	}
 

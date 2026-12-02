@@ -51,7 +51,10 @@ function makeStorage(overrides: Partial<Storage> = {}) {
  * `typeof window === "undefined"`. Без цієї заглушки кожен тест перевіряв би
  * рівно SSR-гілку — тобто зелень означала б «нічого не сталося».
  */
-function inBrowser(kind: "localStorage" | "sessionStorage", overrides: Partial<Storage> = {}) {
+function inBrowser(
+	kind: "localStorage" | "sessionStorage",
+	overrides: Partial<Storage> = {},
+) {
 	const { storage, data } = makeStorage(overrides);
 	vi.stubGlobal("window", { [kind]: storage });
 	vi.stubGlobal(kind, storage);
@@ -69,7 +72,11 @@ const IMPLEMENTATIONS: Array<{
 	kind: "localStorage" | "sessionStorage";
 	make: (prefix?: string) => StorageProvider;
 }> = [
-	{ name: "LocalStorageProvider", kind: "localStorage", make: (p) => new LocalStorageProvider(p) },
+	{
+		name: "LocalStorageProvider",
+		kind: "localStorage",
+		make: (p) => new LocalStorageProvider(p),
+	},
 	{
 		name: "SessionStorageProvider",
 		kind: "sessionStorage",
@@ -81,7 +88,10 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 	it("перевірка жива: заглушка справді підставляється", () => {
 		const { data } = inBrowser(kind);
 		make().setItem("canary", "1");
-		expect(data.size, "запис не дійшов до сховища — тест перевіряє SSR-гілку").toBe(1);
+		expect(
+			data.size,
+			"запис не дійшов до сховища — тест перевіряє SSR-гілку",
+		).toBe(1);
 	});
 
 	it("усі ключі отримують префікс (§ Крок 1)", () => {
@@ -91,8 +101,14 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 		provider.setItem("theme", "dark");
 		provider.setJson("settings", { a: 1 });
 
-		expect([...data.keys()].sort()).toEqual(["slovko_settings", "slovko_theme"]);
-		expect(data.get("theme"), "ключ без префікса не має існувати").toBeUndefined();
+		expect([...data.keys()].sort()).toEqual([
+			"slovko_settings",
+			"slovko_theme",
+		]);
+		expect(
+			data.get("theme"),
+			"ключ без префікса не має існувати",
+		).toBeUndefined();
 	});
 
 	it("читання й видалення теж ідуть за префіксом", () => {
@@ -108,7 +124,9 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 
 		provider.removeItem("theme");
 		expect(data.get("slovko_theme")).toBeUndefined();
-		expect(data.get("theme"), "видалення зачепило чужий сирий ключ").toBe("light");
+		expect(data.get("theme"), "видалення зачепило чужий сирий ключ").toBe(
+			"light",
+		);
 	});
 
 	/**
@@ -131,7 +149,10 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 
 		provider.clear();
 
-		expect([...data.keys()].sort(), "знищено дані сусіднього застосунку").toEqual([
+		expect(
+			[...data.keys()].sort(),
+			"знищено дані сусіднього застосунку",
+		).toEqual([
 			"cv-svelte_theme",
 			"legacy_key",
 			"mindstep_settings",
@@ -150,7 +171,9 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 
 		provider.clear();
 
-		expect([...data.keys()], "частина власних ключів пережила clear()").toEqual([]);
+		expect([...data.keys()], "частина власних ключів пережила clear()").toEqual(
+			[],
+		);
 	});
 
 	it("переповнена квота повертає false і не валить застосунок (§ Крок 1)", () => {
@@ -164,8 +187,14 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 		const provider = make();
 
 		expect(() => provider.setItem("k", "v")).not.toThrow();
-		expect(provider.setItem("k", "v"), "невдале збереження мусить повертати false").toBe(false);
-		expect(provider.setJson("k", { a: 1 }), "setJson мусить нести ту саму відмову").toBe(false);
+		expect(
+			provider.setItem("k", "v"),
+			"невдале збереження мусить повертати false",
+		).toBe(false);
+		expect(
+			provider.setJson("k", { a: 1 }),
+			"setJson мусить нести ту саму відмову",
+		).toBe(false);
 	});
 
 	it("зіпсований JSON дорівнює відсутньому, а не винятку", () => {
@@ -198,7 +227,10 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 		expect(() => provider.removeItem("theme")).not.toThrow();
 		expect(() => provider.clear()).not.toThrow();
 
-		expect(touched, "у SSR фасад не мусить торкатися сховища").not.toHaveBeenCalled();
+		expect(
+			touched,
+			"у SSR фасад не мусить торкатися сховища",
+		).not.toHaveBeenCalled();
 	});
 
 	it("власний префікс поважається — ізоляція не прошита в код", () => {
@@ -222,9 +254,14 @@ describe("префікс проєкту", () => {
 
 	it("збігається з реєстром у PROJECT-CONTEXT.md", () => {
 		const context = readFileSync("PROJECT-CONTEXT.md", "utf8");
-		const declared = /\|\s*PROJECT_PREFIX\s*\|\s*`([^`]+)`\s*\|/.exec(context)?.[1];
+		const declared = /\|\s*PROJECT_PREFIX\s*\|\s*`([^`]+)`\s*\|/.exec(
+			context,
+		)?.[1];
 
-		expect(declared, "у PROJECT-CONTEXT.md немає рядка PROJECT_PREFIX").toBeDefined();
+		expect(
+			declared,
+			"у PROJECT-CONTEXT.md немає рядка PROJECT_PREFIX",
+		).toBeDefined();
 		expect(declared).toBe(PROJECT_PREFIX);
 	});
 

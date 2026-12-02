@@ -1,10 +1,10 @@
 ﻿<script lang="ts">
-	import { playlistStore } from "$lib/controllers/PlaylistStore.svelte";
+	import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
 	import { _ } from "svelte-i18n";
 	import { Heart, Bookmark, Volume2, AlertTriangle, X } from "lucide-svelte";
-	import { speakText } from "$lib/services/speechService";
+	import { speakText } from "#lib/services/speechService.ts";
 	import { scale, fade } from "svelte/transition";
-	import { PLAYLIST_ICONS_MAP, type AppIconId } from "$lib/config/icons";
+	import { PLAYLIST_ICONS_MAP, type AppIconId } from "#lib/config/icons.ts";
 
 	interface Props {
 		wordKey: string;
@@ -91,7 +91,8 @@
 			onclick={onclose}
 			aria-label={$_("common.close")}
 			data-testid="card-context-menu-close-btn"
-		>			<X size={18} />
+		>
+			<X size={18} />
 		</button>
 	</div>
 
@@ -126,11 +127,14 @@
 
 	{#if playlistStore.customPlaylists.length > 0}
 		<div class="divider"></div>
-		<div class="submenu-label" data-testid="context-menu-playlists-title">{$_("playlists.addToPlaylist")}</div>
+		<div class="submenu-label" data-testid="context-menu-playlists-title">
+			{$_("playlists.addToPlaylist")}
+		</div>
 		{#each playlistStore.customPlaylists as p (p.id)}
-			{@const Icon = PLAYLIST_ICONS_MAP[(p.icon as AppIconId) || "Bookmark"] || Bookmark}
-			<button 
-				onclick={() => addToPlaylist(p.id)} 
+			{@const Icon =
+				PLAYLIST_ICONS_MAP[(p.icon as AppIconId) || "Bookmark"] || Bookmark}
+			<button
+				onclick={() => addToPlaylist(p.id)}
 				class="custom-playlist-btn"
 				data-testid="context-menu-playlist-{p.id}"
 			>

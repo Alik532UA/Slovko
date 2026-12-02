@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { _ } from "svelte-i18n";
-	import type { TenseForm } from "$lib/types/index";
+	import type { TenseForm } from "#lib/types/index.ts";
 	import { Plus, Minus, HelpCircle, Layers, LayoutGrid } from "lucide-svelte";
 	import SegmentedControl from "../../ui/SegmentedControl.svelte";
 
@@ -23,7 +23,7 @@
 	const FORMS: { id: TenseForm; label: string; icon: typeof Plus }[] = [
 		{ id: "aff", label: "tenses.forms.aff", icon: Plus },
 		{ id: "neg", label: "tenses.forms.neg", icon: Minus },
-		{ id: "ques", label: "tenses.forms.ques", icon: HelpCircle }
+		{ id: "ques", label: "tenses.forms.ques", icon: HelpCircle },
 	];
 </script>
 
@@ -34,17 +34,17 @@
 			<span class="header-icon"><LayoutGrid size={16} /></span>
 			<span class="section-label">{$_("tenses.filterQuantity")}</span>
 		</div>
-		<SegmentedControl 
+		<SegmentedControl
 			options={[
-				{ id: '1', label: 'tenses.qty1', testId: 'tense-qty-1' },
-				{ id: '3', label: 'tenses.qty3', testId: 'tense-qty-3' },
+				{ id: "1", label: "tenses.qty1", testId: "tense-qty-1" },
+				{ id: "3", label: "tenses.qty3", testId: "tense-qty-3" },
 				{
 					id: "many",
 					label: "tenses.qtyMany",
 					testId: "tense-qty-many",
 					disabled: !allowMany,
 					title: allowMany ? undefined : "tenses.underConstruction",
-				}
+				},
 			]}
 			value={quantity}
 			onchange={(id) => onChangeQuantity(id as "1" | "3" | "many")}
@@ -222,7 +222,7 @@
 		.forms-grid {
 			grid-template-columns: 1fr;
 		}
-		
+
 		.modern-form-card {
 			flex-direction: row;
 			justify-content: flex-start;
@@ -238,7 +238,7 @@
 			font-size: 0.95rem;
 			text-align: left;
 		}
-		
+
 		.card-icon-box {
 			width: 34px;
 			height: 34px;

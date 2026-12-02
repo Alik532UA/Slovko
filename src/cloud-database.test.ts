@@ -17,7 +17,13 @@ import { join } from "node:path";
  * дозволу, який забули звузити.
  */
 
-const IGNORED_DIRS = new Set(["node_modules", ".svelte-kit", "build", "dist", ".temp"]);
+const IGNORED_DIRS = new Set([
+	"node_modules",
+	".svelte-kit",
+	"build",
+	"dist",
+	".temp",
+]);
 
 function walk(dir: string, out: string[] = []): string[] {
 	for (const entry of readdirSync(dir)) {
@@ -32,8 +38,13 @@ function walk(dir: string, out: string[] = []): string[] {
 const sources = walk("src").filter((f) => /\.(ts|svelte)$/.test(f));
 const firestoreRules = readFileSync("firestore.rules", "utf8");
 /** Коментарі не рахуються: у них `if true` цитують саме як опис дефекту. */
-const rulesCode = firestoreRules.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-const databaseRules = readFileSync("database.rules.json", "utf8").replace(/^\s*\/\/.*$/gm, "");
+const rulesCode = firestoreRules
+	.replace(/\/\*[\s\S]*?\*\//g, "")
+	.replace(/\/\/.*$/gm, "");
+const databaseRules = readFileSync("database.rules.json", "utf8").replace(
+	/^\s*\/\/.*$/gm,
+	"",
+);
 
 describe("хмарна база", () => {
 	it("знаходить джерела — перевірка жива", () => {
@@ -60,14 +71,18 @@ describe("хмарна база", () => {
 		 * відкритими правилами, і гейт зеленіє на правилах, яких не читав.
 		 * Знайдено прогоном у сусідньому проєкті 2026-08-18.
 		 */
-		expect(script, "без --project гейт перевіряє не ті правила").toMatch(/--project\s+\S+/);
+		expect(script, "без --project гейт перевіряє не ті правила").toMatch(
+			/--project\s+\S+/,
+		);
 		expect(existsSync("scripts/check-rules.mjs")).toBe(true);
 	});
 
 	it("гейт правил стоїть у CI (§ 3.4)", () => {
 		const workflow = readFileSync(".github/workflows/deploy.yml", "utf8");
 		expect(workflow, "джоба з check:rules немає").toMatch(/check:rules/);
-		expect(workflow, "емулятору потрібна Java, кроку setup-java немає").toMatch(/setup-java/);
+		expect(workflow, "емулятору потрібна Java, кроку setup-java немає").toMatch(
+			/setup-java/,
+		);
 	});
 
 	/*
@@ -125,15 +140,23 @@ describe("хмарна база", () => {
 		const script = readFileSync("scripts/check-rules.mjs", "utf8");
 		const positives = [...script.matchAll(/allowed:\s*true/g)].length;
 		const negatives = [...script.matchAll(/allowed:\s*false/g)].length;
-		expect(positives, "немає випадків «застосунок мусить це вміти»").toBeGreaterThan(0);
-		expect(negatives, "немає випадків «сторонній не мусить цього могти»").toBeGreaterThan(0);
+		expect(
+			positives,
+			"немає випадків «застосунок мусить це вміти»",
+		).toBeGreaterThan(0);
+		expect(
+			negatives,
+			"немає випадків «сторонній не мусить цього могти»",
+		).toBeGreaterThan(0);
 	});
 
 	it("у правилах немає безумовного дозволу (§ 1.3)", () => {
 		// У цьому проєкті публічних даних немає взагалі: усе, що читається,
 		// читається авторизованим. Тому винятків тут теж немає — і поява
 		// будь-якого `if true` мусить впасти.
-		const open = [...rulesCode.matchAll(/allow\s+[a-z, ]+:\s*if\s+true\s*;/g)].map((m) => m[0]);
+		const open = [
+			...rulesCode.matchAll(/allow\s+[a-z, ]+:\s*if\s+true\s*;/g),
+		].map((m) => m[0]);
 		expect(open, `безумовний дозвіл:\n${open.join("\n")}`).toEqual([]);
 	});
 
@@ -144,7 +167,11 @@ describe("хмарна база", () => {
 	});
 
 	it("RTDB не має безумовного дозволу (§ 1.3)", () => {
-		const open = [...databaseRules.matchAll(/"\.(?:read|write)"\s*:\s*(?:true|"true")\s*[,}]/g)];
+		const open = [
+			...databaseRules.matchAll(
+				/"\.(?:read|write)"\s*:\s*(?:true|"true")\s*[,}]/g,
+			),
+		];
 		expect(
 			open.map((m) => m[0]),
 			"відкрита гілка в RTDB",
@@ -153,7 +180,12 @@ describe("хмарна база", () => {
 
 	it("особисті дані читає лише власник (§ 4)", () => {
 		// Прогрес, історія, плейлісти й шарди слів — усе через `isOwner`.
-		for (const path of ["/users/{uid}", "/history/{day}", "/playlists_v2/{playlistId}", "/words/{shard}"]) {
+		for (const path of [
+			"/users/{uid}",
+			"/history/{day}",
+			"/playlists_v2/{playlistId}",
+			"/words/{shard}",
+		]) {
 			const block = rulesCode.slice(rulesCode.indexOf(`match ${path}`));
 			expect(block.slice(0, 200), `${path} без isOwner`).toMatch(/isOwner\(/);
 		}
@@ -209,7 +241,10 @@ describe("хмарна база", () => {
 				offenders.push(`${file}: ${line.trim()}`);
 			}
 		}
-		expect(offenders, `відкрита пошта в профілі:\n${offenders.join("\n")}`).toEqual([]);
+		expect(
+			offenders,
+			`відкрита пошта в профілі:\n${offenders.join("\n")}`,
+		).toEqual([]);
 	});
 
 	it("кожен запит колекції має limit() (§ 7.1)", () => {
@@ -242,8 +277,14 @@ describe("хмарна база", () => {
 			for (const body of queryBodies(readFileSync(file, "utf8"))) {
 				// Запит поверх іншого (`query(q, …)`) успадковує межу зовнішнього.
 				const isDerived = /^\s*q\s*,/.test(body);
-				if (!/\blimit(?:ToLast)?\s*\(/.test(body) && !isDerived && !/unbounded-query/.test(body)) {
-					bad.push(`${file}: query(${body.slice(0, 60).replace(/\s+/g, " ")}…)`);
+				if (
+					!/\blimit(?:ToLast)?\s*\(/.test(body) &&
+					!isDerived &&
+					!/unbounded-query/.test(body)
+				) {
+					bad.push(
+						`${file}: query(${body.slice(0, 60).replace(/\s+/g, " ")}…)`,
+					);
 				}
 			}
 		}
@@ -260,7 +301,9 @@ describe("хмарна база", () => {
 		 * ключів, щоб узагалі зібратися.
 		 */
 		const bad = sources.filter((file) =>
-			/^(?:(?:const|let|var)\s+\w+\s*=\s*)?initializeApp\s*\(/m.test(readFileSync(file, "utf8")),
+			/^(?:(?:const|let|var)\s+\w+\s*=\s*)?initializeApp\s*\(/m.test(
+				readFileSync(file, "utf8"),
+			),
 		);
 		expect(bad, `initializeApp у тілі модуля:\n${bad.join("\n")}`).toEqual([]);
 	});
@@ -294,10 +337,16 @@ describe("хмарна база", () => {
 			});
 
 		const unexpected = offenders.filter((file) => !KNOWN_DEBT.includes(file));
-		expect(unexpected, `новий Firebase у реактивному модулі:\n${unexpected.join("\n")}`).toEqual([]);
+		expect(
+			unexpected,
+			`новий Firebase у реактивному модулі:\n${unexpected.join("\n")}`,
+		).toEqual([]);
 
 		const fixed = KNOWN_DEBT.filter((file) => !offenders.includes(file));
-		expect(fixed, `борг закрито — прибрати зі списку:\n${fixed.join("\n")}`).toEqual([]);
+		expect(
+			fixed,
+			`борг закрито — прибрати зі списку:\n${fixed.join("\n")}`,
+		).toEqual([]);
 	});
 
 	it("файл індексів прив’язаний і існує (§ 2.4)", () => {
@@ -312,10 +361,12 @@ describe("хмарна база", () => {
 		const indexes = config.firestore?.indexes;
 		expect(indexes, "firebase.json не вказує firestore.indexes").toBeTruthy();
 		expect(existsSync(indexes), `${indexes} немає`).toBe(true);
-		expect(JSON.parse(readFileSync(indexes, "utf8")).indexes).toBeInstanceOf(Array);
+		expect(JSON.parse(readFileSync(indexes, "utf8")).indexes).toBeInstanceOf(
+			Array,
+		);
 	});
 
-	it("кожен orderByChild має \".indexOn\" на своїй гілці (§ 7.4)", () => {
+	it('кожен orderByChild має ".indexOn" на своїй гілці (§ 7.4)', () => {
 		/*
 		 * RTDB не відмовляє без індексу — вона віддає ГІЛКУ ЦІЛКОМ і сортує на
 		 * клієнті, лишивши попередження в консолі браузера, якого в продакшні не
@@ -349,24 +400,41 @@ describe("хмарна база", () => {
 		const validates = [...databaseRules.matchAll(/"\.validate"/g)].length;
 		expect(validates, "форма записів ніде не перевіряється").toBeGreaterThan(0);
 		const others = [
-			...databaseRules.matchAll(/"\$other"\s*:\s*\{\s*"\.validate"\s*:\s*false/g),
+			...databaseRules.matchAll(
+				/"\$other"\s*:\s*\{\s*"\.validate"\s*:\s*false/g,
+			),
 		].length;
 		// По одному на кожен вузол із відомою формою: status, discovery, signals.
-		expect(others, "вузли з відомою формою не закриті \"$other\"").toBeGreaterThanOrEqual(3);
+		expect(
+			others,
+			'вузли з відомою формою не закриті "$other"',
+		).toBeGreaterThanOrEqual(3);
 	});
 
 	it("імена полів у правилах збігаються з кодом (§ 4.6)", () => {
 		// Пряма перевірка на той самий клас дефекту: не «є $other», а «названі поля
 		// справді ті». Обидва імені колись розходилися, і гейт цього не бачив, бо
 		// писав ту саму форму, що й правила.
-		const presence = readFileSync("src/lib/services/firebase/presenceRtdb.ts", "utf8");
-		expect(presence, "код пише lastChanged").toMatch(/lastChanged:\s*serverTimestamp\(\)/);
-		expect(databaseRules, "правила мусять валідувати саме lastChanged").toMatch(/"lastChanged"/);
-		expect(databaseRules, "старе імʼя last_changed не має лишитися").not.toMatch(/"last_changed"/);
+		const presence = readFileSync(
+			"src/lib/services/firebase/presenceRtdb.ts",
+			"utf8",
+		);
+		expect(presence, "код пише lastChanged").toMatch(
+			/lastChanged:\s*serverTimestamp\(\)/,
+		);
+		expect(databaseRules, "правила мусять валідувати саме lastChanged").toMatch(
+			/"lastChanged"/,
+		);
+		expect(
+			databaseRules,
+			"старе імʼя last_changed не має лишитися",
+		).not.toMatch(/"last_changed"/);
 
 		// Скорочений запис властивості в тілі `set()`: поле називається `fromUid`.
 		expect(presence, "код пише fromUid").toMatch(/^		fromUid,$/m);
-		expect(databaseRules, "правила мусять валідувати саме fromUid").toMatch(/"fromUid"/);
+		expect(databaseRules, "правила мусять валідувати саме fromUid").toMatch(
+			/"fromUid"/,
+		);
 	});
 
 	it("обсяг чужого запису обмежений формою ключа (§ 12.1)", () => {
@@ -376,7 +444,10 @@ describe("хмарна база", () => {
 		 * {from}` дає один слот на відправника, `signals/{to}/{autoId}` — скільки
 		 * завгодно.
 		 */
-		const rtdbLayer = readFileSync("src/lib/services/firebase/presenceRtdb.ts", "utf8");
+		const rtdbLayer = readFileSync(
+			"src/lib/services/firebase/presenceRtdb.ts",
+			"utf8",
+		);
 		expect(rtdbLayer, "ключ сигналу мусить бути uid відправника").toMatch(
 			/signals\/\$\{targetUid\}\/\$\{fromUid\}/,
 		);
@@ -418,18 +489,28 @@ describe("хмарна база", () => {
 			)) {
 				paths.add(match[1]);
 			}
-			for (const match of text.matchAll(/\bref\s*\(\s*[^,)]+,\s*[`'"]\/?([a-z_][\w-]*)/gi)) {
+			for (const match of text.matchAll(
+				/\bref\s*\(\s*[^,)]+,\s*[`'"]\/?([a-z_][\w-]*)/gi,
+			)) {
 				paths.add(match[1]);
 			}
 			// Колекція, зібрана з префікса (`dev_feedback` / `feedback_anonymous`),
 			// у виклик літералом не потрапляє — її треба ловити окремо.
-			for (const match of text.matchAll(/["'`](feedback(?:_anonymous)?)["'`]/g)) {
+			for (const match of text.matchAll(
+				/["'`](feedback(?:_anonymous)?)["'`]/g,
+			)) {
 				paths.add(match[1]);
 			}
 		}
-		expect(paths.size, "шляхів до бази не знайдено — перевірка мертва").toBeGreaterThan(0);
+		expect(
+			paths.size,
+			"шляхів до бази не знайдено — перевірка мертва",
+		).toBeGreaterThan(0);
 		const uncovered = [...paths].filter((path) => !gate.includes(path));
-		expect(uncovered, `шлях без випадку в гейті:\n${uncovered.join("\n")}`).toEqual([]);
+		expect(
+			uncovered,
+			`шлях без випадку в гейті:\n${uncovered.join("\n")}`,
+		).toEqual([]);
 	});
 
 	/**
@@ -445,7 +526,10 @@ describe("хмарна база", () => {
 	 * `EraseService` тепер валить прогін, а не тихо переживає видалення акаунта.
 	 */
 	it("видалення акаунта прибирає кожну підколекцію користувача", () => {
-		const erase = readFileSync("src/lib/services/firebase/EraseService.ts", "utf8");
+		const erase = readFileSync(
+			"src/lib/services/firebase/EraseService.ts",
+			"utf8",
+		);
 
 		/*
 		 * Блок `users/{uid}` вирізається ДВОМА МІТКАМИ, а не регуляркою через увесь
@@ -455,18 +539,27 @@ describe("хмарна база", () => {
 		 */
 		const start = rulesCode.indexOf("match /users/{uid}");
 		const end = rulesCode.indexOf("match /profiles/{uid}");
-		expect(start, "блок правил users/{uid} не знайдено — перевірка мертва").toBeGreaterThan(-1);
-		expect(end, "мітка кінця блоку зникла — перевірка осліпла").toBeGreaterThan(start);
+		expect(
+			start,
+			"блок правил users/{uid} не знайдено — перевірка мертва",
+		).toBeGreaterThan(-1);
+		expect(end, "мітка кінця блоку зникла — перевірка осліпла").toBeGreaterThan(
+			start,
+		);
 
 		const subcollections = [
-			...rulesCode.slice(start, end).matchAll(/match\s+\/([a-z_][\w-]*)\/\{/gi)
+			...rulesCode.slice(start, end).matchAll(/match\s+\/([a-z_][\w-]*)\/\{/gi),
 		].map((m) => m[1]);
-		expect(subcollections.length, "підколекцій не знайдено — перевірка мертва").toBeGreaterThan(3);
+		expect(
+			subcollections.length,
+			"підколекцій не знайдено — перевірка мертва",
+		).toBeGreaterThan(3);
 
 		const forgotten = subcollections.filter((name) => !erase.includes(name));
-		expect(forgotten, `підколекція переживе видалення акаунта: ${forgotten.join(", ")}`).toEqual(
-			[]
-		);
+		expect(
+			forgotten,
+			`підколекція переживе видалення акаунта: ${forgotten.join(", ")}`,
+		).toEqual([]);
 
 		// Головні документи теж мусять зникати — інакше перевірка вище зеленіла б
 		// на сервісі, що прибирає лише підколекції.
@@ -477,7 +570,10 @@ describe("хмарна база", () => {
 	it("прогрес по словах не лежить полем головного документа (§ 6.2)", () => {
 		// Мапа росла з кожним вивченим словом і впиралася б у межу 1 МіБ.
 		// Тепер вона живе шардами в підколекції `words`.
-		const sync = readFileSync("src/lib/services/firebase/SyncService.svelte.ts", "utf8");
+		const sync = readFileSync(
+			"src/lib/services/firebase/SyncService.svelte.ts",
+			"utf8",
+		);
 		expect(sync, "слова мусять іти в шарди").toMatch(/splitIntoShards/);
 		expect(sync, "стара мапа мусить видалятися з головного документа").toMatch(
 			/progress:\s*\{\s*words:\s*deleteField\(\)/,
@@ -485,8 +581,13 @@ describe("хмарна база", () => {
 	});
 
 	it("композитні запити profiles мають індекси в firestore.indexes.json", () => {
-		const indexes = JSON.parse(readFileSync("firestore.indexes.json", "utf8")) as {
-			indexes?: Array<{ collectionGroup: string; fields: Array<{ fieldPath: string }> }>;
+		const indexes = JSON.parse(
+			readFileSync("firestore.indexes.json", "utf8"),
+		) as {
+			indexes?: Array<{
+				collectionGroup: string;
+				fields: Array<{ fieldPath: string }>;
+			}>;
 		};
 		const profileIndexSets = (indexes.indexes ?? [])
 			.filter((entry) => entry.collectionGroup === "profiles")
@@ -494,13 +595,16 @@ describe("хмарна база", () => {
 
 		expect(
 			profileIndexSets.some(
-				(fields) => fields.has("searchableEmailHash") && fields.has("privacy.showInSearch"),
+				(fields) =>
+					fields.has("searchableEmailHash") &&
+					fields.has("privacy.showInSearch"),
 			),
 			"firestore.indexes.json бракує композитного індексу searchableEmailHash + privacy.showInSearch",
 		).toBe(true);
 		expect(
 			profileIndexSets.some(
-				(fields) => fields.has("displayNameLower") && fields.has("privacy.showInSearch"),
+				(fields) =>
+					fields.has("displayNameLower") && fields.has("privacy.showInSearch"),
 			),
 			"firestore.indexes.json бракує композитного індексу displayNameLower + privacy.showInSearch",
 		).toBe(true);

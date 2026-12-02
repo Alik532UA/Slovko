@@ -1,20 +1,20 @@
 ﻿<script lang="ts">
-	import { logService } from "$lib/services/logService.svelte";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import { _ } from "svelte-i18n";
-	import { playlistStore } from "$lib/controllers/PlaylistStore.svelte";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import { gameDataService } from "$lib/services/gameDataService";
+	import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import { gameDataService } from "#lib/services/gameDataService.ts";
 	import type {
 		PlaylistId,
 		WordKey,
 		CustomWord,
 		TranslationDictionary,
-	} from "$lib/types/index";
-	import { THEME_COLORS } from "$lib/config/colors";
+	} from "#lib/types/index.ts";
+	import { THEME_COLORS } from "#lib/config/colors.ts";
 	import { slide } from "svelte/transition";
 	import { untrack } from "svelte";
 	import BaseModal from "../ui/BaseModal.svelte";
-	import { APP_ICONS } from "$lib/config/icons";
+	import { APP_ICONS } from "#lib/config/icons.ts";
 
 	interface Props {
 		playlistId?: PlaylistId; // If null, we are creating new
@@ -233,7 +233,10 @@
 				>
 					<div class="picker-group">
 						<h3>{$_("playlists.color")}</h3>
-						<div class="color-grid" data-testid="playlist-color-picker-fieldset">
+						<div
+							class="color-grid"
+							data-testid="playlist-color-picker-fieldset"
+						>
 							{#each THEME_COLORS as c (c)}
 								<button
 									class="color-btn"
@@ -291,10 +294,7 @@
 									<div class="word-pill" data-testid="word-left-item-{word}">
 										{word}
 									</div>
-									<div
-										class="word-pill"
-										data-testid="word-right-item-{word}"
-									>
+									<div class="word-pill" data-testid="word-right-item-{word}">
 										{translations[word] || "..."}
 									</div>
 								{:else}

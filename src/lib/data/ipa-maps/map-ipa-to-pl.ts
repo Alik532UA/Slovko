@@ -30,7 +30,7 @@ export const IPA_TO_PL: Record<string, string> = {
 	ə: "e", // Neutral vowel
 	ø: "e", // German ö
 	y: "i", // German ü
-	
+
 	// Complex Consonants
 	ʃ: "sz",
 	ʒ: "ż",

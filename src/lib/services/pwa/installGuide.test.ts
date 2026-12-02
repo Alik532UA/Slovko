@@ -32,7 +32,8 @@ const UA = {
 		"Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/129.0.6668.46 Mobile/15E148 Safari/604.1",
 	androidChrome:
 		"Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36",
-	androidFirefox: "Mozilla/5.0 (Android 14; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0",
+	androidFirefox:
+		"Mozilla/5.0 (Android 14; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0",
 	androidEdge:
 		"Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36 EdgA/129.0.2792.84",
 	samsung:
@@ -45,8 +46,10 @@ const UA = {
 		"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36 Edg/129.0.0.0",
 	macChrome:
 		"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
-	windowsFirefox: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0",
-	macFirefox: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.7; rv:131.0) Gecko/20100101 Firefox/131.0",
+	windowsFirefox:
+		"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0",
+	macFirefox:
+		"Mozilla/5.0 (Macintosh; Intel Mac OS X 14.7; rv:131.0) Gecko/20100101 Firefox/131.0",
 	instagram:
 		"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.25.108 (iPhone15,2; iOS 18_0; uk_UA; uk)",
 	facebookAndroid:
@@ -86,8 +89,15 @@ describe("яка інструкція", () => {
 	}
 
 	it("кнопка «для комп'ютера» — лише в інструкціях комп'ютера", () => {
-		const desktop = (Object.keys(GUIDES) as Guide[]).filter((guide) => !isMobileGuide(guide));
-		expect(desktop.sort()).toEqual(["desktop", "edge", "firefox-desktop", "mac-safari"]);
+		const desktop = (Object.keys(GUIDES) as Guide[]).filter(
+			(guide) => !isMobileGuide(guide),
+		);
+		expect(desktop.sort()).toEqual([
+			"desktop",
+			"edge",
+			"firefox-desktop",
+			"mac-safari",
+		]);
 	});
 });
 
@@ -106,7 +116,12 @@ describe("інструкції", () => {
 	});
 
 	it("останній крок кожної інструкції встановлення — «відкривайте значком»", () => {
-		const OPEN = ["pwa.step.openHome", "pwa.step.openHomeAndroid", "pwa.step.openApp", "pwa.step.openDock"];
+		const OPEN = [
+			"pwa.step.openHome",
+			"pwa.step.openHomeAndroid",
+			"pwa.step.openApp",
+			"pwa.step.openDock",
+		];
 		for (const [guide, text] of Object.entries(GUIDES)) {
 			if (guide === "in-app") continue; // тут не встановлюють, а ведуть у браузер
 			expect(OPEN, guide).toContain(text.steps.at(-1)?.text);
@@ -115,7 +130,9 @@ describe("інструкції", () => {
 
 	it("Chrome на iPhone — із попередженням про меню «три крапки»", () => {
 		expect(GUIDES["ios-chrome"].warning).toBe("pwa.warning.iosChrome");
-		const withWarning = Object.entries(GUIDES).filter(([, text]) => text.warning);
+		const withWarning = Object.entries(GUIDES).filter(
+			([, text]) => text.warning,
+		);
 		expect(withWarning.map(([guide]) => guide)).toEqual(["ios-chrome"]);
 	});
 
@@ -125,12 +142,17 @@ describe("інструкції", () => {
 	});
 
 	it("Edge на Android — меню з трьох ліній і «Додати на телефон», а не три крапки Chrome", () => {
-		expect(GUIDES["android-edge"].steps.map((step) => [step.text, step.icon])).toEqual([
+		expect(
+			GUIDES["android-edge"].steps.map((step) => [step.text, step.icon]),
+		).toEqual([
 			["pwa.step.edgeMenu", "menu"],
 			["pwa.step.edgeAddToPhone", "add"],
 			["pwa.step.openHomeAndroid", "phone"],
 		]);
-		expect(GUIDES.android.steps[0]).toEqual({ text: "pwa.step.dots", icon: "dots" });
+		expect(GUIDES.android.steps[0]).toEqual({
+			text: "pwa.step.dots",
+			icon: "dots",
+		});
 	});
 
 	it("iPad — кнопка «Поділитися» вгорі, а не внизу, як на iPhone", () => {
@@ -146,13 +168,20 @@ const LANGUAGES = ["uk", "en", "de", "nl", "pl", "el", "crh"] as const;
 const dictionaries = Object.fromEntries(
 	LANGUAGES.map((lang) => [
 		lang,
-		JSON.parse(readFileSync(`src/lib/i18n/translations/${lang}.json`, "utf8")) as Record<string, unknown>,
+		JSON.parse(
+			readFileSync(`src/lib/i18n/translations/${lang}.json`, "utf8"),
+		) as Record<string, unknown>,
 	]),
 );
 
 /** Значення за крапковим ключем, як його бачить `$_()`. */
 function lookup(lang: string, key: string): unknown {
-	return key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], dictionaries[lang]);
+	return key
+		.split(".")
+		.reduce<unknown>(
+			(node, part) => (node as Record<string, unknown> | undefined)?.[part],
+			dictionaries[lang],
+		);
 }
 
 /** Усі ключі, які читають інструкції, — те, що `InstallGuide` передає в `$_()`. */
@@ -172,10 +201,12 @@ describe("тексти інструкцій у семи мовах", () => {
 		// Ключі читає `$_(змінна)`, а не літерал, тож гейт покриття локалізації їх не бачить:
 		// відсутній ключ `svelte-i18n` показав би САМИМ ІДЕНТИФІКАТОРОМ.
 		const absent = LANGUAGES.flatMap((lang) =>
-			guideKeys.filter((key) => {
-				const value = lookup(lang, key);
-				return typeof value !== "string" || value.trim() === "";
-			}).map((key) => `${lang}: ${key}`),
+			guideKeys
+				.filter((key) => {
+					const value = lookup(lang, key);
+					return typeof value !== "string" || value.trim() === "";
+				})
+				.map((key) => `${lang}: ${key}`),
 		);
 		expect(absent).toEqual([]);
 	});
@@ -183,7 +214,11 @@ describe("тексти інструкцій у семи мовах", () => {
 	it("зайвих ключів у гілках інструкцій немає", () => {
 		const groups = ["title", "note", "step", "warning"];
 		const inDictionary = groups
-			.flatMap((group) => Object.keys((lookup("uk", `pwa.${group}`) as Record<string, string>) ?? {}).map((key) => `pwa.${group}.${key}`))
+			.flatMap((group) =>
+				Object.keys(
+					(lookup("uk", `pwa.${group}`) as Record<string, string>) ?? {},
+				).map((key) => `pwa.${group}.${key}`),
+			)
 			.sort();
 		expect(inDictionary).toEqual(guideKeys);
 	});
@@ -193,13 +228,22 @@ describe("тексти інструкцій у семи мовах", () => {
 	 * створити ярлик» (Chrome 149–150 перейменовує його поступово — стара назва в дужках).
 	 */
 	it("назва пункту Chrome на Android — нова, а стара в дужках", () => {
-		expect(lookup("uk", "pwa.step.addHomeAndroid")).toMatch(/^Виберіть «Установити й створити ярлик» \(.*«Додати на головний екран»\)$/);
-		expect(lookup("en", "pwa.step.addHomeAndroid")).toMatch(/^Select 'Install and create shortcut' \(.*'Add to Home screen'\)$/);
-		expect(lookup("uk", "pwa.step.edgeAddToPhone")).toBe("Виберіть «Додати на телефон»");
+		expect(lookup("uk", "pwa.step.addHomeAndroid")).toMatch(
+			/^Виберіть «Установити й створити ярлик» \(.*«Додати на головний екран»\)$/,
+		);
+		expect(lookup("en", "pwa.step.addHomeAndroid")).toMatch(
+			/^Select 'Install and create shortcut' \(.*'Add to Home screen'\)$/,
+		);
+		expect(lookup("uk", "pwa.step.edgeAddToPhone")).toBe(
+			"Виберіть «Додати на телефон»",
+		);
 	});
 
 	it("крок «знову натисніть» бере підпис кнопки параметром у кожній мові", () => {
-		const without = LANGUAGES.filter((lang) => !String(lookup(lang, "pwa.step.inAppAgain")).includes("{button}"));
+		const without = LANGUAGES.filter(
+			(lang) =>
+				!String(lookup(lang, "pwa.step.inAppAgain")).includes("{button}"),
+		);
 		expect(without).toEqual([]);
 	});
 
@@ -209,7 +253,9 @@ describe("тексти інструкцій у семи мовах", () => {
 	 */
 	it("жоден текст не екранує параметр апострофом", () => {
 		const escaped = LANGUAGES.flatMap((lang) =>
-			guideKeys.filter((key) => /'\{/.test(String(lookup(lang, key)))).map((key) => `${lang}: ${key}`),
+			guideKeys
+				.filter((key) => /'\{/.test(String(lookup(lang, key))))
+				.map((key) => `${lang}: ${key}`),
 		);
 		expect(escaped).toEqual([]);
 	});

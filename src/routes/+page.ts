@@ -1,5 +1,5 @@
-﻿import { gameOrchestrator } from "$lib/services/gameOrchestrator";
-import { errorHandler } from "$lib/services/errorHandler";
+﻿import { gameOrchestrator } from "#lib/services/gameOrchestrator.ts";
+import { errorHandler } from "#lib/services/errorHandler.ts";
 import type { PageLoad } from "./$types";
 
 // Вимикаємо SSR, оскільки гра залежить від localStorage та клієнтської логіки

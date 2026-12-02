@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 
 /**
  * SERVICE WORKER НЕ ЗАБИРАЄ КЕРУВАННЯ У ВІДКРИТОЇ СТОРІНКИ.
@@ -29,49 +29,61 @@ import { readFileSync } from 'node:fs';
  * назвати саме його.
  */
 
-const SW = readFileSync('src/service-worker.js', 'utf8');
-const LAYOUT = readFileSync('src/routes/+layout.svelte', 'utf8');
-const VERSION_SERVICE = readFileSync('src/lib/services/versionService.ts', 'utf8');
+const SW = readFileSync("src/service-worker.js", "utf8");
+const LAYOUT = readFileSync("src/routes/+layout.svelte", "utf8");
+const VERSION_SERVICE = readFileSync(
+	"src/lib/services/versionService.ts",
+	"utf8",
+);
 
 /** Текст без коментарів: у них ці виклики згадуються як опис дефекту. */
-const code = SW.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
+const code = SW.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/.*$/gm, " ");
 
-describe('service worker: оновлення застосовує людина, а не SW', () => {
-	it('перевірка жива: файл SW прочитано, і в ньому є обробники', () => {
-		expect(SW.length, 'файл SW порожній — перевіряти нема що').toBeGreaterThan(500);
-		expect(code, 'у SW немає обробника install — сканер дивиться не туди').toContain('"install"');
-		expect(code).toContain('"activate"');
-		expect(code, 'коментарі не вирізано — перевірки нижче ловили б документацію').not.toContain(
-			'НЕ ЗАБИРАЄ'
+describe("service worker: оновлення застосовує людина, а не SW", () => {
+	it("перевірка жива: файл SW прочитано, і в ньому є обробники", () => {
+		expect(SW.length, "файл SW порожній — перевіряти нема що").toBeGreaterThan(
+			500,
 		);
+		expect(
+			code,
+			"у SW немає обробника install — сканер дивиться не туди",
+		).toContain('"install"');
+		expect(code).toContain('"activate"');
+		expect(
+			code,
+			"коментарі не вирізано — перевірки нижче ловили б документацію",
+		).not.toContain("НЕ ЗАБИРАЄ");
 	});
 
-	it('SW не активується сам і не перебирає керування сторінкою', () => {
-		const seized = ['skipWaiting', 'clients.claim'].filter((call) => code.includes(call));
+	it("SW не активується сам і не перебирає керування сторінкою", () => {
+		const seized = ["skipWaiting", "clients.claim"].filter((call) =>
+			code.includes(call),
+		);
 
 		expect(
 			seized,
-			'негайна активація видаляє кеш збірки, з якої ЩЕ ПРАЦЮЄ відкрита ' +
-				'сторінка, і її наступний динамічний імпорт падає з 503. Оновлення ' +
-				'застосовує applyUpdate() після банера — SW має чекати: ' +
-				seized.join(', ')
+			"негайна активація видаляє кеш збірки, з якої ЩЕ ПРАЦЮЄ відкрита " +
+				"сторінка, і її наступний динамічний імпорт падає з 503. Оновлення " +
+				"застосовує applyUpdate() після банера — SW має чекати: " +
+				seized.join(", "),
 		).toEqual([]);
 	});
 
-	it('кешування при встановленні не атомарне', () => {
+	it("кешування при встановленні не атомарне", () => {
 		// `addAll` відкидає весь виклик через один недоступний файл: `install`
 		// падає, стан `installed` не настає, банер не з'являється — і людина
 		// лишається на старій збірці без жодного повідомлення.
 		expect(
-			code.includes('addAll'),
-			'cache.addAll атомарний: один файл зі ста блокує оновлення цілком'
+			code.includes("addAll"),
+			"cache.addAll атомарний: один файл зі ста блокує оновлення цілком",
 		).toBe(false);
-		expect(code, 'кешування по одному файлу зникло — install знову атомарний').toContain(
-			'allSettled'
-		);
+		expect(
+			code,
+			"кешування по одному файлу зникло — install знову атомарний",
+		).toContain("allSettled");
 	});
 
-	it('у кеш застосунку не потрапляє чуже походження', () => {
+	it("у кеш застосунку не потрапляє чуже походження", () => {
 		/*
 		 * Доти в гілці успіху стояло `response.type === 'basic' || 'cors'`,
 		 * тобто в наш кеш клалася будь-яка успішна крос-origin відповідь на
@@ -85,21 +97,24 @@ describe('service worker: оновлення застосовує людина, 
 		 * `no-cors`-відповіді, перша без другої — розсипалася б від першого ж
 		 * послаблення умови.
 		 */
-		expect(code, 'межі «наше / чуже» немає — воркер обробляє будь-який origin').toContain(
-			'isOwnUrl',
-		);
 		expect(
-			code.indexOf('isOwnUrl(url)') < code.indexOf('respondWith'),
-			'межа стоїть ПІСЛЯ respondWith: чуже вже потрапило в обробник',
+			code,
+			"межі «наше / чуже» немає — воркер обробляє будь-який origin",
+		).toContain("isOwnUrl");
+		expect(
+			code.indexOf("isOwnUrl(url)") < code.indexOf("respondWith"),
+			"межа стоїть ПІСЛЯ respondWith: чуже вже потрапило в обробник",
 		).toBe(true);
 		expect(
 			code.includes("'cors'") || code.includes('"cors"'),
 			'у кеш знову кладуть крос-origin відповіді (response.type === "cors")',
 		).toBe(false);
-		expect(code, 'звуження до свого походження зникло').toContain('self.location.origin');
+		expect(code, "звуження до свого походження зникло").toContain(
+			"self.location.origin",
+		);
 	});
 
-	it('у воркері немає гілок для розробки', () => {
+	it("у воркері немає гілок для розробки", () => {
 		/*
 		 * Воркер реєструється рівно в одному місці й рівно під умовою `!dev`
 		 * (`+layout.svelte`), тобто в розробці його не існує. Гілки
@@ -110,21 +125,23 @@ describe('service worker: оновлення застосовує людина, 
 		 * Ознака `localhost` до того ж хибна сама собою: розробку ведуть і за
 		 * `127.0.0.1`, і за адресою в локальній мережі з телефона.
 		 */
-		const devTells = ['localhost', '@vite/', 'isDev'].filter((tell) => code.includes(tell));
+		const devTells = ["localhost", "@vite/", "isDev"].filter((tell) =>
+			code.includes(tell),
+		);
 		expect(
 			devTells,
-			'у воркері знову з\'явилися гілки для розробки, а він у розробці не ' +
-				`реєструється взагалі: ${devTells.join(', ')}`,
+			"у воркері знову з'явилися гілки для розробки, а він у розробці не " +
+				`реєструється взагалі: ${devTells.join(", ")}`,
 		).toEqual([]);
 
 		expect(
 			LAYOUT,
-			'реєстрація SW більше не під умовою !dev — тоді гілки для розробки ' +
-				'перестають бути недосяжними, і це рішення треба ухвалювати свідомо',
-		).toContain('!dev &&');
+			"реєстрація SW більше не під умовою !dev — тоді гілки для розробки " +
+				"перестають бути недосяжними, і це рішення треба ухвалювати свідомо",
+		).toContain("!dev &&");
 	});
 
-	it('шлях оновлення, на який спирається SW, існує', () => {
+	it("шлях оновлення, на який спирається SW, існує", () => {
 		/*
 		 * Друга половина припущення. SW чекає саме тому, що застосунок має свій
 		 * шлях: банер із `updatefound` і `applyUpdate()`, який знімає реєстрацію
@@ -132,8 +149,12 @@ describe('service worker: оновлення застосовує людина, 
 		 * чекання перетвориться на «оновлення не застосовується ніколи» — і
 		 * дізнатися про це треба тут, а не від людини через тиждень.
 		 */
-		expect(LAYOUT, 'банер оновлення слухає updatefound').toContain('updatefound');
-		expect(LAYOUT, 'подія installed більше не веде до банера').toContain('setUpdate(true)');
+		expect(LAYOUT, "банер оновлення слухає updatefound").toContain(
+			"updatefound",
+		);
+		expect(LAYOUT, "подія installed більше не веде до банера").toContain(
+			"setUpdate(true)",
+		);
 		/*
 		 * Раніше тут стояв літерал `unregister()`. Сам виклик переїхав у
 		 * `ownScope.ts` — і не заради охайності: поки зняття реєстрацій писали
@@ -144,9 +165,12 @@ describe('service worker: оновлення застосовує людина, 
 		 * Перевіряється та сама вимога, що й доти: `applyUpdate` знімає воркер.
 		 * Просто назва дії тепер одна на весь проєкт.
 		 */
-		expect(VERSION_SERVICE, 'applyUpdate більше не знімає реєстрацію SW').toContain(
-			'unregisterOwnServiceWorkers('
+		expect(
+			VERSION_SERVICE,
+			"applyUpdate більше не знімає реєстрацію SW",
+		).toContain("unregisterOwnServiceWorkers(");
+		expect(VERSION_SERVICE, "обхід HTTP-кешу параметром upd зник").toMatch(
+			/['"]upd['"]/,
 		);
-		expect(VERSION_SERVICE, 'обхід HTTP-кешу параметром upd зник').toContain("'upd'");
 	});
 });

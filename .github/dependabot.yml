@@ -7,7 +7,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: '/'
+    directory: "/"
     schedule:
       interval: weekly
       day: monday
@@ -17,11 +17,11 @@ updates:
     # (DEPENDENCIES-v8 § 3.2: мажор не їде разом з іншими змінами).
     groups:
       minor-and-patch:
-        patterns: ['*']
-        update-types: ['minor', 'patch']
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     commit-message:
-      prefix: 'deps'
+      prefix: "deps"
   - package-ecosystem: github-actions
-    directory: '/'
+    directory: "/"
     schedule:
       interval: monthly

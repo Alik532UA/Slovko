@@ -13,7 +13,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * «браузер відмовив».
  */
 
-const log = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), log: vi.fn(), error: vi.fn() }));
+const log = vi.hoisted(() => ({
+	info: vi.fn(),
+	warn: vi.fn(),
+	log: vi.fn(),
+	error: vi.fn(),
+}));
 vi.mock("../logService.svelte", () => ({ logService: log }));
 
 import { promptInstall } from "./installPrompt";
@@ -28,7 +33,10 @@ function stashPrompt(choice: Choice | Error) {
 		prompt: vi.fn(async () => {
 			if (choice instanceof Error) throw choice;
 		}),
-		userChoice: choice instanceof Error ? new Promise<Choice>(() => {}) : Promise.resolve(choice),
+		userChoice:
+			choice instanceof Error
+				? new Promise<Choice>(() => {})
+				: Promise.resolve(choice),
 	};
 	stash.__pwaInstallPrompt = event;
 	return event;
@@ -63,7 +71,11 @@ describe("вікно браузера «Встановити»", () => {
 	it("згода — «accepted», і відповідь у журналі", async () => {
 		stashPrompt({ outcome: "accepted", platform: "web" });
 		expect(await promptInstall()).toBe("accepted");
-		expect(log.info).toHaveBeenCalledWith("ui", "PWA: install prompt answered", { outcome: "accepted" });
+		expect(log.info).toHaveBeenCalledWith(
+			"ui",
+			"PWA: install prompt answered",
+			{ outcome: "accepted" },
+		);
 	});
 
 	/**

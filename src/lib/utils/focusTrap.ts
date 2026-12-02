@@ -1,12 +1,13 @@
 export function focusTrap(node: HTMLElement) {
-	const selector = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+	const selector =
+		'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 	function handleKeydown(e: KeyboardEvent) {
-		if (e.key !== 'Tab') return;
+		if (e.key !== "Tab") return;
 
-		const focusable = Array.from(node.querySelectorAll<HTMLElement>(selector)).filter(
-			(el) => !el.hasAttribute('disabled') && el.offsetParent !== null
-		);
+		const focusable = Array.from(
+			node.querySelectorAll<HTMLElement>(selector),
+		).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
 
 		if (focusable.length === 0) {
 			e.preventDefault();
@@ -34,11 +35,11 @@ export function focusTrap(node: HTMLElement) {
 		requestAnimationFrame(() => initial.focus());
 	}
 
-	node.addEventListener('keydown', handleKeydown);
+	node.addEventListener("keydown", handleKeydown);
 
 	return {
 		destroy() {
-			node.removeEventListener('keydown', handleKeydown);
-		}
+			node.removeEventListener("keydown", handleKeydown);
+		},
 	};
 }

@@ -1,1 +1,1 @@
-export const STORAGE_PREFIX = 'slovko_';
+export const STORAGE_PREFIX = "slovko_";

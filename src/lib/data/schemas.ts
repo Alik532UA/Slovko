@@ -56,7 +56,11 @@ export const PlaylistWordSchema = z.union([z.string(), CustomWordSchema]);
 export const PlaylistSchema = z.object({
 	id: z.string(),
 	name: z.string().max(50, "Name too long"),
-	description: z.string().max(200, "Description too long").optional().default(""),
+	description: z
+		.string()
+		.max(200, "Description too long")
+		.optional()
+		.default(""),
 	color: z.string().optional().default("#3a8fd6"),
 	icon: z.string().optional().default("Bookmark"),
 	isSystem: z.boolean().default(false),
@@ -166,13 +170,18 @@ export const PlaylistStateSchema = z.preprocess((val: unknown) => {
 						return {
 							id: String(obj.id),
 							left: String(obj.left || obj.term || obj.original || ""),
-							right: String(obj.right || obj.definition || obj.translation || ""),
-							transcription: obj.transcription ? String(obj.transcription) : undefined,
+							right: String(
+								obj.right || obj.definition || obj.translation || "",
+							),
+							transcription: obj.transcription
+								? String(obj.transcription)
+								: undefined,
 						};
 					}
 
 					// Якщо це схоже на CustomWord (id, left, right) — залишаємо як є
-					if (obj.id && obj.left && obj.right) return obj as unknown as CustomWord;
+					if (obj.id && obj.left && obj.right)
+						return obj as unknown as CustomWord;
 
 					// В іншому випадку спробуємо витягнути будь-який id або перетворити на рядок
 					return String(obj.id || JSON.stringify(obj));
@@ -232,12 +241,18 @@ const AppSettingsCoreSchema = z.object({
 	interfaceLanguage: z.enum(ALL_LANGUAGES).default("uk"),
 	sourceLanguage: z.enum(ALL_LANGUAGES).default("en"),
 	targetLanguage: z.enum(ALL_LANGUAGES).default("uk"),
-	mode: z.enum(["levels", "topics", "phrases", "tenses", "playlists"]).default("levels"),
+	mode: z
+		.enum(["levels", "topics", "phrases", "tenses", "playlists"])
+		.default("levels"),
 	interactionMode: z.enum(["match", "swipe", "flow"]).default("match"),
-	currentLevel: z.array(z.enum(["A1", "A2", "B1", "B2", "C1", "C2", "ALL"])).default(["A1"]),
+	currentLevel: z
+		.array(z.enum(["A1", "A2", "B1", "B2", "C1", "C2", "ALL"]))
+		.default(["A1"]),
 	currentTopic: z.array(z.string()).default(["nature"]),
 	currentTenses: z.array(z.string()).default(["present_simple"]),
-	currentForms: z.array(z.enum(["aff", "neg", "ques"])).default(["aff", "neg", "ques"]),
+	currentForms: z
+		.array(z.enum(["aff", "neg", "ques"]))
+		.default(["aff", "neg", "ques"]),
 	tenseQuantity: z.enum(["1", "3", "many"]).default("3"),
 	currentPlaylists: z.array(z.string()).default([]),
 	hasCompletedOnboarding: z.boolean().default(false),
@@ -391,13 +406,15 @@ export const DailyActivitySchema = z.object({
 	date: z.string(), // Формат YYYY-MM-DD
 	totalCorrect: z.number().default(0),
 	totalAttempts: z.number().default(0),
-	levelStats: z.record(
-		z.string(),
-		z.object({
-			correct: z.number().default(0),
-			attempts: z.number().default(0),
-		}),
-	).default({}),
+	levelStats: z
+		.record(
+			z.string(),
+			z.object({
+				correct: z.number().default(0),
+				attempts: z.number().default(0),
+			}),
+		)
+		.default({}),
 	updatedAt: z.number().default(() => Date.now()),
 });
 
@@ -429,7 +446,9 @@ const commaStringToArray = z.preprocess((val) => {
 }, z.array(z.string()).optional());
 
 export const UrlParamsSchema = z.object({
-	mode: z.enum(["levels", "topics", "phrases", "tenses", "playlists"]).optional(),
+	mode: z
+		.enum(["levels", "topics", "phrases", "tenses", "playlists"])
+		.optional(),
 	interaction: z.enum(["match", "swipe", "flow"]).optional(),
 	level: commaStringToArray,
 	topic: commaStringToArray,
@@ -442,4 +461,3 @@ export const UrlParamsSchema = z.object({
 });
 
 export type UrlParams = z.infer<typeof UrlParamsSchema>;
-

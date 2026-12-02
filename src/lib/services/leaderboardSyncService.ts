@@ -56,7 +56,11 @@ class LeaderboardSyncService {
 					totalCorrect: top.totalCorrect || 0,
 					timestamp: now,
 				};
-				logService.log("sync", "Leader updated from leaderboard", this.leaderCache);
+				logService.log(
+					"sync",
+					"Leader updated from leaderboard",
+					this.leaderCache,
+				);
 				return this.leaderCache;
 			}
 		} catch (e) {

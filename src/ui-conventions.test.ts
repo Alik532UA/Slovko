@@ -35,12 +35,17 @@ function svelteFiles(dir: string, out: string[] = []): string[] {
 	return out;
 }
 
-const files = svelteFiles(join(ROOT, "src")).map((f) => f.slice(ROOT.length + 1));
+const files = svelteFiles(join(ROOT, "src")).map((f) =>
+	f.slice(ROOT.length + 1),
+);
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
 
 describe("UI-конвенції", () => {
 	it("перевірка жива: компоненти знайдено", () => {
-		expect(files.length, "жодного .svelte — сканер шукає не там").toBeGreaterThan(20);
+		expect(
+			files.length,
+			"жодного .svelte — сканер шукає не там",
+		).toBeGreaterThan(20);
 	});
 
 	/**
@@ -54,7 +59,10 @@ describe("UI-конвенції", () => {
 			for (const [pattern, what] of [
 				[/<slot[\s/>]/, "<slot> замість сніпета"],
 				[/\son:[a-z]+[=}]/, "on:подія замість onподія"],
-				[/<svelte:component/, "<svelte:component> замість динамічного компонента"],
+				[
+					/<svelte:component/,
+					"<svelte:component> замість динамічного компонента",
+				],
 			] as const) {
 				if (pattern.test(text)) bad.push(`${file}: ${what}`);
 			}
@@ -90,7 +98,8 @@ describe("UI-конвенції", () => {
 				//    цим рядком. Сусідні `svelte-ignore` того ж елемента
 				//    пропускаються — вони не пояснення одне одному.
 				let cursor = index - 1;
-				while (cursor >= 0 && /<!--\s*svelte-ignore/.test(lines[cursor])) cursor -= 1;
+				while (cursor >= 0 && /<!--\s*svelte-ignore/.test(lines[cursor]))
+					cursor -= 1;
 
 				if (cursor >= 0 && lines[cursor].trim().endsWith("-->")) {
 					// Зібрати блок від його `<!--` до `-->` і подивитися, чи є в
@@ -110,10 +119,13 @@ describe("UI-конвенції", () => {
 			});
 		}
 
-		expect(total, "жодного svelte-ignore не знайдено — перевірка мертва").toBeGreaterThan(0);
+		expect(
+			total,
+			"жодного svelte-ignore не знайдено — перевірка мертва",
+		).toBeGreaterThan(0);
 		expect(
 			naked,
-			`придушення без причини — його неможливо ні перевірити, ні зняти:\n${naked.join("\n")}`
+			`придушення без причини — його неможливо ні перевірити, ні зняти:\n${naked.join("\n")}`,
 		).toEqual([]);
 	});
 
@@ -127,7 +139,7 @@ describe("UI-конвенції", () => {
 		const config = readFileSync(join(ROOT, "eslint.config.js"), "utf8");
 		expect(
 			/"svelte\/no-unused-svelte-ignore":\s*"error"/.test(config),
-			"без цього правила мертвий svelte-ignore заздалегідь дозволяє майбутнє порушення"
+			"без цього правила мертвий svelte-ignore заздалегідь дозволяє майбутнє порушення",
 		).toBe(true);
 	});
 });
@@ -183,10 +195,15 @@ describe("емодзі в UI (UI-UX-v8 § 1.2)", () => {
 
 	it("перевірка жива: розбір лишає розмітку й прибирає script", () => {
 		const sample = markupOf(
-			['<script>', 'const a = "⚠️";', '</script>', '<p>⚠️</p>'].join("\n"),
+			["<script>", 'const a = "⚠️";', "</script>", "<p>⚠️</p>"].join("\n"),
 		);
-		expect(sample.some((l) => EMOJI.test(l)), "емодзі в розмітці мусить лишитися").toBe(true);
-		expect(EMOJI.test(sample[1]), "емодзі в script мусить зникнути").toBe(false);
+		expect(
+			sample.some((l) => EMOJI.test(l)),
+			"емодзі в розмітці мусить лишитися",
+		).toBe(true);
+		expect(EMOJI.test(sample[1]), "емодзі в script мусить зникнути").toBe(
+			false,
+		);
 	});
 
 	it("у розмітці компонентів немає емодзі", () => {

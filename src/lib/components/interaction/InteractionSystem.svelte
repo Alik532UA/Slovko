@@ -2,13 +2,13 @@
 	import {
 		PresenceService,
 		type InteractionEvent,
-	} from "$lib/services/firebase/PresenceService.svelte";
-	import { localEventsStore } from "$lib/controllers/LocalEventsStore.svelte";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
+	} from "#lib/services/firebase/PresenceService.svelte.ts";
+	import { localEventsStore } from "#lib/controllers/LocalEventsStore.svelte.ts";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
 	import InteractionCapsule from "./InteractionCapsule.svelte";
 	import StatsModal from "../settings/StatsModal.svelte";
 	import { flip } from "svelte/animate";
-	import { logService } from "$lib/services/logService.svelte";
+	import { logService } from "#lib/services/logService.svelte.ts";
 
 	let showStatsModal = $state(false);
 	let initialTab = $state<"stats" | "leaderboard" | undefined>(undefined);
@@ -48,7 +48,7 @@
 						showStatsModal = true;
 					} else if (event.type === "new_follower") {
 						const { FriendsService } =
-							await import("$lib/services/firebase/FriendsService");
+							await import("#lib/services/firebase/FriendsService.ts");
 						await FriendsService.follow(event.uid, {
 							displayName: event.profile.name,
 							photoURL: event.profile.photoURL,

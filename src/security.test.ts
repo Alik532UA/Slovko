@@ -52,7 +52,10 @@ const short = (file: string) => file.slice(ROOT.length + 1);
 
 describe("безпека", () => {
 	it("перевірка жива: джерела знайдено", () => {
-		expect(sources.length, "джерел немає — сканер шукає не там").toBeGreaterThan(50);
+		expect(
+			sources.length,
+			"джерел немає — сканер шукає не там",
+		).toBeGreaterThan(50);
 	});
 
 	/**
@@ -97,15 +100,21 @@ describe("безпека", () => {
 				// Ознака обробки: викликана функція із «sanit/escape/plain» в імені
 				// або серіалізація в JSON.
 				const processed =
-					/\b\w*(?:sanit\w*|escape\w*|asPlain\w*|Plain\w*)\s*\(/i.test(expression) ||
-					/JSON\.stringify\s*\(/.test(expression);
+					/\b\w*(?:sanit\w*|escape\w*|asPlain\w*|Plain\w*)\s*\(/i.test(
+						expression,
+					) || /JSON\.stringify\s*\(/.test(expression);
 				if (!processed) {
-					bad.push(`${short(file)}: {@html ${expression.replace(/\s+/g, " ").slice(0, 80)}…}`);
+					bad.push(
+						`${short(file)}: {@html ${expression.replace(/\s+/g, " ").slice(0, 80)}…}`,
+					);
 				}
 			}
 		}
 
-		expect(total, "жодного {@html} не знайдено — перевірка мертва").toBeGreaterThan(0);
+		expect(
+			total,
+			"жодного {@html} не знайдено — перевірка мертва",
+		).toBeGreaterThan(0);
 		expect(bad, `{@html} без санітизації:\n${bad.join("\n")}`).toEqual([]);
 	});
 
@@ -173,14 +182,16 @@ describe("безпека", () => {
 	 * `window.opener`. Сучасні браузери це вже закривають самі, але не всі й не
 	 * всюди, а ціна атрибута — нуль.
 	 */
-	it("кожен target=\"_blank\" має rel із noopener (§ 13)", () => {
+	it('кожен target="_blank" має rel із noopener (§ 13)', () => {
 		const bad: string[] = [];
 		for (const file of sources.filter((f) => f.endsWith(".svelte"))) {
 			const text = code(file);
 			for (const tag of text.matchAll(/<a\b[\s\S]*?>/g)) {
 				if (!/target\s*=\s*["'{]?_blank/.test(tag[0])) continue;
 				if (!/rel\s*=\s*["'][^"']*noopener/.test(tag[0])) {
-					bad.push(`${short(file)}: ${tag[0].replace(/\s+/g, " ").slice(0, 70)}`);
+					bad.push(
+						`${short(file)}: ${tag[0].replace(/\s+/g, " ").slice(0, 70)}`,
+					);
 				}
 			}
 		}

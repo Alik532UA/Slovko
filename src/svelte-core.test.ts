@@ -302,7 +302,10 @@ const fetchesWithoutSignal = SOURCES.flatMap((file) => {
 	const src = srcOf(file);
 	return [...src.matchAll(FETCH_CALL)]
 		.filter((m) => !HAS_SIGNAL.test(m[0]))
-		.map((m) => `${file}:${src.slice(0, m.index).split("\n").length} — ${m[0].replace(/\s+/g, " ").slice(0, 70)}`);
+		.map(
+			(m) =>
+				`${file}:${src.slice(0, m.index).split("\n").length} — ${m[0].replace(/\s+/g, " ").slice(0, 70)}`,
+		);
 });
 
 describe("запит у мережу має сигнал скасування (SC-ABORT-SIGNAL, MEDIUM)", () => {
@@ -317,7 +320,9 @@ describe("запит у мережу має сигнал скасування (S
 
 	it("розбір бачить сигнал саме там, де він є", () => {
 		// Обидва боки пари під гейтом: зійдуться — і перевірка мовчки помре.
-		expect(HAS_SIGNAL.test('fetch(url, { signal: AbortSignal.timeout(5) })')).toBe(true);
+		expect(
+			HAS_SIGNAL.test("fetch(url, { signal: AbortSignal.timeout(5) })"),
+		).toBe(true);
 		expect(HAS_SIGNAL.test('fetch(url, { cache: "no-store" })')).toBe(false);
 	});
 
@@ -327,7 +332,8 @@ describe("запит у мережу має сигнал скасування (S
 			"`fetch` без `signal` не закінчується сам: з'єднання встановлено, " +
 				"відповіді немає, і запит висить, доки браузер не здасться. Межа " +
 				"життя ефекту — `getAbortSignal()`; своя межа — `AbortSignal.timeout()` " +
-				"чи власний контролер:\n  " + fetchesWithoutSignal.join("\n  "),
+				"чи власний контролер:\n  " +
+				fetchesWithoutSignal.join("\n  "),
 		).toEqual([]);
 	});
 });

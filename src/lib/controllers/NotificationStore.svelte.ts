@@ -52,7 +52,10 @@ class NotificationStore {
 		info.holds += 1;
 		if (info.holds > 1 || info.timerId === null) return;
 		clearTimeout(info.timerId);
-		info.elapsed = Math.min(info.elapsed + (Date.now() - info.startTime), info.duration);
+		info.elapsed = Math.min(
+			info.elapsed + (Date.now() - info.startTime),
+			info.duration,
+		);
 		info.timerId = null;
 	}
 
@@ -64,9 +67,24 @@ class NotificationStore {
 		this._arm(info);
 	}
 
-	add(type: NotificationType, message: string, timeout = 5000, action?: NotificationAction, hideLogs?: boolean, anchor?: HTMLElement) {
+	add(
+		type: NotificationType,
+		message: string,
+		timeout = 5000,
+		action?: NotificationAction,
+		hideLogs?: boolean,
+		anchor?: HTMLElement,
+	) {
 		const id = crypto.randomUUID();
-		const notification: Notification = { id, type, message, timeout, action, hideLogs, anchor };
+		const notification: Notification = {
+			id,
+			type,
+			message,
+			timeout,
+			action,
+			hideLogs,
+			anchor,
+		};
 
 		this._notifications = [...this._notifications, notification];
 		if (this._notifications.length > MAX_NOTIFICATIONS) {
@@ -74,7 +92,14 @@ class NotificationStore {
 		}
 
 		if (timeout > 0) {
-			const info: TimerInfo = { id, timerId: null, startTime: 0, elapsed: 0, duration: timeout, holds: 0 };
+			const info: TimerInfo = {
+				id,
+				timerId: null,
+				startTime: 0,
+				elapsed: 0,
+				duration: timeout,
+				holds: 0,
+			};
 			this.timers.set(id, info);
 			this._arm(info);
 		}
@@ -84,7 +109,7 @@ class NotificationStore {
 		const info = this.timers.get(id);
 		if (info?.timerId) clearTimeout(info.timerId);
 		this.timers.delete(id);
-		
+
 		this._notifications = this._notifications.filter((n) => n.id !== id);
 	}
 
@@ -96,10 +121,39 @@ class NotificationStore {
 		this._notifications = [];
 	}
 
-	info(msg: string, timeout?: number, action?: NotificationAction, anchor?: HTMLElement) { this.add("info", msg, timeout, action, false, anchor); }
-	success(msg: string, timeout?: number, action?: NotificationAction, anchor?: HTMLElement) { this.add("success", msg, timeout, action, false, anchor); }
-	warning(msg: string, timeout?: number, action?: NotificationAction, anchor?: HTMLElement) { this.add("warning", msg, timeout, action, false, anchor); }
-	error(msg: string, timeout?: number, action?: NotificationAction, hideLogs?: boolean, anchor?: HTMLElement) { this.add("error", msg, timeout, action, hideLogs, anchor); }
+	info(
+		msg: string,
+		timeout?: number,
+		action?: NotificationAction,
+		anchor?: HTMLElement,
+	) {
+		this.add("info", msg, timeout, action, false, anchor);
+	}
+	success(
+		msg: string,
+		timeout?: number,
+		action?: NotificationAction,
+		anchor?: HTMLElement,
+	) {
+		this.add("success", msg, timeout, action, false, anchor);
+	}
+	warning(
+		msg: string,
+		timeout?: number,
+		action?: NotificationAction,
+		anchor?: HTMLElement,
+	) {
+		this.add("warning", msg, timeout, action, false, anchor);
+	}
+	error(
+		msg: string,
+		timeout?: number,
+		action?: NotificationAction,
+		hideLogs?: boolean,
+		anchor?: HTMLElement,
+	) {
+		this.add("error", msg, timeout, action, hideLogs, anchor);
+	}
 }
 
 export const notificationStore = new NotificationStore();

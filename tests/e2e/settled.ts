@@ -52,7 +52,9 @@ export async function waitForAnimationsToSettle(page: Page): Promise<void> {
 			// Без API немає й перевірки: тиха «нуль анімацій» зробила б
 			// очікування декоративним, а гейт — знову недетермінованим.
 			if (typeof document.getAnimations !== "function")
-				throw new Error("document.getAnimations() немає — осідання не перевіряється");
+				throw new Error(
+					"document.getAnimations() немає — осідання не перевіряється",
+				);
 			return document.getAnimations().every((a) => a.playState !== "running");
 		},
 		null,

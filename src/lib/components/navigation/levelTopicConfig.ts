@@ -1,5 +1,5 @@
 import { AudioLines, Gamepad2, Layers } from "lucide-svelte";
-import type { GameMode, InteractionMode } from "$lib/types/index";
+import type { GameMode, InteractionMode } from "#lib/types/index.ts";
 
 export interface LevelTopicTab {
 	id: GameMode;

@@ -43,14 +43,18 @@ test("у виборі режиму є Потік із вкладками Час�
 		"aria-disabled",
 		"true",
 	);
-	await expect(page.getByTestId("tense-qty-many")).not.toHaveClass(/\bactive\b/);
+	await expect(page.getByTestId("tense-qty-many")).not.toHaveClass(
+		/\bactive\b/,
+	);
 	await expect(page.getByTestId("tense-qty-3")).toHaveClass(/\bactive\b/);
 });
 
 test("режим Потік: 2-фазна картка, розкриття, підсумок та продовження", async ({
 	page,
 }) => {
-	await page.goto("?interaction=flow&mode=tenses&tense=present_simple&qty=many");
+	await page.goto(
+		"?interaction=flow&mode=tenses&tense=present_simple&qty=many",
+	);
 	await expect(page.getByTestId("flow-board-container")).toBeVisible({
 		timeout: 30_000,
 	});

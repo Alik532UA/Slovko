@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * Кожен файл перевірки належить раннеру, який у проєкті справді є
@@ -25,22 +25,30 @@ import { join } from 'node:path';
  */
 
 /** Корінь проєкту: vitest завжди стартує звідти, на відміну від `__dirname` в ESM. */
-const ROOT = process.cwd().replace(/\\/g, '/');
+const ROOT = process.cwd().replace(/\\/g, "/");
 
 /** Каталоги, у яких взагалі можуть лежати файли перевірок. */
-const SEARCH_DIRS = ['src', 'tests', 'e2e'];
+const SEARCH_DIRS = ["src", "tests", "e2e"];
 
 const RUNNERS = [
-	{ imports: '@playwright/test', dep: '@playwright/test', config: /^playwright\.config\./ },
-	{ imports: 'vitest', dep: 'vitest', config: /^vitest\.config\.|^vite\.config\./ }
+	{
+		imports: "@playwright/test",
+		dep: "@playwright/test",
+		config: /^playwright\.config\./,
+	},
+	{
+		imports: "vitest",
+		dep: "vitest",
+		config: /^vitest\.config\.|^vite\.config\./,
+	},
 ];
 
 function playwrightTestDir(): string | null {
 	const config = readdirSync(ROOT).find((f) => /^playwright\.config\./.test(f));
 	if (!config) return null;
-	const source = readFileSync(join(ROOT, config), 'utf8');
+	const source = readFileSync(join(ROOT, config), "utf8");
 	const match = source.match(/testDir\s*:\s*['"`]\.?\/?([^'"`]+)['"`]/);
-	return match ? match[1].replace(/\/$/, '') : null;
+	return match ? match[1].replace(/\/$/, "") : null;
 }
 
 /**
@@ -48,7 +56,7 @@ function playwrightTestDir(): string | null {
  * сиротою сама себе: у докблоці вище процитовано назви раннерів.
  */
 function withoutComments(source: string): string {
-	return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+	return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 }
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -56,7 +64,8 @@ function walk(dir: string, out: string[] = []): string[] {
 	for (const entry of readdirSync(dir)) {
 		const full = join(dir, entry);
 		if (statSync(full).isDirectory()) walk(full, out);
-		else if (/\.(spec|test)\.(ts|js)$/.test(entry)) out.push(full.replace(/\\/g, '/'));
+		else if (/\.(spec|test)\.(ts|js)$/.test(entry))
+			out.push(full.replace(/\\/g, "/"));
 	}
 	return out;
 }
@@ -67,17 +76,20 @@ function walkSources(dir: string, out: string[] = []): string[] {
 	for (const entry of readdirSync(dir)) {
 		const full = join(dir, entry);
 		if (statSync(full).isDirectory()) walkSources(full, out);
-		else if (/\.(ts|js|svelte|css|json|html)$/.test(entry)) out.push(full.replace(/\\/g, '/'));
+		else if (/\.(ts|js|svelte|css|json|html)$/.test(entry))
+			out.push(full.replace(/\\/g, "/"));
 	}
 	return out;
 }
 
-const specFiles = SEARCH_DIRS.flatMap((dir) => walk(join(ROOT, dir))).map((f) => f.slice(ROOT.length + 1));
+const specFiles = SEARCH_DIRS.flatMap((dir) => walk(join(ROOT, dir))).map((f) =>
+	f.slice(ROOT.length + 1),
+);
 
 const importsRunner = (source: string, runner: { imports: string }) =>
-	new RegExp(`from\\s*['"]${runner.imports.replace(/[/\\^$*+?.()|[\]{}]/g, '\\$&')}['"]`).test(
-		source
-	);
+	new RegExp(
+		`from\\s*['"]${runner.imports.replace(/[/\\^$*+?.()|[\]{}]/g, "\\$&")}['"]`,
+	).test(source);
 
 /**
  * Раннер файлу — за його імпортами, ЗА ПОСИЛАННЯМИ на локальні модулі.
@@ -93,19 +105,28 @@ const importsRunner = (source: string, runner: { imports: string }) =>
  * Гарантія лишається та сама: файл мусить ДОСЯГАТИ раннера. Обхід іде лише по
  * відносних шляхах і пам'ятає відвідане, тож цикл імпортів його не зациклює.
  */
-function runnerOf(file: string, seen = new Set<string>()): (typeof RUNNERS)[number] | undefined {
+function runnerOf(
+	file: string,
+	seen = new Set<string>(),
+): (typeof RUNNERS)[number] | undefined {
 	const abs = join(ROOT, file);
-	if (seen.has(abs) || !existsSync(abs) || statSync(abs).isDirectory()) return undefined;
+	if (seen.has(abs) || !existsSync(abs) || statSync(abs).isDirectory())
+		return undefined;
 	seen.add(abs);
 
-	const source = withoutComments(readFileSync(abs, 'utf8'));
+	const source = withoutComments(readFileSync(abs, "utf8"));
 	const direct = RUNNERS.find((r) => importsRunner(source, r));
 	if (direct) return direct;
 
 	for (const [, spec] of source.matchAll(/from\s*['"](\.[^'"]*)['"]/g)) {
-		const base = join(file, '..', spec).replace(/\\/g, '/');
+		const base = join(file, "..", spec).replace(/\\/g, "/");
 		// `./fixtures`, `./fixtures.ts` і `../lib/config/site.js` (TS-імпорт із розширенням JS).
-		for (const candidate of [base, `${base}.ts`, `${base}.js`, base.replace(/\.js$/, '.ts')]) {
+		for (const candidate of [
+			base,
+			`${base}.ts`,
+			`${base}.js`,
+			base.replace(/\.js$/, ".ts"),
+		]) {
 			const found = runnerOf(candidate, seen);
 			if (found) return found;
 		}
@@ -113,14 +134,20 @@ function runnerOf(file: string, seen = new Set<string>()): (typeof RUNNERS)[numb
 	return undefined;
 }
 
-describe('файли перевірок', () => {
-	it('перевірка жива: файли перевірок узагалі знайдено', () => {
-		expect(specFiles.length, 'жодного файлу перевірки — сканер шукає не там').toBeGreaterThan(2);
+describe("файли перевірок", () => {
+	it("перевірка жива: файли перевірок узагалі знайдено", () => {
+		expect(
+			specFiles.length,
+			"жодного файлу перевірки — сканер шукає не там",
+		).toBeGreaterThan(2);
 	});
 
-	it('кожен файл перевірки належить раннеру, який у проєкті є', () => {
-		const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-		const deps: Record<string, string> = { ...pkg.dependencies, ...pkg.devDependencies };
+	it("кожен файл перевірки належить раннеру, який у проєкті є", () => {
+		const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+		const deps: Record<string, string> = {
+			...pkg.dependencies,
+			...pkg.devDependencies,
+		};
 		const rootEntries = readdirSync(ROOT);
 
 		const orphans: string[] = [];
@@ -128,29 +155,40 @@ describe('файли перевірок', () => {
 			const runner = runnerOf(file);
 
 			if (!runner) {
-				orphans.push(`${file}: не досягає жодного раннера — ні прямо, ні через локальні імпорти`);
+				orphans.push(
+					`${file}: не досягає жодного раннера — ні прямо, ні через локальні імпорти`,
+				);
 				continue;
 			}
 			if (!deps[runner.dep]) {
-				orphans.push(`${file}: імпортує ${runner.dep}, якого немає в package.json`);
+				orphans.push(
+					`${file}: імпортує ${runner.dep}, якого немає в package.json`,
+				);
 				continue;
 			}
 			if (!rootEntries.some((entry) => runner.config.test(entry))) {
-				orphans.push(`${file}: імпортує ${runner.dep}, але конфігу для нього в корені немає`);
+				orphans.push(
+					`${file}: імпортує ${runner.dep}, але конфігу для нього в корені немає`,
+				);
 				continue;
 			}
-			if (runner.dep === '@playwright/test') {
+			if (runner.dep === "@playwright/test") {
 				const dir = playwrightTestDir();
 				if (dir && !file.startsWith(`${dir}/`)) {
-					orphans.push(`${file}: під Playwright, але поза testDir «${dir}» — раннер його не бачить`);
+					orphans.push(
+						`${file}: під Playwright, але поза testDir «${dir}» — раннер його не бачить`,
+					);
 				}
 			}
 		}
 
-		expect(orphans, `перевірки, яких не запускає ніхто:\n${orphans.join('\n')}`).toEqual([]);
+		expect(
+			orphans,
+			`перевірки, яких не запускає ніхто:\n${orphans.join("\n")}`,
+		).toEqual([]);
 	});
 
-	it('суфікс файлів перевірок один на весь проєкт (PROJECT-STRUCTURE-v8 § 6)', () => {
+	it("суфікс файлів перевірок один на весь проєкт (PROJECT-STRUCTURE-v8 § 6)", () => {
 		/*
 		 * Обидва суфікси законні, але має бути обраний ОДИН. Розбіжність
 		 * коштує не стилю: `test.include` у конфігу може ловити лише один із
@@ -165,22 +203,22 @@ describe('файли перевірок', () => {
 		 * діє: під Playwright лежать `tests/e2e/*.spec.ts`, і саме тому
 		 * порівнюються ЛИШЕ файли всередині `src/`.
 		 */
-		const inSrc = specFiles.filter((f) => f.startsWith('src/'));
+		const inSrc = specFiles.filter((f) => f.startsWith("src/"));
 		expect(inSrc.length).toBeGreaterThan(2);
 		const wrongSuffix = inSrc.filter((f) => !/\.test\.(ts|js)$/.test(f));
 		expect(
 			wrongSuffix,
-			`у src/ конвенція — .test.ts; ці файли з іншим суфіксом: ${wrongSuffix.join(', ')}`
+			`у src/ конвенція — .test.ts; ці файли з іншим суфіксом: ${wrongSuffix.join(", ")}`,
 		).toEqual([]);
 	});
 
-	it('жоден файл перевірки не вимикає типи через @ts-nocheck', () => {
+	it("жоден файл перевірки не вимикає типи через @ts-nocheck", () => {
 		const silenced = specFiles.filter((file) =>
-			/^\s*\/\/\s*@ts-nocheck/m.test(readFileSync(join(ROOT, file), 'utf8'))
+			/^\s*\/\/\s*@ts-nocheck/m.test(readFileSync(join(ROOT, file), "utf8")),
 		);
 		expect(
 			silenced,
-			`@ts-nocheck вимикає останній гейт, який міг би помітити мертвий імпорт:\n${silenced.join('\n')}`
+			`@ts-nocheck вимикає останній гейт, який міг би помітити мертвий імпорт:\n${silenced.join("\n")}`,
 		).toEqual([]);
 	});
 
@@ -204,22 +242,27 @@ describe('файли перевірок', () => {
 	 * Зворотний експеримент виконано: 0x08 повернутий у той самий регекс разом
 	 * зі впровадженим `push()` дав 21 passed; із правильним `\b` — падіння.
 	 */
-	it('у джерелах немає керуючих символів, від яких регекс тихо не збігається', () => {
+	it("у джерелах немає керуючих символів, від яких регекс тихо не збігається", () => {
 		const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 		const sources = SEARCH_DIRS.flatMap((dir) => walkSources(join(ROOT, dir)));
 
-		expect(sources.length, 'джерел не знайдено — сканер шукає не там').toBeGreaterThan(20);
+		expect(
+			sources.length,
+			"джерел не знайдено — сканер шукає не там",
+		).toBeGreaterThan(20);
 
 		const bad: string[] = [];
 		for (const file of sources) {
-			const text = readFileSync(file, 'utf8');
-			text.split('\n').forEach((line, index) => {
+			const text = readFileSync(file, "utf8");
+			text.split("\n").forEach((line, index) => {
 				const at = line.search(CONTROL);
 				if (at < 0) return;
-				const code = line.charCodeAt(at).toString(16).padStart(4, '0');
-				bad.push(`${file.slice(ROOT.length + 1)}:${index + 1} — U+${code.toUpperCase()}`);
+				const code = line.charCodeAt(at).toString(16).padStart(4, "0");
+				bad.push(
+					`${file.slice(ROOT.length + 1)}:${index + 1} — U+${code.toUpperCase()}`,
+				);
 			});
 		}
-		expect(bad, `керуючий символ у джерелі:\n${bad.join('\n')}`).toEqual([]);
+		expect(bad, `керуючий символ у джерелі:\n${bad.join("\n")}`).toEqual([]);
 	});
 });

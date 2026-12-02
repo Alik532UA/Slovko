@@ -10,26 +10,26 @@ export function generatePlIPA(text: string): string {
 
 	// 1. Поєднання літер (Digraphs & Trigraphs)
 	const digraphs: Record<string, string> = {
-		"ch": "x",
-		"cz": "t͡ʂ",
-		"dz": "d͡z",
-		"dź": "d͡ʑ",
-		"dż": "d͡ʐ",
-		"rz": "ʐ",
-		"sz": "ʂ",
+		ch: "x",
+		cz: "t͡ʂ",
+		dz: "d͡z",
+		dź: "d͡ʑ",
+		dż: "d͡ʐ",
+		rz: "ʐ",
+		sz: "ʂ",
 	};
 
 	// 2. Специфічні літери (Special characters)
 	const chars: Record<string, string> = {
-		"ą": "ɔ̃",
-		"ć": "t͡ɕ",
-		"ę": "ɛ̃",
-		"ł": "w",
-		"ń": "ɲ",
-		"ó": "u",
-		"ś": "ɕ",
-		"ź": "ʑ",
-		"ż": "ʐ",
+		ą: "ɔ̃",
+		ć: "t͡ɕ",
+		ę: "ɛ̃",
+		ł: "w",
+		ń: "ɲ",
+		ó: "u",
+		ś: "ɕ",
+		ź: "ʑ",
+		ż: "ʐ",
 	};
 
 	// Заміна диграфів (спочатку довші комбінації)

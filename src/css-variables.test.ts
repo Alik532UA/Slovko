@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { describe, expect, it } from "vitest";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, sep } from "node:path";
 
 /**
  * `var(--x)` без оголошення в жодній темі (UI-UX-v8 § 1.6, гейт GATE-CSS-VARS).
@@ -20,7 +20,15 @@ import { join, sep } from 'node:path';
  * у будь-якому компоненті — перевірка мусить назвати саме її і саме той файл.
  */
 
-const SKIP = new Set(['node_modules', '.svelte-kit', 'build', 'dist', '.temp', 'data', 'translations']);
+const SKIP = new Set([
+	"node_modules",
+	".svelte-kit",
+	"build",
+	"dist",
+	".temp",
+	"data",
+	"translations",
+]);
 
 /**
  * Змінні, які оголошуються не в CSS, а в рантаймі, і тому в джерелах їх
@@ -28,7 +36,8 @@ const SKIP = new Set(['node_modules', '.svelte-kit', 'build', 'dist', '.temp', '
  * місцем, куди зсипають усе незручне.
  */
 const RUNTIME_DECLARED: Record<string, string> = {
-	'--vh': 'ставиться з +layout.svelte: висота вікна в мобільних браузерах живе з панеллю'
+	"--vh":
+		"ставиться з +layout.svelte: висота вікна в мобільних браузерах живе з панеллю",
 };
 
 function walk(dir: string): string[] {
@@ -39,13 +48,15 @@ function walk(dir: string): string[] {
 	});
 }
 
-const FILES = walk('src').filter((f) => f.endsWith('.svelte') || f.endsWith('.css'));
+const FILES = walk("src").filter(
+	(f) => f.endsWith(".svelte") || f.endsWith(".css"),
+);
 
 const used = new Map<string, Set<string>>();
 const declared = new Set(Object.keys(RUNTIME_DECLARED));
 
 for (const file of FILES) {
-	const text = readFileSync(file, 'utf8');
+	const text = readFileSync(file, "utf8");
 	for (const m of text.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)) {
 		const at = used.get(m[1]) ?? new Set<string>();
 		at.add(file);
@@ -53,35 +64,45 @@ for (const file of FILES) {
 	}
 	// Оголошення в CSS: `--x: …`. Плюс директива Svelte `style:--x=…`, якою
 	// значення приходить із JS — для перевірки це теж оголошення.
-	for (const m of text.matchAll(/(?<![\w-])(--[A-Za-z0-9_-]+)\s*:/g)) declared.add(m[1]);
-	for (const m of text.matchAll(/style:(--[A-Za-z0-9_-]+)\s*=/g)) declared.add(m[1]);
+	for (const m of text.matchAll(/(?<![\w-])(--[A-Za-z0-9_-]+)\s*:/g))
+		declared.add(m[1]);
+	for (const m of text.matchAll(/style:(--[A-Za-z0-9_-]+)\s*=/g))
+		declared.add(m[1]);
 }
 
-describe('CSS-змінні (UI-UX-v8 § 1.6)', () => {
-	it('перевірка жива: файли й звернення знайдено', () => {
-		expect(FILES.length, 'сканер не знайшов жодного стилю — шукає не там').toBeGreaterThan(20);
-		expect(used.size, 'жодного var(--x) — перевіряти нема що').toBeGreaterThan(20);
+describe("CSS-змінні (UI-UX-v8 § 1.6)", () => {
+	it("перевірка жива: файли й звернення знайдено", () => {
+		expect(
+			FILES.length,
+			"сканер не знайшов жодного стилю — шукає не там",
+		).toBeGreaterThan(20);
+		expect(used.size, "жодного var(--x) — перевіряти нема що").toBeGreaterThan(
+			20,
+		);
 	});
 
-	it('кожна var(--x) десь оголошена', () => {
+	it("кожна var(--x) десь оголошена", () => {
 		const orphans = [...used.entries()]
 			.filter(([name]) => !declared.has(name))
-			.map(([name, files]) => `${name} — ${[...files].sort().join(', ')}`)
+			.map(([name, files]) => `${name} — ${[...files].sort().join(", ")}`)
 			.sort();
 
 		expect(
 			orphans,
-			'неоголошена змінна із запасним значенням ігнорує тему, а без запасного ' +
-				`гасить властивість цілком:\n  ${orphans.join('\n  ')}`
+			"неоголошена змінна із запасним значенням ігнорує тему, а без запасного " +
+				`гасить властивість цілком:\n  ${orphans.join("\n  ")}`,
 		).toEqual([]);
 	});
 
-	it('перелік рантайм-змінних не розростається мовчки', () => {
+	it("перелік рантайм-змінних не розростається мовчки", () => {
 		// Кожен запис має причину — це не список винятків, а список того, що
 		// оголошується з JS. Порожній рядок замість причини робить його смітником.
 		for (const [name, reason] of Object.entries(RUNTIME_DECLARED)) {
 			expect(reason.length, `${name} без причини`).toBeGreaterThan(20);
-			expect(used.has(name), `${name} більше ніде не вживається — прибери запис`).toBe(true);
+			expect(
+				used.has(name),
+				`${name} більше ніде не вживається — прибери запис`,
+			).toBe(true);
 		}
 	});
 });
@@ -113,20 +134,20 @@ describe('CSS-змінні (UI-UX-v8 § 1.6)', () => {
 
 /** Функції, що дають КОЛІР. `url()` тут немає, і це весь зміст переліку. */
 const COLOR_FUNCTIONS = new Set([
-	'rgb',
-	'rgba',
-	'hsl',
-	'hsla',
-	'hwb',
-	'lab',
-	'lch',
-	'oklab',
-	'oklch',
-	'color',
-	'color-mix',
-	'light-dark',
+	"rgb",
+	"rgba",
+	"hsl",
+	"hsla",
+	"hwb",
+	"lab",
+	"lch",
+	"oklab",
+	"oklch",
+	"color",
+	"color-mix",
+	"light-dark",
 	// `var()` пропускається наскрізь: що в ній — знає перевірка вище, ця про форму.
-	'var'
+	"var",
 ]);
 
 /**
@@ -137,20 +158,24 @@ const COLOR_FUNCTIONS = new Set([
  * цього кроку гейт ловив би власну документацію.
  */
 function stripComments(text: string): string {
-	return text.replace(/\/\*[\s\S]*?\*\//g, ' ');
+	return text.replace(/\/\*[\s\S]*?\*\//g, " ");
 }
 
 /** Аргументи кожного `light-dark(...)` — з урахуванням вкладених дужок. */
 function lightDarkCalls(text: string): { args: string[]; raw: string }[] {
 	const calls: { args: string[]; raw: string }[] = [];
-	const needle = 'light-dark(';
+	const needle = "light-dark(";
 
-	for (let start = text.indexOf(needle); start !== -1; start = text.indexOf(needle, start + 1)) {
+	for (
+		let start = text.indexOf(needle);
+		start !== -1;
+		start = text.indexOf(needle, start + 1)
+	) {
 		let depth = 0;
 		let end = -1;
 		for (let i = start + needle.length - 1; i < text.length; i++) {
-			if (text[i] === '(') depth++;
-			else if (text[i] === ')' && --depth === 0) {
+			if (text[i] === "(") depth++;
+			else if (text[i] === ")" && --depth === 0) {
 				end = i;
 				break;
 			}
@@ -160,13 +185,13 @@ function lightDarkCalls(text: string): { args: string[]; raw: string }[] {
 
 		const args: string[] = [];
 		let level = 0;
-		let current = '';
+		let current = "";
 		for (const ch of text.slice(start + needle.length, end)) {
-			if (ch === '(') level++;
-			else if (ch === ')') level--;
-			if (ch === ',' && level === 0) {
+			if (ch === "(") level++;
+			else if (ch === ")") level--;
+			if (ch === "," && level === 0) {
 				args.push(current.trim());
-				current = '';
+				current = "";
 				continue;
 			}
 			current += ch;
@@ -178,15 +203,16 @@ function lightDarkCalls(text: string): { args: string[]; raw: string }[] {
 }
 
 function isColor(arg: string): boolean {
-	if (arg === '') return false;
+	if (arg === "") return false;
 	if (/^#[0-9a-fA-F]{3,8}$/.test(arg)) return true;
 	// Іменований колір, `transparent`, `currentColor` — самі літери, без одиниць.
 	if (/^[a-zA-Z]+$/.test(arg)) return true;
 
-	const open = arg.indexOf('(');
+	const open = arg.indexOf("(");
 	if (open === -1) return false;
 	const name = arg.slice(0, open).trim();
-	if (!/^[a-zA-Z-]+$/.test(name) || !COLOR_FUNCTIONS.has(name.toLowerCase())) return false;
+	if (!/^[a-zA-Z-]+$/.test(name) || !COLOR_FUNCTIONS.has(name.toLowerCase()))
+		return false;
 
 	/*
 	 * Дужка функції мусить закриватися САМИМ КІНЦЕМ аргумента.
@@ -198,38 +224,47 @@ function isColor(arg: string): boolean {
 	 */
 	let depth = 0;
 	for (let i = open; i < arg.length; i++) {
-		if (arg[i] === '(') depth++;
-		else if (arg[i] === ')' && --depth === 0) return i === arg.length - 1;
+		if (arg[i] === "(") depth++;
+		else if (arg[i] === ")" && --depth === 0) return i === arg.length - 1;
 	}
 	return false;
 }
 
-describe('light-dark() приймає лише колір (UI-UX-v8 § 1.5.1)', () => {
+describe("light-dark() приймає лише колір (UI-UX-v8 § 1.5.1)", () => {
 	const calls = FILES.flatMap((file) =>
-		lightDarkCalls(stripComments(readFileSync(file, 'utf8'))).map((call) => ({ file, ...call }))
+		lightDarkCalls(stripComments(readFileSync(file, "utf8"))).map((call) => ({
+			file,
+			...call,
+		})),
 	);
 
-	it('перевірка жива: виклики light-dark() знайдено', () => {
+	it("перевірка жива: виклики light-dark() знайдено", () => {
 		expect(
 			calls.length,
-			'жодного light-dark() у стилях — або сканер шукає не там, або палітру ' +
-				'переписали, і тоді цей гейт треба не лагодити, а прибирати'
+			"жодного light-dark() у стилях — або сканер шукає не там, або палітру " +
+				"переписали, і тоді цей гейт треба не лагодити, а прибирати",
 		).toBeGreaterThan(25);
 	});
 
-	it('розбір аргументів живий: колір відрізняється від довжини й url()', () => {
+	it("розбір аргументів живий: колір відрізняється від довжини й url()", () => {
 		// Без цього перевірка нижче була б зелена й на завжди-true `isColor`.
-		expect(isColor('#f5f6fa')).toBe(true);
-		expect(isColor('rgba(var(--accent-rgb), 0.15)')).toBe(true);
-		expect(isColor('light-dark(#4b5563, #a0a0a0)')).toBe(true);
-		expect(isColor('transparent')).toBe(true);
-		expect(isColor('8px'), 'довжина — не колір').toBe(false);
-		expect(isColor('url("/images/a.webp")'), 'url() — не колір').toBe(false);
-		expect(isColor('0 2px 8px rgba(0, 0, 0, 0.2)'), 'ціла тінь — не колір').toBe(false);
-		expect(isColor('rgba(0, 0, 0, 0.2) 0 2px 8px'), 'колір плюс зсуви — не колір').toBe(false);
+		expect(isColor("#f5f6fa")).toBe(true);
+		expect(isColor("rgba(var(--accent-rgb), 0.15)")).toBe(true);
+		expect(isColor("light-dark(#4b5563, #a0a0a0)")).toBe(true);
+		expect(isColor("transparent")).toBe(true);
+		expect(isColor("8px"), "довжина — не колір").toBe(false);
+		expect(isColor('url("/images/a.webp")'), "url() — не колір").toBe(false);
+		expect(
+			isColor("0 2px 8px rgba(0, 0, 0, 0.2)"),
+			"ціла тінь — не колір",
+		).toBe(false);
+		expect(
+			isColor("rgba(0, 0, 0, 0.2) 0 2px 8px"),
+			"колір плюс зсуви — не колір",
+		).toBe(false);
 	});
 
-	it('обидва аргументи кожного виклику — кольори', () => {
+	it("обидва аргументи кожного виклику — кольори", () => {
 		const broken = calls
 			.filter((call) => call.args.length !== 2 || !call.args.every(isColor))
 			.map((call) => `${call.file}: ${call.raw}`)
@@ -237,8 +272,8 @@ describe('light-dark() приймає лише колір (UI-UX-v8 § 1.5.1)', 
 
 		expect(
 			broken,
-			'неколірний аргумент робить значення недійсним, і властивість зникає ' +
-				`ЦІЛКОМ — мовчки, без жодного попередження:\n  ${broken.join('\n  ')}`
+			"неколірний аргумент робить значення недійсним, і властивість зникає " +
+				`ЦІЛКОМ — мовчки, без жодного попередження:\n  ${broken.join("\n  ")}`,
 		).toEqual([]);
 	});
 });
@@ -271,41 +306,46 @@ describe('light-dark() приймає лише колір (UI-UX-v8 § 1.5.1)', 
  * будь-який компонент — перевірка мусить назвати саме той файл. Пройдено на
  * `NetworkIndicator` перед тим, як його виправили.
  */
-describe('перевагу кольорової схеми питає лише вибір теми (UI-UX-v8 § 1.5)', () => {
+describe("перевагу кольорової схеми питає лише вибір теми (UI-UX-v8 § 1.5)", () => {
 	/**
 	 * Три місця, де перевага читається, щоб ЗРОБИТИ вибір, а не обійти його.
 	 * Перелік із причинами, а не голий масив: без причини він стане місцем,
 	 * куди дописують усе, що почервоніло.
 	 */
 	const THEME_CHOICE: Record<string, string> = {
-		'src/app.css': 'блок html:not([data-theme]) — тло й розмиття, поки вибору ще немає',
-		'src/app.html': 'скрипт першого кадру: саме він і виставляє data-theme',
-		'src/routes/+layout.svelte':
-			'слухач change: коли ОС перемикається, застосунок ПЕРЕОБИРАЄ тему через setTheme, і лише в межах пари dark-gray/light-gray'
+		"src/app.css":
+			"блок html:not([data-theme]) — тло й розмиття, поки вибору ще немає",
+		"src/app.html": "скрипт першого кадру: саме він і виставляє data-theme",
+		"src/routes/+layout.svelte":
+			"слухач change: коли ОС перемикається, застосунок ПЕРЕОБИРАЄ тему через setTheme, і лише в межах пари dark-gray/light-gray",
 	};
 
-	const asked = walk('src')
+	const asked = walk("src")
 		.filter((f) => /\.(svelte|css|html|ts)$/.test(f))
 		.filter((f) => !/\.(test|spec)\.ts$/.test(f))
 		// Коментар, що ПОЯСНЮЄ це правило, не є його порушенням — інакше файл
 		// із розбором власного дефекту потрапляв би в перелік замість дефекту.
-		.filter((f) => /prefers-color-scheme/.test(stripComments(readFileSync(f, 'utf8'))))
-		.map((f) => f.split(sep).join('/'))
+		.filter((f) =>
+			/prefers-color-scheme/.test(stripComments(readFileSync(f, "utf8"))),
+		)
+		.map((f) => f.split(sep).join("/"))
 		.sort();
 
-	it('перевірка жива: сам вибір теми знайдено', () => {
+	it("перевірка жива: сам вибір теми знайдено", () => {
 		// Порожній результат тут означав би не «порушень немає», а що сканер
 		// дивиться не туди: три дозволені місця мусять знайтися завжди.
-		expect(asked.filter((f) => f in THEME_CHOICE)).toEqual(Object.keys(THEME_CHOICE).sort());
+		expect(asked.filter((f) => f in THEME_CHOICE)).toEqual(
+			Object.keys(THEME_CHOICE).sort(),
+		);
 	});
 
-	it('поза вибором теми ніхто не питає систему', () => {
+	it("поза вибором теми ніхто не питає систему", () => {
 		const offenders = asked.filter((f) => !(f in THEME_CHOICE));
 		expect(
 			offenders,
-			'елемент піде за налаштуванням СИСТЕМИ, поки сторінка йде за вибором ' +
+			"елемент піде за налаштуванням СИСТЕМИ, поки сторінка йде за вибором " +
 				`користувача — і в темах поза парою light/dark правильного варіанта ` +
-				`не буде взагалі:\n  ${offenders.join('\n  ')}`
+				`не буде взагалі:\n  ${offenders.join("\n  ")}`,
 		).toEqual([]);
 	});
 });

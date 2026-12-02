@@ -34,7 +34,10 @@ const styleFiles = all.filter((f) => /\.(css|svelte)$/.test(f));
 
 describe("продуктивність", () => {
 	it("перевірка жива: компоненти знайдено", () => {
-		expect(svelteFiles.length, "жодного .svelte — сканер шукає не там").toBeGreaterThan(20);
+		expect(
+			svelteFiles.length,
+			"жодного .svelte — сканер шукає не там",
+		).toBeGreaterThan(20);
 	});
 
 	/**
@@ -52,15 +55,21 @@ describe("продуктивність", () => {
 			for (const tag of text.matchAll(/<img\b[\s\S]*?\/?>/g)) {
 				total += 1;
 				if (!/\bwidth=/.test(tag[0]) || !/\bheight=/.test(tag[0])) {
-					bad.push(`${file.slice(ROOT.length + 1)}: ${tag[0].replace(/\s+/g, " ").slice(0, 70)}`);
+					bad.push(
+						`${file.slice(ROOT.length + 1)}: ${tag[0].replace(/\s+/g, " ").slice(0, 70)}`,
+					);
 				}
 			}
 		}
 
-		expect(total, "жодного <img> не знайдено — перевірка мертва").toBeGreaterThan(0);
-		expect(bad, `без width/height — стрибок розкладки на завантаженні:\n${bad.join("\n")}`).toEqual(
-			[]
-		);
+		expect(
+			total,
+			"жодного <img> не знайдено — перевірка мертва",
+		).toBeGreaterThan(0);
+		expect(
+			bad,
+			`без width/height — стрибок розкладки на завантаженні:\n${bad.join("\n")}`,
+		).toEqual([]);
 	});
 
 	/**
@@ -73,12 +82,14 @@ describe("продуктивність", () => {
 		for (const file of styleFiles) {
 			const text = readFileSync(file, "utf8");
 			for (const block of text.matchAll(/@font-face\s*\{[^}]*\}/g)) {
-				if (!/font-display\s*:/.test(block[0])) bad.push(file.slice(ROOT.length + 1));
+				if (!/font-display\s*:/.test(block[0]))
+					bad.push(file.slice(ROOT.length + 1));
 			}
 		}
-		expect(bad, `@font-face без font-display — текст буде невидимий:\n${bad.join("\n")}`).toEqual(
-			[]
-		);
+		expect(
+			bad,
+			`@font-face без font-display — текст буде невидимий:\n${bad.join("\n")}`,
+		).toEqual([]);
 	});
 
 	/**
@@ -87,9 +98,14 @@ describe("продуктивність", () => {
 	 * (AI-AGENT-PITFALLS-v8 § 1.3).
 	 */
 	it("бюджет бандла має скрипт, npm-команду і крок у CI (§ 10.1)", () => {
-		expect(existsSync(join(ROOT, "scripts/check-bundle.mjs")), "немає скрипта бюджету").toBe(true);
+		expect(
+			existsSync(join(ROOT, "scripts/check-bundle.mjs")),
+			"немає скрипта бюджету",
+		).toBe(true);
 
-		const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
+		const pkg = JSON.parse(
+			readFileSync(join(ROOT, "package.json"), "utf8"),
+		) as {
 			scripts?: Record<string, string>;
 		};
 		const script = pkg.scripts?.["check:bundle"];
@@ -104,7 +120,7 @@ describe("продуктивність", () => {
 			.replace(/^\s*#.*$/gm, "");
 		expect(
 			/npm run check:bundle/.test(ci),
-			"бюджет не стоїть у CI — скрипт, якого ніхто не кличе, нічого не тримає"
+			"бюджет не стоїть у CI — скрипт, якого ніхто не кличе, нічого не тримає",
 		).toBe(true);
 	});
 });

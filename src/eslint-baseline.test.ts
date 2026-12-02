@@ -1,5 +1,5 @@
-import { ESLint } from 'eslint';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { ESLint } from "eslint";
+import { beforeAll, describe, expect, it } from "vitest";
 
 /**
  * CODE-QUALITY-v8 § 6.4.2 — базовий набір ESLint увімкнений.
@@ -19,25 +19,25 @@ import { beforeAll, describe, expect, it } from 'vitest';
  * те саме, що вимкнене правило. Тест ловить лише `off`.
  */
 const BASELINE = [
-	'no-restricted-imports',
-	'no-eval',
-	'no-implied-eval',
-	'no-new-func',
-	'no-script-url',
-	'no-restricted-syntax',
+	"no-restricted-imports",
+	"no-eval",
+	"no-implied-eval",
+	"no-new-func",
+	"no-script-url",
+	"no-restricted-syntax",
 	// DEBUGGING-v8 § 4. Вимкнення поверне стан, у якому налагоджувальний вивід
 	// їде в продакшн повз буфер логів і повз звіт для розробника.
-	'no-console',
-	'no-restricted-globals',
-	'no-restricted-properties',
-	'@typescript-eslint/no-explicit-any',
-	'@typescript-eslint/no-unused-vars',
-	'@typescript-eslint/ban-ts-comment',
-	'svelte/no-at-html-tags',
-	'svelte/require-each-key',
-	'svelte/valid-compile',
-	'svelte/prefer-svelte-reactivity',
-	'svelte/no-navigation-without-resolve'
+	"no-console",
+	"no-restricted-globals",
+	"no-restricted-properties",
+	"@typescript-eslint/no-explicit-any",
+	"@typescript-eslint/no-unused-vars",
+	"@typescript-eslint/ban-ts-comment",
+	"svelte/no-at-html-tags",
+	"svelte/require-each-key",
+	"svelte/valid-compile",
+	"svelte/prefer-svelte-reactivity",
+	"svelte/no-navigation-without-resolve",
 ] as const;
 
 /**
@@ -45,10 +45,12 @@ const BASELINE = [
  * overrides-блоці для цього розширення, і на `.ts` їх у зібраному конфігу немає.
  * Файли зі списку винятків для `svelte/no-at-html-tags` для зразка не годяться.
  */
-const SAMPLE = 'src/routes/+layout.svelte';
+const SAMPLE = "src/routes/+layout.svelte";
 
 function levelOf(entry: unknown): string | number | undefined {
-	return Array.isArray(entry) ? (entry[0] as string | number) : (entry as string | number);
+	return Array.isArray(entry)
+		? (entry[0] as string | number)
+		: (entry as string | number);
 }
 
 /**
@@ -85,7 +87,7 @@ const eslint = new ESLint();
  */
 const HOOK_BUDGET_MS = 120_000;
 
-describe('базовий набір ESLint (CODE-QUALITY-v8 § 6.4.1)', () => {
+describe("базовий набір ESLint (CODE-QUALITY-v8 § 6.4.1)", () => {
 	// Node API замість `npx eslint --print-config`: з Node 22+ спроба запустити
 	// `.cmd` без `shell: true` падає з EINVAL, а `shell: true` дає DEP0190.
 	// Через API це той самий зібраний конфіг, тільки без підпроцесу й швидше.
@@ -98,14 +100,20 @@ describe('базовий набір ESLint (CODE-QUALITY-v8 § 6.4.1)', () => {
 		rules = config.rules;
 	}, HOOK_BUDGET_MS);
 
-	it.each(BASELINE)('%s не вимкнене', (rule) => {
+	it.each(BASELINE)("%s не вимкнене", (rule) => {
 		const level = levelOf(rules[rule]);
 		expect(
 			level,
-			'правило відсутнє у зібраному конфігу — звіт lint не покриває цей клас порушень'
+			"правило відсутнє у зібраному конфігу — звіт lint не покриває цей клас порушень",
 		).toBeDefined();
-		expect(level, 'правило вимкнене — зелений lint нічого не доводить').not.toBe('off');
-		expect(level, 'правило вимкнене — зелений lint нічого не доводить').not.toBe(0);
+		expect(
+			level,
+			"правило вимкнене — зелений lint нічого не доводить",
+		).not.toBe("off");
+		expect(
+			level,
+			"правило вимкнене — зелений lint нічого не доводить",
+		).not.toBe(0);
 	});
 });
 
@@ -147,10 +155,10 @@ describe('базовий набір ESLint (CODE-QUALITY-v8 § 6.4.1)', () => {
  * Перебір у тілі одного `it` дає той самий звіт і не має цього стану.
  */
 const DEBT: Readonly<Record<string, number>> = {
-	'svelte/no-navigation-without-resolve': 12
+	"svelte/no-navigation-without-resolve": 0,
 };
 
-describe('борг ESLint — число, що лише спадає (CODE-QUALITY-v8 § 6.4.3)', () => {
+describe("борг ESLint — число, що лише спадає (CODE-QUALITY-v8 § 6.4.3)", () => {
 	let counts: Record<string, number>;
 	let errors = 0;
 	let linted = 0;
@@ -160,19 +168,19 @@ describe('борг ESLint — число, що лише спадає (CODE-QUALI
 		// `.cmd` без `shell: true` з Node 22+ падає з EINVAL, а `shell: true`
 		// дає DEP0190. Запас за таймаутом навмисний — плаваючий гейт гірший за
 		// відсутній, бо на нього перестають дивитися.
-		const results = await eslint.lintFiles(['.']);
+		const results = await eslint.lintFiles(["."]);
 		counts = {};
 		linted = results.length;
 		for (const result of results) {
 			for (const message of result.messages) {
-				const rule = message.ruleId ?? '(без правила)';
+				const rule = message.ruleId ?? "(без правила)";
 				counts[rule] = (counts[rule] ?? 0) + 1;
 				if (message.severity === 2) errors++;
 			}
 		}
 	}, HOOK_BUDGET_MS);
 
-	it('перевірка жива: lint пройшов по джерелах проєкту', () => {
+	it("перевірка жива: lint пройшов по джерелах проєкту", () => {
 		/*
 		 * Межа не нуль, і це різні твердження.
 		 *
@@ -185,45 +193,46 @@ describe('борг ESLint — число, що лише спадає (CODE-QUALI
 		 * падає на звичайному рості й скороченні дерева, але порожнечу називає.
 		 * Взято з `adoptananimal` (`bfaa531`), де цей клас і знайшли.
 		 */
-		expect(linted, 'ESLint не взяв жодного файлу — гейт міряє порожнечу').toBeGreaterThan(
-			200
-		);
+		expect(
+			linted,
+			"ESLint не взяв жодного файлу — гейт міряє порожнечу",
+		).toBeGreaterThan(200);
 	});
 
-	it('помилок немає — борг це попередження, а не поламана збірка', () => {
-		expect(errors, 'lint червоний: це вже не борг, а зламаний гейт').toBe(0);
+	it("помилок немає — борг це попередження, а не поламана збірка", () => {
+		expect(errors, "lint червоний: це вже не борг, а зламаний гейт").toBe(0);
 	});
 
-	it('борг не зріс і жодне число не застаріло', () => {
+	it("борг не зріс і жодне число не застаріло", () => {
 		const drift: string[] = [];
 		for (const [rule, declared] of Object.entries(DEBT)) {
 			const actual = counts[rule] ?? 0;
 			if (actual > declared) {
 				drift.push(
 					`${rule}: борг ВИРІС — ${actual} проти записаних ${declared}. ` +
-						'Правило в режимі warn лише для того, щоб число спадало.'
+						"Правило в режимі warn лише для того, щоб число спадало.",
 				);
 			} else if (actual < declared) {
 				drift.push(
 					`${rule}: борг скоротився до ${actual}, а в DEBT досі ${declared}. ` +
-						'Опустіть число тим самим комітом — інакше воно застаріє мовчки.'
+						"Опустіть число тим самим комітом — інакше воно застаріє мовчки.",
 				);
 			}
 		}
-		expect(drift, drift.join('\n')).toEqual([]);
+		expect(drift, drift.join("\n")).toEqual([]);
 	});
 
-	it('немає боргу без записаного числа', () => {
+	it("немає боргу без записаного числа", () => {
 		const unlisted = Object.keys(counts).filter((rule) => !(rule in DEBT));
 		expect(
 			unlisted,
-			`правило дає попередження, а числа для нього немає:\n${unlisted.join('\n')}`
+			`правило дає попередження, а числа для нього немає:\n${unlisted.join("\n")}`,
 		).toEqual([]);
 	});
 
-	it('сума боргу дорівнює тому, що звітує lint', () => {
+	it("сума боргу дорівнює тому, що звітує lint", () => {
 		const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 		const declared = Object.values(DEBT).reduce((sum, n) => sum + n, 0);
-		expect(total, 'сума в DEBT розійшлася з прогоном').toBe(declared);
+		expect(total, "сума в DEBT розійшлася з прогоном").toBe(declared);
 	});
 });

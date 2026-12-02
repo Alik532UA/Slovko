@@ -1,18 +1,16 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import {
-		Search,
-		Loader,
-		Clipboard,
-		Radio
-	} from "lucide-svelte";
+	import { Search, Loader, Clipboard, Radio } from "lucide-svelte";
 	import {
 		FriendsService,
 		type UserProfile,
-	} from "$lib/services/firebase/FriendsService";
-	import { PresenceService, type DiscoveryUser } from "$lib/services/firebase/PresenceService.svelte";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
-	import { logService } from "$lib/services/logService.svelte";
+	} from "#lib/services/firebase/FriendsService.ts";
+	import {
+		PresenceService,
+		type DiscoveryUser,
+	} from "#lib/services/firebase/PresenceService.svelte.ts";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import UserAvatar from "./UserAvatar.svelte";
 	import FollowButton from "./FollowButton.svelte";
 	import { onDestroy } from "svelte";
@@ -41,13 +39,18 @@
 			isSearching = false;
 			return;
 		}
-		searchTimeout = setTimeout(() => { performSearch(); }, 500);
+		searchTimeout = setTimeout(() => {
+			performSearch();
+		}, 500);
 	}
 
 	async function pasteFromClipboard() {
 		try {
 			const text = await navigator.clipboard.readText();
-			if (text) { searchQuery = text.trim(); handleSearchInput(); }
+			if (text) {
+				searchQuery = text.trim();
+				handleSearchInput();
+			}
 		} catch (err) {
 			logService.error("ui", "Failed to read clipboard:", err);
 		}
@@ -55,14 +58,20 @@
 
 	async function performSearch() {
 		const query = searchQuery.trim();
-		if (query.length < 2) { searchRequests.invalidate(); searchResults = []; isSearching = false; return; }
+		if (query.length < 2) {
+			searchRequests.invalidate();
+			searchResults = [];
+			isSearching = false;
+			return;
+		}
 		const requestId = searchRequests.next();
 		isSearching = true;
 		try {
 			const results = await FriendsService.searchUsers(query);
 			if (searchRequests.isCurrent(requestId)) searchResults = results;
 		} catch (error) {
-			if (searchRequests.isCurrent(requestId)) logService.error("sync", "Search failed", error);
+			if (searchRequests.isCurrent(requestId))
+				logService.error("sync", "Search failed", error);
 		} finally {
 			if (searchRequests.isCurrent(requestId)) isSearching = false;
 		}
@@ -78,14 +87,22 @@
 			await PresenceService.leaveDiscoveryMode();
 			return;
 		}
-		if (!authStore.user?.uid) { isDiscoveryMode = false; return; }
+		if (!authStore.user?.uid) {
+			isDiscoveryMode = false;
+			return;
+		}
 		await PresenceService.enterDiscoveryMode({
 			displayName: resolveDiscoveryDisplayName(authStore.user),
 			photoURL: authStore.user.photoURL,
 		});
-		if (!isDiscoveryMode) { await PresenceService.leaveDiscoveryMode(); return; }
+		if (!isDiscoveryMode) {
+			await PresenceService.leaveDiscoveryMode();
+			return;
+		}
 		discoveryUnsub?.();
-		discoveryUnsub = PresenceService.subscribeToDiscovery((users) => { discoveryUsers = users; });
+		discoveryUnsub = PresenceService.subscribeToDiscovery((users) => {
+			discoveryUsers = users;
+		});
 	}
 
 	onDestroy(() => {
@@ -117,7 +134,7 @@
 			class="search-input"
 			data-testid="search-users-input"
 		/>
-		
+
 		<!--
 			`input-tools` — область наведення: смуга на всю висоту поля праворуч.
 			Вона більша за саму кнопку, тож сходинка «курсор над кнопками» (90%) тут
@@ -146,7 +163,12 @@
 		<div class="results-list" data-testid="user-search-results-list">
 			{#each searchResults as user (user.uid)}
 				<div class="user-card">
-					<UserAvatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} size={36} />
+					<UserAvatar
+						uid={user.uid}
+						photoURL={user.photoURL}
+						displayName={user.displayName}
+						size={36}
+					/>
 
 					<div class="user-info">
 						<span class="display-name">{user.displayName || "User"}</span>
@@ -159,7 +181,6 @@
 							не додавала: пошук працює за ТОЧНИМ збігом, тобто людина щойно
 							сама ввела цю адресу.
 						-->
-
 					</div>
 
 					<FollowButton
@@ -179,7 +200,7 @@
 			</p>
 		</div>
 	{/if}
-	
+
 	<!-- Active Search / Discovery Mode -->
 	<div class="discovery-section">
 		<div class="discovery-header">
@@ -187,17 +208,17 @@
 				<Radio size={20} class={isDiscoveryMode ? "pulse-icon" : ""} />
 				<span>{$_("discovery.title")}</span>
 			</div>
-			
-			<button 
-				class="toggle-btn" 
-				class:active={isDiscoveryMode} 
+
+			<button
+				class="toggle-btn"
+				class:active={isDiscoveryMode}
 				onclick={toggleDiscoveryMode}
 				data-testid="discovery-toggle"
 			>
 				{isDiscoveryMode ? $_("discovery.disable") : $_("discovery.enable")}
 			</button>
 		</div>
-		
+
 		<p class="discovery-hint">
 			{$_("discovery.hint")}
 		</p>
@@ -205,14 +226,22 @@
 		{#if isDiscoveryMode && discoveryUsers.length > 0}
 			<div class="discovery-list" data-testid="discovery-list">
 				{#each discoveryUsers as user (user.uid)}
-					<div class="user-card discovery-card" animate:flip={{ duration: 300 }}>
-						<UserAvatar uid={user.uid} photoURL={user.photoURL} displayName={user.displayName} size={32} />
-						
+					<div
+						class="user-card discovery-card"
+						animate:flip={{ duration: 300 }}
+					>
+						<UserAvatar
+							uid={user.uid}
+							photoURL={user.photoURL}
+							displayName={user.displayName}
+							size={32}
+						/>
+
 						<div class="user-info">
 							<span class="display-name">{user.displayName}</span>
 							<span class="status-indicator">{$_("discovery.active")}</span>
 						</div>
-						
+
 						<FollowButton
 							uid={user.uid}
 							displayName={user.displayName}
@@ -313,7 +342,8 @@
 		border-color: var(--accent);
 	}
 
-	.results-list, .discovery-list {
+	.results-list,
+	.discovery-list {
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
@@ -337,7 +367,7 @@
 	.user-card:hover {
 		background: var(--bg-hover);
 	}
-	
+
 	.discovery-card {
 		border: 1px solid var(--status-info-bg);
 		background: var(--status-info-bg);
@@ -365,7 +395,7 @@
 		color: var(--text-secondary);
 		font-size: 0.9rem;
 	}
-	
+
 	/* Discovery Section Styles */
 	.discovery-section {
 		margin-top: 1rem;
@@ -375,13 +405,13 @@
 		flex-direction: column;
 		gap: 0.75rem;
 	}
-	
+
 	.discovery-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 	}
-	
+
 	.discovery-title {
 		display: flex;
 		align-items: center;
@@ -389,13 +419,13 @@
 		font-weight: 600;
 		color: var(--text-primary);
 	}
-	
+
 	.discovery-hint {
 		font-size: 0.8rem;
 		color: var(--text-secondary);
 		margin: 0;
 	}
-	
+
 	.toggle-btn {
 		background: var(--bg-secondary);
 		border: 1px solid var(--border);
@@ -406,22 +436,22 @@
 		cursor: pointer;
 		transition: all 0.2s;
 	}
-	
+
 	.toggle-btn:hover {
 		background: var(--bg-hover);
 	}
-	
+
 	.toggle-btn.active {
 		background: var(--status-success-bg);
 		color: var(--status-success);
 		border: 1px solid var(--status-success-bg);
 	}
-	
+
 	.status-indicator {
 		font-size: 0.7rem;
 		color: var(--status-success);
 	}
-	
+
 	.discovery-waiting {
 		display: flex;
 		flex-direction: column;

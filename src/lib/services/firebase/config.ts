@@ -42,7 +42,8 @@ import { getDatabase, type Database } from "firebase/database";
 const firebaseConfig = {
 	apiKey: "AIzaSyBnVP4mFgY94QLBe9_2eZ1ie4MJ9z32fC4",
 	authDomain: "slovko-alik532.firebaseapp.com",
-	databaseURL: "https://slovko-alik532-default-rtdb.europe-west1.firebasedatabase.app",
+	databaseURL:
+		"https://slovko-alik532-default-rtdb.europe-west1.firebasedatabase.app",
 	projectId: "slovko-alik532",
 	storageBucket: "slovko-alik532.firebasestorage.app",
 	messagingSenderId: "611915779855",

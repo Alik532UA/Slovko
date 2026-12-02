@@ -1,6 +1,6 @@
-import { getTranslation } from "$lib/data/wordService";
-import type { GameData } from "$lib/services/gameDataService";
-import type { Language, TenseForm } from "$lib/types";
+import { getTranslation } from "#lib/data/wordService.ts";
+import type { GameData } from "#lib/services/gameDataService.ts";
+import type { Language, TenseForm } from "#lib/types/index.ts";
 import type {
 	FlowCardInstance,
 	FlowDeckSource,
@@ -128,12 +128,8 @@ export function toFlowCardInstance(
 		item,
 		promptText: isSourcePrompt ? item.sourceText : item.targetText,
 		answerText: isSourcePrompt ? item.targetText : item.sourceText,
-		promptLanguage: isSourcePrompt
-			? item.sourceLanguage
-			: item.targetLanguage,
-		answerLanguage: isSourcePrompt
-			? item.targetLanguage
-			: item.sourceLanguage,
+		promptLanguage: isSourcePrompt ? item.sourceLanguage : item.targetLanguage,
+		answerLanguage: isSourcePrompt ? item.targetLanguage : item.sourceLanguage,
 		isRetry,
 	};
 }
@@ -161,7 +157,10 @@ export function requeueCard(
 	card: FlowCardInstance,
 	offset = 3,
 ): FlowCardInstance[] {
-	const insertAt = Math.min(queue.length, Math.max(0, currentIndex + 1 + offset));
+	const insertAt = Math.min(
+		queue.length,
+		Math.max(0, currentIndex + 1 + offset),
+	);
 	const retryCard: FlowCardInstance = {
 		...card,
 		instanceId: createInstanceId(card.item.id),

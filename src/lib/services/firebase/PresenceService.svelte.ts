@@ -6,7 +6,7 @@
 	sendSignal,
 	watchDiscovery,
 	watchInbox,
-	watchStatus
+	watchStatus,
 } from "./presenceRtdb";
 // Імпорт ТИПУ, а не значення: він зникає при компіляції, тож мережі в модуль не
 // приносить — саме тому інваріант § 10.4 його й не рахує.
@@ -75,7 +75,7 @@ export interface InteractionEvent {
 
 /**
  * PresenceService — сервіс для відстеження онлайн-статусу та обміну сигналами.
- * 
+ *
  * Архітектурні принципи:
  * 1. SSoT: Єдине джерело статусів та подій взаємодії.
  * 2. UDF: Події додаються через addInteraction, видаляються через removeInteraction.
@@ -88,7 +88,10 @@ class PresenceServiceClass {
 	interactions = $state<InteractionEvent[]>([]);
 
 	// Внутрішній стан управління підписками
-	private statusUnsubscribers: Map<string, { unsub: Unsubscribe, count: number }> = new Map();
+	private statusUnsubscribers: Map<
+		string,
+		{ unsub: Unsubscribe; count: number }
+	> = new Map();
 	private signalUnsubscribe: Unsubscribe | null = null;
 	private discoveryUnsubscribe: Unsubscribe | null = null;
 	private currentUid: string | null = null;
@@ -113,22 +116,27 @@ class PresenceServiceClass {
 		const toTrack = uids.slice(0, limit);
 
 		// Перевірка: чи змінився список UIDs?
-		if (this.lastTrackedUids.length === toTrack.length &&
-			this.lastTrackedUids.every((uid, i) => uid === toTrack[i])) {
+		if (
+			this.lastTrackedUids.length === toTrack.length &&
+			this.lastTrackedUids.every((uid, i) => uid === toTrack[i])
+		) {
 			return;
 		}
 
 		this.lastTrackedUids = toTrack;
 
 		// Спочатку відписуємося від попередніх фонових підписок
-		this.backgroundUnsubscribers.forEach(unsub => unsub());
+		this.backgroundUnsubscribers.forEach((unsub) => unsub());
 		this.backgroundUnsubscribers = [];
 
 		if (this.isPaused) return;
 
-		logService.log("presence", `Setting up background tracking for ${toTrack.length} friends (limit: ${limit})`);
+		logService.log(
+			"presence",
+			`Setting up background tracking for ${toTrack.length} friends (limit: ${limit})`,
+		);
 
-		toTrack.forEach(uid => {
+		toTrack.forEach((uid) => {
 			this.backgroundUnsubscribers.push(this.trackFriendStatus(uid));
 		});
 	}
@@ -139,7 +147,10 @@ class PresenceServiceClass {
 	 */
 	async init(uid: string) {
 		if (this.currentUid === uid && this.isInitialized) {
-			logService.log("presence", "PresenceService already initialized for this user");
+			logService.log(
+				"presence",
+				"PresenceService already initialized for this user",
+			);
 			return;
 		}
 
@@ -154,9 +165,16 @@ class PresenceServiceClass {
 
 		// Налаштування відстеження видимості вкладки
 		if (typeof document !== "undefined") {
-			if (this.boundHandleVisibilityChange) document.removeEventListener("visibilitychange", this.boundHandleVisibilityChange);
+			if (this.boundHandleVisibilityChange)
+				document.removeEventListener(
+					"visibilitychange",
+					this.boundHandleVisibilityChange,
+				);
 			this.boundHandleVisibilityChange = () => this.handleVisibilityChange();
-			document.addEventListener("visibilitychange", this.boundHandleVisibilityChange);
+			document.addEventListener(
+				"visibilitychange",
+				this.boundHandleVisibilityChange,
+			);
 		}
 
 		// Налаштування власного онлайн-статусу
@@ -172,7 +190,9 @@ class PresenceServiceClass {
 	private setupOwnStatus(uid: string) {
 		announceOnline(uid)
 			.then(() => logService.log("presence", "User status set to online"))
-			.catch((err) => logService.error("presence", "Failed to set online status", err));
+			.catch((err) =>
+				logService.error("presence", "Failed to set online status", err),
+			);
 	}
 
 	/**
@@ -183,7 +203,11 @@ class PresenceServiceClass {
 		this.signalUnsubscribe?.();
 		this.signalUnsubscribe = null;
 
-		logService.log("interaction", "Setting up server-side signal listener for:", uid);
+		logService.log(
+			"interaction",
+			"Setting up server-side signal listener for:",
+			uid,
+		);
 
 		this.signalUnsubscribe = watchInbox(uid, async (slot, signal) => {
 			/*
@@ -197,12 +221,15 @@ class PresenceServiceClass {
 			if (this.processedSignals.has(seenKey)) return;
 
 			this.processedSignals.add(seenKey);
-			logService.log("interaction", `New signal [${signal.type}] from ${signal.fromUid}`);
+			logService.log(
+				"interaction",
+				`New signal [${signal.type}] from ${signal.fromUid}`,
+			);
 
 			this.addInteraction({
-				type: 'incoming_wave',
+				type: "incoming_wave",
 				uid: signal.fromUid,
-				profile: { name: signal.fromName, photoURL: signal.fromPhoto ?? null }
+				profile: { name: signal.fromName, photoURL: signal.fromPhoto ?? null },
 			});
 
 			// Прибираємо оброблений сигнал зі своєї скриньки (consume pattern).
@@ -218,10 +245,17 @@ class PresenceServiceClass {
 	 * Надсилає сигнал іншому користувачу.
 	 * Ключ у скриньці — uid відправника: один слот на людину (§ 12.1).
 	 */
-	async sendWave(targetUid: string, senderProfile: { name: string; photoURL: string | null }, eventId?: string) {
+	async sendWave(
+		targetUid: string,
+		senderProfile: { name: string; photoURL: string | null },
+		eventId?: string,
+	) {
 		const currentUser = auth().currentUser;
 		if (!currentUser || !targetUid || targetUid === currentUser.uid) {
-			logService.error("interaction", "Cannot send wave: invalid sender or target");
+			logService.error(
+				"interaction",
+				"Cannot send wave: invalid sender or target",
+			);
 			return;
 		}
 
@@ -229,24 +263,30 @@ class PresenceServiceClass {
 		const now = Date.now();
 		const lastSent = this.lastSignalSentAt.get(targetUid) || 0;
 		if (now - lastSent < 2000) {
-			logService.warn("interaction", "Wave throttled: too frequent for this user");
+			logService.warn(
+				"interaction",
+				"Wave throttled: too frequent for this user",
+			);
 			return;
 		}
 
 		this.lastSignalSentAt.set(targetUid, now);
-		logService.log("interaction", `Sending wave to: ${targetUid} from: ${currentUser.uid}`);
+		logService.log(
+			"interaction",
+			`Sending wave to: ${targetUid} from: ${currentUser.uid}`,
+		);
 
 		try {
-			if (eventId) this.updateInteractionState(eventId, 'sent');
+			if (eventId) this.updateInteractionState(eventId, "sent");
 			await sendSignal(targetUid, currentUser.uid, {
 				type: "wave",
 				fromName: senderProfile.name,
-				fromPhoto: senderProfile.photoURL
+				fromPhoto: senderProfile.photoURL,
 			});
 			logService.log("interaction", "Wave successfully sent");
 		} catch (error) {
 			this.lastSignalSentAt.delete(targetUid);
-			if (eventId) this.updateInteractionState(eventId, 'expanded');
+			if (eventId) this.updateInteractionState(eventId, "expanded");
 			logService.error("interaction", "Failed to send wave", error);
 		}
 	}
@@ -254,20 +294,31 @@ class PresenceServiceClass {
 	/**
 	 * Додає подію в чергу взаємодії (UDF)
 	 */
-	private addInteraction(event: Omit<InteractionEvent, 'id' | 'timestamp' | 'state'> & { id?: string, state?: InteractionEvent['state'] }) {
+	private addInteraction(
+		event: Omit<InteractionEvent, "id" | "timestamp" | "state"> & {
+			id?: string;
+			state?: InteractionEvent["state"];
+		},
+	) {
 		const id = event.id || crypto.randomUUID();
 
 		// Захист від дублювання (особливо для 'online' сповіщень)
-		if (event.type === 'online') {
-			const exists = this.interactions.some(i => i.uid === event.uid && i.type === 'online');
+		if (event.type === "online") {
+			const exists = this.interactions.some(
+				(i) => i.uid === event.uid && i.type === "online",
+			);
 			if (exists) return;
 		}
 
 		const newEvent: InteractionEvent = {
 			id,
 			timestamp: Date.now(),
-			state: event.state || (event.type === 'incoming_wave' || event.type === 'new_follower' ? 'expanded' : 'collapsed'),
-			...event
+			state:
+				event.state ||
+				(event.type === "incoming_wave" || event.type === "new_follower"
+					? "expanded"
+					: "collapsed"),
+			...event,
 		};
 
 		this.interactions.push(newEvent);
@@ -277,14 +328,14 @@ class PresenceServiceClass {
 	 * Видаляє подію з черги (UDF)
 	 */
 	removeInteraction(id: string) {
-		this.interactions = this.interactions.filter(i => i.id !== id);
+		this.interactions = this.interactions.filter((i) => i.id !== id);
 	}
 
 	/**
 	 * Оновлює стан події (UDF)
 	 */
-	updateInteractionState(id: string, state: InteractionEvent['state']) {
-		const event = this.interactions.find(i => i.id === id);
+	updateInteractionState(id: string, state: InteractionEvent["state"]) {
+		const event = this.interactions.find((i) => i.id === id);
 		if (event) event.state = state;
 	}
 
@@ -299,7 +350,10 @@ class PresenceServiceClass {
 		if (isHidden === this.isPaused) return;
 
 		this.isPaused = isHidden;
-		logService.log("presence", `Visibility changed: ${isHidden ? "hidden" : "visible"}`);
+		logService.log(
+			"presence",
+			`Visibility changed: ${isHidden ? "hidden" : "visible"}`,
+		);
 
 		if (this.isPaused) {
 			this.stopListeners();
@@ -309,7 +363,7 @@ class PresenceServiceClass {
 	}
 
 	private stopListeners() {
-		this.statusUnsubscribers.forEach(entry => entry.unsub());
+		this.statusUnsubscribers.forEach((entry) => entry.unsub());
 		if (this.signalUnsubscribe) {
 			this.signalUnsubscribe();
 			this.signalUnsubscribe = null;
@@ -343,7 +397,10 @@ class PresenceServiceClass {
 		logService.log("presence", "Going offline for:", uid);
 
 		if (typeof document !== "undefined" && this.boundHandleVisibilityChange) {
-			document.removeEventListener("visibilitychange", this.boundHandleVisibilityChange);
+			document.removeEventListener(
+				"visibilitychange",
+				this.boundHandleVisibilityChange,
+			);
 			this.boundHandleVisibilityChange = null;
 		}
 
@@ -362,7 +419,10 @@ class PresenceServiceClass {
 	/**
 	 * Discovery Mode (Активний пошук)
 	 */
-	async enterDiscoveryMode(profile: { displayName: string; photoURL: string | null }) {
+	async enterDiscoveryMode(profile: {
+		displayName: string;
+		photoURL: string | null;
+	}) {
 		if (!this.currentUid) return;
 
 		await enterDiscovery(this.currentUid, profile);
@@ -388,7 +448,7 @@ class PresenceServiceClass {
 	 * Відстеження статусу друзів
 	 */
 	trackFriendStatus(uid: string): () => void {
-		if (uid === this.currentUid) return () => { };
+		if (uid === this.currentUid) return () => {};
 
 		const existing = this.statusUnsubscribers.get(uid);
 		if (existing) {
@@ -405,7 +465,7 @@ class PresenceServiceClass {
 				const isNew = !prev || prev.state !== "online";
 				const now = Date.now();
 				const lastChanged = (data.lastChanged as number) || 0;
-				const isRecent = (now - lastChanged) < 10000;
+				const isRecent = now - lastChanged < 10000;
 
 				// Ми показуємо сповіщення ТІЛЬКИ якщо:
 				// 1. Статус змінився на 'online' (isNew)
@@ -425,13 +485,14 @@ class PresenceServiceClass {
 	}
 
 	private async handleFriendOnline(uid: string) {
-		const { friendsStore } = await import("../../controllers/FriendsStore.svelte");
+		const { friendsStore } =
+			await import("../../controllers/FriendsStore.svelte");
 		const profile = await friendsStore.getProfile(uid);
 		if (profile) {
 			this.addInteraction({
-				type: 'online',
+				type: "online",
 				uid,
-				profile: { name: profile.displayName, photoURL: profile.photoURL }
+				profile: { name: profile.displayName, photoURL: profile.photoURL },
 			});
 		}
 	}
@@ -453,14 +514,26 @@ class PresenceServiceClass {
 	/**
 	 * API для відкриття меню вручну
 	 */
-	openInteractionMenu(uid: string, profile: { name: string; photoURL: string | null }) {
+	openInteractionMenu(
+		uid: string,
+		profile: { name: string; photoURL: string | null },
+	) {
 		const id = `manual_menu-${uid}`;
-		this.addInteraction({ id, type: 'manual_menu', uid, profile, state: 'collapsed' });
-		setTimeout(() => this.updateInteractionState(id, 'expanded'), 50);
+		this.addInteraction({
+			id,
+			type: "manual_menu",
+			uid,
+			profile,
+			state: "collapsed",
+		});
+		setTimeout(() => this.updateInteractionState(id, "expanded"), 50);
 	}
 
-	addFollowerNotification(uid: string, profile: { name: string; photoURL: string | null }) {
-		this.addInteraction({ type: 'new_follower', uid, profile });
+	addFollowerNotification(
+		uid: string,
+		profile: { name: string; photoURL: string | null },
+	) {
+		this.addInteraction({ type: "new_follower", uid, profile });
 	}
 
 	/**
@@ -470,14 +543,14 @@ class PresenceServiceClass {
 		const user = auth().currentUser;
 
 		this.addInteraction({
-			type: 'daily_goal_reached',
-			uid: user ? user.uid : 'local_goal',
+			type: "daily_goal_reached",
+			uid: user ? user.uid : "local_goal",
 			profile: {
 				name: "",
-				photoURL: user ? user.photoURL : null
+				photoURL: user ? user.photoURL : null,
 			},
-			state: 'expanded', // Відразу розгорнуте
-			streak
+			state: "expanded", // Відразу розгорнуте
+			streak,
 		});
 	}
 }

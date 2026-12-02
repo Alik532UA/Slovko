@@ -430,7 +430,10 @@ export const BETA_TABS: readonly BetaTab[] = [
 			},
 			{
 				id: "stats_3",
-				category: { uk: "Вхід після гри гостем", en: "Signing in after guest play" },
+				category: {
+					uk: "Вхід після гри гостем",
+					en: "Signing in after guest play",
+				},
 				text: {
 					uk: "Пограйте гостем, потім увійдіть в акаунт, у якому вже є результат. Ваш хмарний результат НЕ мусить обнулитися.",
 					en: "Play as a guest, then sign into an account that already has a score. Your cloud score must NOT reset to zero.",

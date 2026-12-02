@@ -8,7 +8,6 @@ on:
   pull_request:
     branches: [main]
 
-
 # Один деплой за раз — але проміжні прогони НЕ скасовуються.
 #
 # Було `cancel-in-progress: true`, і 2026-08-15 це вже коштувало: вісім комітів
@@ -316,7 +315,7 @@ jobs:
       - name: Бюджет бандла (звіт)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
-          BUDGET_SOFT: '1'
+          BUDGET_SOFT: "1"
         run: npm run check:bundle
 
       - name: Preserve dev folder from gh-pages

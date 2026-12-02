@@ -35,21 +35,66 @@ export interface AppState {
 }
 
 export const APP_STATES: readonly AppState[] = [
-	{ id: "game", path: "", marker: "app-root-container", label: { uk: "Гра", en: "Game" } },
+	{
+		id: "game",
+		path: "",
+		marker: "app-root-container",
+		label: { uk: "Гра", en: "Game" },
+	},
 	{
 		id: "flow",
 		path: "?interaction=flow&mode=tenses&tense=present_simple",
 		marker: "flow-board-container",
 		label: { uk: "Режим Потік", en: "Flow mode" },
 	},
-	{ id: "levels", path: "?modal=levels", marker: "level-topic-modal-panel", label: { uk: "Вибір рівня", en: "Level picker" } },
-	{ id: "languages", path: "?modal=languages", marker: "language-settings-modal", label: { uk: "Мови", en: "Languages" } },
-	{ id: "about", path: "?modal=about", marker: "about-modal-panel", label: { uk: "Про проєкт", en: "About" } },
-	{ id: "themes", path: "?modal=themes", marker: "confirm-theme-btn", label: { uk: "Оформлення", en: "Themes" } },
-	{ id: "stats", path: "?modal=stats&tab=stats", marker: "stats-panel", label: { uk: "Статистика", en: "Stats" } },
-	{ id: "leaderboard", path: "?modal=stats&tab=leaderboard", marker: "stats-panel", label: { uk: "Таблиця лідерів", en: "Leaderboard" } },
-	{ id: "account", path: "?modal=profile&tab=account", marker: "profile-panel", label: { uk: "Акаунт", en: "Account" } },
-	{ id: "friends", path: "?modal=profile&tab=friends", marker: "profile-panel", label: { uk: "Люди", en: "People" } },
+	{
+		id: "levels",
+		path: "?modal=levels",
+		marker: "level-topic-modal-panel",
+		label: { uk: "Вибір рівня", en: "Level picker" },
+	},
+	{
+		id: "languages",
+		path: "?modal=languages",
+		marker: "language-settings-modal",
+		label: { uk: "Мови", en: "Languages" },
+	},
+	{
+		id: "about",
+		path: "?modal=about",
+		marker: "about-modal-panel",
+		label: { uk: "Про проєкт", en: "About" },
+	},
+	{
+		id: "themes",
+		path: "?modal=themes",
+		marker: "confirm-theme-btn",
+		label: { uk: "Оформлення", en: "Themes" },
+	},
+	{
+		id: "stats",
+		path: "?modal=stats&tab=stats",
+		marker: "stats-panel",
+		label: { uk: "Статистика", en: "Stats" },
+	},
+	{
+		id: "leaderboard",
+		path: "?modal=stats&tab=leaderboard",
+		marker: "stats-panel",
+		label: { uk: "Таблиця лідерів", en: "Leaderboard" },
+	},
+	{
+		id: "account",
+		path: "?modal=profile&tab=account",
+		marker: "profile-panel",
+		label: { uk: "Акаунт", en: "Account" },
+	},
+	{
+		id: "friends",
+		path: "?modal=profile&tab=friends",
+		marker: "profile-panel",
+		label: { uk: "Люди", en: "People" },
+	},
 	/*
 	 * Сторінка чеклиста — теж стан, який має відкриватися й не мати дублікатів
 	 * локаторів: вона рендерить десятки пунктів циклом, і збіг локаторів

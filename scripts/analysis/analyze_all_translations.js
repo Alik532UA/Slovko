@@ -15,7 +15,7 @@ function scanDir(dir, lang) {
 			// console.log(`Processing ${fullPath}`);
 			let raw = fs.readFileSync(fullPath, "utf8");
 			// Strip BOM if present
-			if (raw.charCodeAt(0) === 0xFEFF) {
+			if (raw.charCodeAt(0) === 0xfeff) {
 				raw = raw.slice(1);
 			}
 			let content;
@@ -34,7 +34,7 @@ function scanDir(dir, lang) {
 			);
 			if (fs.existsSync(enPath)) {
 				let enRaw = fs.readFileSync(enPath, "utf8");
-				if (enRaw.charCodeAt(0) === 0xFEFF) {
+				if (enRaw.charCodeAt(0) === 0xfeff) {
 					enRaw = enRaw.slice(1);
 				}
 				enContent = JSON.parse(enRaw);

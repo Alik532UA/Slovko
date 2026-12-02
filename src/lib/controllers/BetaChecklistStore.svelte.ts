@@ -1,7 +1,12 @@
-import { localStorageProvider } from "$lib/services/storage/storageProvider";
+import { localStorageProvider } from "#lib/services/storage/storageProvider.ts";
 import { versionStore } from "./VersionStore.svelte";
-import { ALL_CHECKS, BETA_TABS } from "$lib/data/beta/checks";
-import { COVERAGE_ORDER, type BetaCheck, type Mark, type Vote } from "$lib/data/beta/types";
+import { ALL_CHECKS, BETA_TABS } from "#lib/data/beta/checks.ts";
+import {
+	COVERAGE_ORDER,
+	type BetaCheck,
+	type Mark,
+	type Vote,
+} from "#lib/data/beta/types.ts";
 
 /**
  * Позначки чеклиста бета-тестування.
@@ -85,7 +90,10 @@ class BetaChecklistStore {
 		// «працює» на новій версії, натомість його втрачала — і поступ не ріс, бо
 		// стирати нічого вже не було. Тепер так знімається лише позначка ЦІЄЇ
 		// збірки, а стара перепоставляється на поточній.
-		if (current?.vote === vote && current.version === versionStore.currentVersion) {
+		if (
+			current?.vote === vote &&
+			current.version === versionStore.currentVersion
+		) {
 			delete this.marks[id];
 		} else {
 			this.marks[id] = { vote, version: versionStore.currentVersion };
@@ -154,7 +162,10 @@ class BetaChecklistStore {
 	 * Загальне «14 / 45» не відповідає на єдине питання, яке тестувальник собі
 	 * ставить: чи закінчена ЦЯ вкладка. Вкладок вісім, проходять їх по одній.
 	 */
-	progressOf(checks: readonly { id: string }[]): { done: number; total: number } {
+	progressOf(checks: readonly { id: string }[]): {
+		done: number;
+		total: number;
+	} {
 		// `ensureLoaded()` тут НЕ кличеться, і це не оптимізація. Метод читає
 		// розмітка, тобто виклик стається під час рендера, а `ensureLoaded()` пише
 		// в `$state` — Svelte 5 на це кидає `state_unsafe_mutation` і сторінка
@@ -162,7 +173,7 @@ class BetaChecklistStore {
 		// діагностики збою). Читання робить `load()` з `onMount` сторінки, і на
 		// момент першого малювання воно вже зроблене або ще не потрібне.
 		const done = checks.filter(
-			(check) => this.marks[check.id]?.version === versionStore.currentVersion
+			(check) => this.marks[check.id]?.version === versionStore.currentVersion,
 		).length;
 		return { done, total: checks.length };
 	}
@@ -197,7 +208,8 @@ class BetaChecklistStore {
 		 * сторінки. Чеклистові налаштування гри не потрібні; йому потрібні два
 		 * рядки, які кореневий layout сам виставляє на `<html>`.
 		 */
-		const root = typeof document === "undefined" ? null : document.documentElement;
+		const root =
+			typeof document === "undefined" ? null : document.documentElement;
 		const head = [
 			`Slovko — звіт бета-тестування`,
 			`версія: ${versionStore.currentVersion}`,
@@ -221,7 +233,8 @@ class BetaChecklistStore {
 			for (const tab of BETA_TABS) {
 				for (const check of tab.checks) {
 					const mark = this.marks[check.id];
-					const actualVote = mark?.vote === ("weird" as unknown) ? "unclear" : mark?.vote;
+					const actualVote =
+						mark?.vote === ("weird" as unknown) ? "unclear" : mark?.vote;
 					if (!mark || actualVote !== vote) continue;
 					lines.push(`${label[vote]} ${check.id} (${tab.title.uk})`);
 					lines.push(`    ${check.text[lang]}`);

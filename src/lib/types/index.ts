@@ -8,7 +8,15 @@
 // ========================================
 
 /** Підтримувані мови */
-export const ALL_LANGUAGES = ["uk", "en", "crh", "nl", "de", "el", "pl"] as const;
+export const ALL_LANGUAGES = [
+	"uk",
+	"en",
+	"crh",
+	"nl",
+	"de",
+	"el",
+	"pl",
+] as const;
 export type Language = (typeof ALL_LANGUAGES)[number];
 
 /** Назви мов для відображення */

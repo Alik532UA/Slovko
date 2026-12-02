@@ -3,129 +3,149 @@ import { logService } from "../../services/logService.svelte";
 /**
  * Systemic V24: Robust Universal Strategy
  * Анімує висоту до повного природного розміру контенту.
- * Може використовувати .modal-content-measure для точного вимірювання 
+ * Може використовувати .modal-content-measure для точного вимірювання
  * або саме себе (node), якщо контент не обрізаний.
  */
-export function smoothHeight(node: HTMLElement, options: { duration?: number, easing?: string, minHeight?: number } = {}) {
-    // Мінімальне логування тільки для ініціалізації
-    logService.log("ui", "smoothHeight initialized");
+export function smoothHeight(
+	node: HTMLElement,
+	options: { duration?: number; easing?: string; minHeight?: number } = {},
+) {
+	// Мінімальне логування тільки для ініціалізації
+	logService.log("ui", "smoothHeight initialized");
 
-    const d = options.duration ?? 300;
-    const e = options.easing ?? 'cubic-bezier(0.4, 0, 0.2, 1)';
-    const minH = options.minHeight ?? 0;
+	const d = options.duration ?? 300;
+	const e = options.easing ?? "cubic-bezier(0.4, 0, 0.2, 1)";
+	const minH = options.minHeight ?? 0;
 
-    let currentAnimation: Animation | null = null;
-    let plannedTargetHeight = 0;
-    
-    node.style.overflow = 'hidden';
-    // Не форсуємо display: block, якщо вже встановлено щось інше (наприклад flex)
-    if (!node.style.display) {
-        node.style.display = 'block';
-    }
-    node.style.boxSizing = 'border-box';
+	let currentAnimation: Animation | null = null;
+	let plannedTargetHeight = 0;
 
-    const updateHeight = () => {
-        // Пріоритет спеціальному елементу для вимірювання, якщо він є
-        const measure = (node.querySelector('.modal-content-measure') || node) as HTMLElement;
-        if (!measure) return;
+	node.style.overflow = "hidden";
+	// Не форсуємо display: block, якщо вже встановлено щось інше (наприклад flex)
+	if (!node.style.display) {
+		node.style.display = "block";
+	}
+	node.style.boxSizing = "border-box";
 
-        let targetHeight = 0;
+	const updateHeight = () => {
+		// Пріоритет спеціальному елементу для вимірювання, якщо він є
+		const measure = (node.querySelector(".modal-content-measure") ||
+			node) as HTMLElement;
+		if (!measure) return;
 
-        if (measure === node) {
-            // Якщо вимірюємо сам вузол, нам потрібно тимчасово дозволити йому рости
-            const prevHeight = node.style.height;
-            node.style.height = 'auto';
-            targetHeight = node.offsetHeight;
-            node.style.height = prevHeight;
-        } else {
-            // Класична стратегія з measure-елементом
-            const originalStyles = {
-                position: measure.style.position,
-                display: measure.style.display,
-                width: measure.style.width,
-                visibility: measure.style.visibility
-            };
+		let targetHeight = 0;
 
-            measure.style.position = 'absolute';
-            // Не змінюємо display, якщо це flex/grid, щоб не зламати розрахунок висоти
-            if (originalStyles.display !== 'flex' && originalStyles.display !== 'grid') {
-                measure.style.display = 'block';
-            }
-            measure.style.width = `${node.clientWidth}px`;
-            measure.style.visibility = 'hidden';
+		if (measure === node) {
+			// Якщо вимірюємо сам вузол, нам потрібно тимчасово дозволити йому рости
+			const prevHeight = node.style.height;
+			node.style.height = "auto";
+			targetHeight = node.offsetHeight;
+			node.style.height = prevHeight;
+		} else {
+			// Класична стратегія з measure-елементом
+			const originalStyles = {
+				position: measure.style.position,
+				display: measure.style.display,
+				width: measure.style.width,
+				visibility: measure.style.visibility,
+			};
 
-            targetHeight = measure.offsetHeight;
+			measure.style.position = "absolute";
+			// Не змінюємо display, якщо це flex/grid, щоб не зламати розрахунок висоти
+			if (
+				originalStyles.display !== "flex" &&
+				originalStyles.display !== "grid"
+			) {
+				measure.style.display = "block";
+			}
+			measure.style.width = `${node.clientWidth}px`;
+			measure.style.visibility = "hidden";
 
-            measure.style.position = originalStyles.position;
-            measure.style.display = originalStyles.display;
-            measure.style.width = originalStyles.width;
-            measure.style.visibility = originalStyles.visibility;
-        }
+			targetHeight = measure.offsetHeight;
 
-        targetHeight = Math.max(targetHeight, minH);
+			measure.style.position = originalStyles.position;
+			measure.style.display = originalStyles.display;
+			measure.style.width = originalStyles.width;
+			measure.style.visibility = originalStyles.visibility;
+		}
 
-        if (Math.abs(targetHeight - plannedTargetHeight) < 1) return;
+		targetHeight = Math.max(targetHeight, minH);
 
-        const startHeight = node.getBoundingClientRect().height;
-        plannedTargetHeight = targetHeight;
+		if (Math.abs(targetHeight - plannedTargetHeight) < 1) return;
 
-        if (currentAnimation) currentAnimation.cancel();
+		const startHeight = node.getBoundingClientRect().height;
+		plannedTargetHeight = targetHeight;
 
-        currentAnimation = node.animate([
-            { height: `${startHeight}px` },
-            { height: `${targetHeight}px` }
-        ], {
-            duration: d,
-            easing: e,
-            fill: 'forwards'
-        });
+		if (currentAnimation) currentAnimation.cancel();
 
-        currentAnimation.onfinish = () => {
-            node.style.height = `${targetHeight}px`;
-            currentAnimation = null;
-        };
-    };
+		currentAnimation = node.animate(
+			[{ height: `${startHeight}px` }, { height: `${targetHeight}px` }],
+			{
+				duration: d,
+				easing: e,
+				fill: "forwards",
+			},
+		);
 
-    let rafId = 0;
-    const scheduleUpdate = () => {
-        cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(() => updateHeight());
-    };
+		currentAnimation.onfinish = () => {
+			node.style.height = `${targetHeight}px`;
+			currentAnimation = null;
+		};
+	};
 
-    const resizeObserver = new ResizeObserver(scheduleUpdate);
-    
-    const syncMeasure = () => {
-        resizeObserver.disconnect();
-        const measure = node.querySelector('.modal-content-measure') || node;
-        if (measure) resizeObserver.observe(measure);
-    };
+	let rafId = 0;
+	const scheduleUpdate = () => {
+		cancelAnimationFrame(rafId);
+		rafId = requestAnimationFrame(() => updateHeight());
+	};
 
-    const watcher = new MutationObserver((mutations) => {
-        // Перевіряємо чи не додано/видалено .modal-content-measure
-        const measureChanged = mutations.some(m => 
-            Array.from(m.addedNodes).some(n => (n as HTMLElement).classList?.contains('modal-content-measure')) ||
-            Array.from(m.removedNodes).some(n => (n as HTMLElement).classList?.contains('modal-content-measure'))
-        );
-        
-        if (measureChanged) syncMeasure();
-        scheduleUpdate();
-    });
+	const resizeObserver = new ResizeObserver(scheduleUpdate);
 
-    watcher.observe(node, { childList: true, subtree: true, characterData: true });
+	const syncMeasure = () => {
+		resizeObserver.disconnect();
+		const measure = node.querySelector(".modal-content-measure") || node;
+		if (measure) resizeObserver.observe(measure);
+	};
 
-    syncMeasure();
-    updateHeight();
+	const watcher = new MutationObserver((mutations) => {
+		// Перевіряємо чи не додано/видалено .modal-content-measure
+		const measureChanged = mutations.some(
+			(m) =>
+				Array.from(m.addedNodes).some((n) =>
+					(n as HTMLElement).classList?.contains("modal-content-measure"),
+				) ||
+				Array.from(m.removedNodes).some((n) =>
+					(n as HTMLElement).classList?.contains("modal-content-measure"),
+				),
+		);
 
-    return {
-        update(newOptions: { duration?: number, easing?: string, minHeight?: number }) {
-            options.duration = newOptions.duration || 300;
-            options.minHeight = newOptions.minHeight ?? 0;
-        },
-        destroy() {
-            cancelAnimationFrame(rafId);
-            if (currentAnimation) currentAnimation.cancel();
-            resizeObserver.disconnect();
-            watcher.disconnect();
-        }
-    };
+		if (measureChanged) syncMeasure();
+		scheduleUpdate();
+	});
+
+	watcher.observe(node, {
+		childList: true,
+		subtree: true,
+		characterData: true,
+	});
+
+	syncMeasure();
+	updateHeight();
+
+	return {
+		update(newOptions: {
+			duration?: number;
+			easing?: string;
+			minHeight?: number;
+		}) {
+			options.duration = newOptions.duration || 300;
+			options.minHeight = newOptions.minHeight ?? 0;
+		},
+		destroy() {
+			cancelAnimationFrame(rafId);
+			if (currentAnimation) currentAnimation.cancel();
+			resizeObserver.disconnect();
+			watcher.disconnect();
+		},
+	};
 }

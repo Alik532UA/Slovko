@@ -64,8 +64,8 @@ const CANDIDATE_SUFFIXES = [
 /** Специфікатор → файл на диску, або null для зовнішнього пакета. */
 function resolveImport(fromFile: string, spec: string): string | null {
 	let base: string | null = null;
-	if (spec === "$lib") base = join(SRC, "lib");
-	else if (spec.startsWith("$lib/")) base = join(SRC, "lib", spec.slice(5));
+	if (spec === "#lib") base = join(SRC, "lib");
+	else if (spec.startsWith("#lib/")) base = join(SRC, "lib", spec.slice(5));
 	else if (spec.startsWith("./") || spec.startsWith("../"))
 		base = resolve(dirname(fromFile), spec);
 	if (!base) return null;

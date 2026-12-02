@@ -30,7 +30,10 @@ const word = (correct: number, key = "k"): WordMap[string] => ({
 
 const sample = (count: number): WordMap =>
 	Object.fromEntries(
-		Array.from({ length: count }, (_, i) => [`en-uk-word${i}`, word(i, `en-uk-word${i}`)]),
+		Array.from({ length: count }, (_, i) => [
+			`en-uk-word${i}`,
+			word(i, `en-uk-word${i}`),
+		]),
 	);
 
 describe("розподіл по шардах", () => {

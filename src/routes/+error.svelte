@@ -5,10 +5,10 @@
 	 * Includes debug logs copy functionality.
 	 */
 	import { page } from "$app/state";
-	import { logService } from "$lib/services/logService.svelte";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import { onMount } from "svelte";
 	import { _, isLoading, locale } from "svelte-i18n";
-	import { dictionaryReady } from "$lib/i18n/dictionaryReady";
+	import { dictionaryReady } from "#lib/i18n/dictionaryReady.ts";
 	import { AlertTriangle, Check, Copy, RotateCcw } from "lucide-svelte";
 
 	let logsCopied = $state(false);
@@ -40,7 +40,8 @@
 			copy: "Copy report",
 			copied: "Copied",
 			technical: "Technical details",
-			copyFailed: "Clipboard unavailable — select the text below and copy it manually",
+			copyFailed:
+				"Clipboard unavailable — select the text below and copy it manually",
 		};
 		if (!dictionaryReady($locale, $isLoading)) return fallback;
 		try {
@@ -106,12 +107,20 @@ ${logs}
 		<p class="message">{page.error?.message || text.unexpected}</p>
 
 		<div class="actions">
-			<button class="primary-btn" data-testid="error-reload-btn" onclick={reload}>
+			<button
+				class="primary-btn"
+				data-testid="error-reload-btn"
+				onclick={reload}
+			>
 				<RotateCcw size={18} aria-hidden="true" />
 				{text.reload}
 			</button>
 
-			<button class="secondary-btn" data-testid="error-copy-btn" onclick={copyLogs}>
+			<button
+				class="secondary-btn"
+				data-testid="error-copy-btn"
+				onclick={copyLogs}
+			>
 				{#if logsCopied}
 					<Check size={18} aria-hidden="true" />
 					{text.copied}
@@ -124,8 +133,11 @@ ${logs}
 
 		{#if copyFallback}
 			<p class="copy-failed">{text.copyFailed}</p>
-			<textarea class="copy-fallback" data-testid="error-report-text" readonly rows="8"
-				>{copyFallback}</textarea
+			<textarea
+				class="copy-fallback"
+				data-testid="error-report-text"
+				readonly
+				rows="8">{copyFallback}</textarea
 			>
 		{/if}
 
@@ -265,7 +277,7 @@ ${logs}
 		background: var(--bg-hover);
 		border-radius: 12px;
 	}
-	
+
 	summary {
 		cursor: pointer;
 		margin-bottom: 0.5rem;

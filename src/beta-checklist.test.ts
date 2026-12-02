@@ -36,7 +36,9 @@ function walkSvelte(dir: string, out: string[] = []): string[] {
 	return out;
 }
 
-const svelteSources = walkSvelte(join(ROOT, "src")).map((f) => readFileSync(f, "utf8"));
+const svelteSources = walkSvelte(join(ROOT, "src")).map((f) =>
+	readFileSync(f, "utf8"),
+);
 const allSvelte = svelteSources.join("\n");
 
 /**
@@ -54,10 +56,13 @@ function collectLocators(): { literals: Set<string>; patterns: RegExp[] } {
 
 	// Значення, які передають пропом `testid`/`testId` у складені компоненти.
 	const propValues = new Set<string>();
-	for (const m of allSvelte.matchAll(/\btest[iI]d="([^"{]+)"/g)) propValues.add(m[1]);
+	for (const m of allSvelte.matchAll(/\btest[iI]d="([^"{]+)"/g))
+		propValues.add(m[1]);
 
 	const raw = new Set<string>();
-	for (const m of allSvelte.matchAll(/data-testid=(?:"([^"]*)"|\{`([^`]*)`\})/g)) {
+	for (const m of allSvelte.matchAll(
+		/data-testid=(?:"([^"]*)"|\{`([^`]*)`\})/g,
+	)) {
 		raw.add(m[1] ?? m[2]);
 	}
 
@@ -76,7 +81,10 @@ function collectLocators(): { literals: Set<string>; patterns: RegExp[] } {
 		}
 		// Динаміка не на початку → шаблон із зіркою: `word-left-item-*`.
 		if (!id.startsWith("{")) {
-			const source = id.split(/\$?\{[^}]*\}/).map(escapeRe).join(".+");
+			const source = id
+				.split(/\$?\{[^}]*\}/)
+				.map(escapeRe)
+				.join(".+");
 			patterns.push(new RegExp(`^${source}$`));
 			continue;
 		}
@@ -96,7 +104,10 @@ function locatorExists(testid: string): boolean {
 	if (literals.has(testid)) return true;
 	if (testid.includes("*")) {
 		const re = new RegExp(`^${testid.split("*").map(escapeRe).join(".+")}$`);
-		return [...literals].some((l) => re.test(l)) || patterns.some((p) => p.source === re.source);
+		return (
+			[...literals].some((l) => re.test(l)) ||
+			patterns.some((p) => p.source === re.source)
+		);
 	}
 	return patterns.some((p) => p.test(testid));
 }
@@ -138,30 +149,46 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 
 		const known = new Set(APP_STATES.map((s) => s.id));
 		const unknown = [...claimed.keys()].filter((s) => !known.has(s));
-		expect(unknown, `вкладка заявляє неіснуючий екран: ${unknown.join(", ")}`).toEqual([]);
+		expect(
+			unknown,
+			`вкладка заявляє неіснуючий екран: ${unknown.join(", ")}`,
+		).toEqual([]);
 
 		const uncovered = APP_STATES.map((s) => s.id)
 			.filter((s) => !claimed.has(s))
 			.filter((s) => !STATES_WITHOUT_CHECKLIST.includes(s));
-		expect(uncovered, `екран є, а перевіряти його нічим: ${uncovered.join(", ")}`).toEqual([]);
+		expect(
+			uncovered,
+			`екран є, а перевіряти його нічим: ${uncovered.join(", ")}`,
+		).toEqual([]);
 
 		const twice = [...claimed].filter(([, tabs]) => tabs.length > 1);
-		expect(twice.map(([s]) => s), "екран заявлено двічі").toEqual([]);
+		expect(
+			twice.map(([s]) => s),
+			"екран заявлено двічі",
+		).toEqual([]);
 	});
 
 	it("«covered» називає файл тесту, і файл існує (§ 5.2)", () => {
-		const missing = ALL_CHECKS.filter((c) => c.test && !existsSync(join(ROOT, c.test))).map(
-			(c) => `${c.id} → ${c.test}`,
-		);
-		expect(missing, `файлу тесту немає на диску: ${missing.join(", ")}`).toEqual([]);
+		const missing = ALL_CHECKS.filter(
+			(c) => c.test && !existsSync(join(ROOT, c.test)),
+		).map((c) => `${c.id} → ${c.test}`);
+		expect(
+			missing,
+			`файлу тесту немає на диску: ${missing.join(", ")}`,
+		).toEqual([]);
 
-		const coveredWithoutTest = ALL_CHECKS.filter((c) => c.coverage === "covered" && !c.test);
+		const coveredWithoutTest = ALL_CHECKS.filter(
+			(c) => c.coverage === "covered" && !c.test,
+		);
 		expect(
 			coveredWithoutTest.map((c) => c.id),
 			"твердження про покриття без назви файлу гниє швидше за сам чеклист",
 		).toEqual([]);
 
-		const testWithoutCovered = ALL_CHECKS.filter((c) => c.test && c.coverage !== "covered");
+		const testWithoutCovered = ALL_CHECKS.filter(
+			(c) => c.test && c.coverage !== "covered",
+		);
 		expect(
 			testWithoutCovered.map((c) => c.id),
 			"пункт називає тест, але оголошений непокритим — одне з двох неправда",
@@ -169,22 +196,37 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 	});
 
 	it("пункт, що просить натиснути, називає ІСНУЮЧИЙ локатор (§ 5.3)", () => {
-		const naked = ALL_CHECKS.filter((c) => /натисн/i.test(c.text.uk)).filter((c) => !c.testid);
-		expect(naked.map((c) => c.id), "неперевірний за побудовою").toEqual([]);
-
-		const ghosts = ALL_CHECKS.filter((c) => c.testid && !locatorExists(c.testid)).map(
-			(c) => `${c.id} → ${c.testid}`,
+		const naked = ALL_CHECKS.filter((c) => /натисн/i.test(c.text.uk)).filter(
+			(c) => !c.testid,
 		);
-		expect(ghosts, `локатора немає в жодному компоненті: ${ghosts.join(", ")}`).toEqual([]);
+		expect(
+			naked.map((c) => c.id),
+			"неперевірний за побудовою",
+		).toEqual([]);
+
+		const ghosts = ALL_CHECKS.filter(
+			(c) => c.testid && !locatorExists(c.testid),
+		).map((c) => `${c.id} → ${c.testid}`);
+		expect(
+			ghosts,
+			`локатора немає в жодному компоненті: ${ghosts.join(", ")}`,
+		).toEqual([]);
 	});
 
 	it("id унікальні й мають форму {вкладка}_{номер} (§ 5.4)", () => {
 		const seen = new Set<string>();
-		const dupes = ALL_CHECKS.filter((c) => (seen.has(c.id) ? true : (seen.add(c.id), false)));
-		expect(dupes.map((c) => c.id), "id — ключ прогресу людини, він мусить бути один").toEqual([]);
+		const dupes = ALL_CHECKS.filter((c) =>
+			seen.has(c.id) ? true : (seen.add(c.id), false),
+		);
+		expect(
+			dupes.map((c) => c.id),
+			"id — ключ прогресу людини, він мусить бути один",
+		).toEqual([]);
 
 		const wrongShape = BETA_TABS.flatMap((tab) =>
-			tab.checks.filter((c) => !new RegExp(`^${tab.id}_\\d+$`).test(c.id)).map((c) => c.id),
+			tab.checks
+				.filter((c) => !new RegExp(`^${tab.id}_\\d+$`).test(c.id))
+				.map((c) => c.id),
 		);
 		expect(wrongShape).toEqual([]);
 	});
@@ -196,11 +238,13 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 				["text", c.text],
 				["category", c.category],
 			] as const) {
-				if (!value.uk.trim() || !value.en.trim()) bad.push(`${c.id}.${field}: порожньо`);
+				if (!value.uk.trim() || !value.en.trim())
+					bad.push(`${c.id}.${field}: порожньо`);
 				// Забутий переклад тип не бачить: скопійований український
 				// рядок цілком задовольняє `en: string`.
 				if (/[Ѐ-ӿ]/.test(value.en)) bad.push(`${c.id}.${field}.en: кирилиця`);
-				if (!/[Ѐ-ӿ]/.test(value.uk)) bad.push(`${c.id}.${field}.uk: не українська`);
+				if (!/[Ѐ-ӿ]/.test(value.uk))
+					bad.push(`${c.id}.${field}.uk: не українська`);
 			}
 		}
 		expect(bad).toEqual([]);
@@ -210,11 +254,19 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 		const noManual = BETA_TABS.filter(
 			(t) => !t.checks.some((c) => c.coverage === "manual"),
 		).map((t) => t.id);
-		expect(noManual, "вкладка, де все покрито машиною, марнує час людини").toEqual([]);
+		expect(
+			noManual,
+			"вкладка, де все покрито машиною, марнує час людини",
+		).toEqual([]);
 
-		const noNegative = BETA_TABS.filter((t) => !t.checks.some((c) => c.negative)).map((t) => t.id);
+		const noNegative = BETA_TABS.filter(
+			(t) => !t.checks.some((c) => c.negative),
+		).map((t) => t.id);
 		// Ліміт, що перестав діяти, виглядає точно так само, як ліміт, що діє.
-		expect(noNegative, "немає пункта «не мусить» — тихий дефект нікому не помітити").toEqual([]);
+		expect(
+			noNegative,
+			"немає пункта «не мусить» — тихий дефект нікому не помітити",
+		).toEqual([]);
 	});
 
 	/**
@@ -227,7 +279,8 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 	 */
 	it("у вкладці covered не переважає manual (§ 3.4)", () => {
 		const skewed = BETA_TABS.map((tab) => {
-			const n = (level: string) => tab.checks.filter((c) => c.coverage === level).length;
+			const n = (level: string) =>
+				tab.checks.filter((c) => c.coverage === level).length;
 			return { id: tab.id, manual: n("manual"), covered: n("covered") };
 		}).filter((row) => row.covered > row.manual);
 
@@ -238,7 +291,9 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 	});
 
 	it("текст написано для людини: без номера на початку й без внутрішніх назв", () => {
-		const numbered = ALL_CHECKS.filter((c) => /^\s*\d+[.)]/.test(c.text.uk)).map((c) => c.id);
+		const numbered = ALL_CHECKS.filter((c) =>
+			/^\s*\d+[.)]/.test(c.text.uk),
+		).map((c) => c.id);
 		// Номер малює сторінка з позиції; вписаний розійдеться з нею на першій
 		// же вставці нового пункта (§ 2.2).
 		expect(numbered).toEqual([]);
@@ -256,7 +311,9 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 	it("в українському тексті один вид апострофа", () => {
 		// Два різні апострофи ламають пошук по чеклисту — а шукати доводиться
 		// щоразу, коли зі звіту треба знайти пункт за словом.
-		const curly = ALL_CHECKS.filter((c) => /[’ʼ`]/.test(c.text.uk)).map((c) => c.id);
+		const curly = ALL_CHECKS.filter((c) => /[’ʼ`]/.test(c.text.uk)).map(
+			(c) => c.id,
+		);
 		expect(curly, "апостроф мусить бути один і той самий").toEqual([]);
 	});
 
@@ -270,7 +327,9 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 			// працює: у шляху вона percent-кодується, а в diff різниці не видно.
 			expect(/^[a-z0-9-]+$/.test(route), `слаг не ASCII: ${route}`).toBe(true);
 
-			expect(existsSync(join(ROOT, "src/routes", route, "+page.svelte"))).toBe(true);
+			expect(existsSync(join(ROOT, "src/routes", route, "+page.svelte"))).toBe(
+				true,
+			);
 
 			/*
 			 * `noindex` малює кореневий layout, а не сама сторінка: сторінка
@@ -278,9 +337,17 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 			 * `svelte:head` не потрапляє в HTML узагалі. Перелік маршрутів у
 			 * layout той самий — з `hiddenRoutes.ts`.
 			 */
-			const layout = readFileSync(join(ROOT, "src/routes/+layout.svelte"), "utf8");
-			expect(/name="robots"[^>]*noindex/.test(layout), "немає noindex").toBe(true);
-			expect(layout.includes("isHiddenRoute"), "layout не звіряється з переліком").toBe(true);
+			const layout = readFileSync(
+				join(ROOT, "src/routes/+layout.svelte"),
+				"utf8",
+			);
+			expect(/name="robots"[^>]*noindex/.test(layout), "немає noindex").toBe(
+				true,
+			);
+			expect(
+				layout.includes("isHiddenRoute"),
+				"layout не звіряється з переліком",
+			).toBe(true);
 
 			/*
 			 * ПЕРЕВІРЯЄТЬСЯ ПРОТИЛЕЖНЕ (§ 4.0, `BETA-NOINDEX-OVER-DISALLOW`).
@@ -292,14 +359,19 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 			 * потім нічим: прибирає рівно той тег, до якого краулер не дійшов.
 			 */
 			const robots = readFileSync(join(ROOT, "static/robots.txt"), "utf8");
-			const disallowed = [...robots.matchAll(/^Disallow:\s*(\S+)/gm)].map((m) => m[1]);
+			const disallowed = [...robots.matchAll(/^Disallow:\s*(\S+)/gm)].map(
+				(m) => m[1],
+			);
 			expect(
 				disallowed.filter((rule) => rule.includes(route)),
-				"Disallow забирає в краулера запит, у відповіді на який лежить noindex"
+				"Disallow забирає в краулера запит, у відповіді на який лежить noindex",
 			).toEqual([]);
 
 			const sitemap = readFileSync(join(ROOT, "static/sitemap.xml"), "utf8");
-			expect(sitemap.includes(route), "службова сторінка потрапила в sitemap").toBe(false);
+			expect(
+				sitemap.includes(route),
+				"службова сторінка потрапила в sitemap",
+			).toBe(false);
 		}
 	});
 
@@ -313,15 +385,20 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 	 * `beta-check-game_1-item`.
 	 */
 	it("локатор пункта виходить із id чистим, без підкреслень (§ 5.6)", () => {
-		const raw = [...allSvelte.matchAll(/data-testid="(beta-[^"]*)"/g)].map((m) => m[1]);
-		expect(raw.length, "перевірка мертва: локаторів чеклиста не знайдено").toBeGreaterThan(0);
+		const raw = [...allSvelte.matchAll(/data-testid="(beta-[^"]*)"/g)].map(
+			(m) => m[1],
+		);
+		expect(
+			raw.length,
+			"перевірка мертва: локаторів чеклиста не знайдено",
+		).toBeGreaterThan(0);
 
 		// Шаблон `{check.id}` у розмітці — це підкреслення, яке ще не видно:
 		// `id` пункта має форму `{вкладка}_{номер}` (§ 2.2) й сам по собі в
 		// локатор не годиться.
 		expect(
 			raw.filter((id) => /\{\s*check\.id\s*\}/.test(id)),
-			"локатор бере check.id без переведення в kebab-case"
+			"локатор бере check.id без переведення в kebab-case",
 		).toEqual([]);
 
 		// Решта підстановок (`tab.id`, `state.id`) законні рівно доти, доки самі
@@ -332,13 +409,13 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 		];
 		expect(
 			templateSources.filter((id) => id.includes("_")),
-			"id, який підставляється в локатор, містить підкреслення"
+			"id, який підставляється в локатор, містить підкреслення",
 		).toEqual([]);
 
 		// І сам результат: жодного `_` у назві, яка потрапить у DOM.
 		expect(
 			raw.filter((id) => id.includes("_")),
-			"підкреслення в локаторі"
+			"підкреслення в локаторі",
 		).toEqual([]);
 	});
 
@@ -350,17 +427,20 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 	 * що мав. Тепер їх дві, і перевірка нижче не дає їм знову злитися.
 	 */
 	it("успіх копіювання й відмова буфера мають різні локатори (§ 6.2.1)", () => {
-		expect(allSvelte, "немає локатора успіху").toContain('data-testid="beta-report-hint"');
+		expect(allSvelte, "немає локатора успіху").toContain(
+			'data-testid="beta-report-hint"',
+		);
 		expect(allSvelte, "немає локатора відмови").toContain(
-			'data-testid="beta-report-failed-hint"'
+			'data-testid="beta-report-failed-hint"',
 		);
 	});
 
 	/** § 8.4 `BETA-SCREEN-LINKS`: зі службової сторінки мусить бути вихід. */
 	it("зі сторінки чеклиста є вихід на головну (§ 8.4)", () => {
-		expect(allSvelte, "тестувальник приходить за прямим посиланням і лишається в пастці").toContain(
-			'data-testid="beta-home-link"'
-		);
+		expect(
+			allSvelte,
+			"тестувальник приходить за прямим посиланням і лишається в пастці",
+		).toContain('data-testid="beta-home-link"');
 	});
 });
 
@@ -382,7 +462,10 @@ describe("позначка чеклиста", () => {
 		expect(betaChecklistStore.voteOf("game_1")).toBe("ok");
 
 		betaChecklistStore.setVote("game_1", "ok");
-		expect(betaChecklistStore.voteOf("game_1"), "клік не скасувався").toBeNull();
+		expect(
+			betaChecklistStore.voteOf("game_1"),
+			"клік не скасувався",
+		).toBeNull();
 	});
 
 	/**
@@ -397,12 +480,21 @@ describe("позначка чеклиста", () => {
 	it("повторне натискання на СТАРІЙ позначці перепоставляє її на цій збірці (§ 3.3)", () => {
 		betaChecklistStore.setVote("game_1", "ok");
 		versionStore.setVersion("2.0.0");
-		expect(betaChecklistStore.isStale("game_1"), "позначка мала стати застарілою").toBe(true);
+		expect(
+			betaChecklistStore.isStale("game_1"),
+			"позначка мала стати застарілою",
+		).toBe(true);
 
 		betaChecklistStore.setVote("game_1", "ok");
 
-		expect(betaChecklistStore.voteOf("game_1"), "підтвердження стерло позначку").toBe("ok");
-		expect(betaChecklistStore.isStale("game_1"), "позначка лишилася на старій версії").toBe(false);
+		expect(
+			betaChecklistStore.voteOf("game_1"),
+			"підтвердження стерло позначку",
+		).toBe("ok");
+		expect(
+			betaChecklistStore.isStale("game_1"),
+			"позначка лишилася на старій версії",
+		).toBe(false);
 	});
 
 	it("зведена кнопка стирання розводиться сама (§ 6.3.1)", () => {
@@ -410,16 +502,21 @@ describe("позначка чеклиста", () => {
 		try {
 			betaChecklistStore.setVote("game_1", "ok");
 
-			expect(betaChecklistStore.requestClear(), "перше натискання стерло").toBe(false);
+			expect(betaChecklistStore.requestClear(), "перше натискання стерло").toBe(
+				false,
+			);
 			expect(betaChecklistStore.clearArmed).toBe(true);
 
 			vi.advanceTimersByTime(5000);
 
 			expect(
 				betaChecklistStore.clearArmed,
-				"кнопка лишилася зведеною — наступний прихід за крок від знесення роботи"
+				"кнопка лишилася зведеною — наступний прихід за крок від знесення роботи",
 			).toBe(false);
-			expect(betaChecklistStore.voteOf("game_1"), "розведення стерло позначки").toBe("ok");
+			expect(
+				betaChecklistStore.voteOf("game_1"),
+				"розведення стерло позначки",
+			).toBe("ok");
 		} finally {
 			vi.useRealTimers();
 		}

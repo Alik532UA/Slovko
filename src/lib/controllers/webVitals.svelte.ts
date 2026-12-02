@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import { logService } from '$lib/services/logService.svelte';
+import { browser } from "$app/env";
+import { logService } from "#lib/services/logService.svelte.ts";
 
 /**
  * Core Web Vitals (OBSERVABILITY-v8 § 2.1).
@@ -32,19 +32,19 @@ export class WebVitals {
 	#cls = 0;
 	#inp = 0;
 	/** Підпис останнього надісланого звіту: повторний хід ховання мовчить. */
-	#reported = '';
+	#reported = "";
 
 	start(): () => void {
-		if (!browser || !('PerformanceObserver' in window)) {
+		if (!browser || !("PerformanceObserver" in window)) {
 			return () => {};
 		}
 
-		this.#observe('largest-contentful-paint', (entries) => {
+		this.#observe("largest-contentful-paint", (entries) => {
 			const last = entries.at(-1);
 			if (last) this.#lcp = last.startTime;
 		});
 
-		this.#observe('layout-shift', (entries) => {
+		this.#observe("layout-shift", (entries) => {
 			const shifts = entries as unknown as Array<
 				PerformanceEntry & { value: number; hadRecentInput: boolean }
 			>;
@@ -61,7 +61,7 @@ export class WebVitals {
 		 * а зайві поля в `observe()` частина браузерів зустрічає винятком.
 		 */
 		this.#observe(
-			'event',
+			"event",
 			(entries) => {
 				// Цикл, а не `Math.max(...entries)`: розгортання масиву в аргументи
 				// на довгій сесії впирається в межу стека, і замість метрики виходить
@@ -70,18 +70,20 @@ export class WebVitals {
 					if (entry.duration > this.#inp) this.#inp = entry.duration;
 				}
 			},
-			40
+			40,
 		);
 
 		const onVisibility = () => {
-			if (document.visibilityState === 'hidden') this.#report();
+			if (document.visibilityState === "hidden") this.#report();
 		};
 		const onPageHide = () => this.#report();
 
-		document.addEventListener('visibilitychange', onVisibility);
-		window.addEventListener('pagehide', onPageHide);
-		this.#detach.push(() => document.removeEventListener('visibilitychange', onVisibility));
-		this.#detach.push(() => window.removeEventListener('pagehide', onPageHide));
+		document.addEventListener("visibilitychange", onVisibility);
+		window.addEventListener("pagehide", onPageHide);
+		this.#detach.push(() =>
+			document.removeEventListener("visibilitychange", onVisibility),
+		);
+		this.#detach.push(() => window.removeEventListener("pagehide", onPageHide));
 
 		return () => this.stop();
 	}
@@ -100,24 +102,29 @@ export class WebVitals {
 		const line = `[Performance] LCP: ${this.#lcp.toFixed(0)}ms, CLS: ${this.#cls.toFixed(4)}, INP: ${this.#inp.toFixed(0)}ms`;
 		if (line === this.#reported) return;
 		this.#reported = line;
-		logService.info('debug', line);
+		logService.info("debug", line);
 	}
 
 	#observe(
 		type: string,
 		handler: (entries: PerformanceEntry[]) => void,
-		durationThreshold?: number
+		durationThreshold?: number,
 	) {
 		try {
-			const observer = new PerformanceObserver((list) => handler(list.getEntries()));
+			const observer = new PerformanceObserver((list) =>
+				handler(list.getEntries()),
+			);
 			observer.observe({
 				type,
 				buffered: true,
-				...(durationThreshold === undefined ? {} : { durationThreshold })
+				...(durationThreshold === undefined ? {} : { durationThreshold }),
 			} as unknown as PerformanceObserverInit);
 			this.#observers.push(observer);
 		} catch {
-			logService.warn('debug', `PerformanceObserver does not support "${type}"`);
+			logService.warn(
+				"debug",
+				`PerformanceObserver does not support "${type}"`,
+			);
 		}
 	}
 }

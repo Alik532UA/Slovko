@@ -37,9 +37,10 @@ describe("color-scheme світлої теми", () => {
 	it("перевірка жива: джерела прочитано й схема в них є", () => {
 		const усе = ДЖЕРЕЛА.map((ф) => readFileSync(ф, "utf8")).join("|");
 		expect(усе.length, "джерела порожні").toBeGreaterThan(100);
-		expect(усе, "жодного оголошення color-scheme — стерегти нема чого").toContain(
-			"color-scheme"
-		);
+		expect(
+			усе,
+			"жодного оголошення color-scheme — стерегти нема чого",
+		).toContain("color-scheme");
 	});
 
 	it("ніде немає голого `light`: ні в CSS, ні в мета-тезі, ні в скрипті", () => {
@@ -49,20 +50,26 @@ describe("color-scheme світлої теми", () => {
 				.split("\n")
 				.forEach((рядок, i) => {
 					// Рядок, що ПРИСВОЮЄ схему: властивість CSS або значення мета-тега.
-					const присвоєння = /color-scheme\s*:|colorScheme\s*=|name="color-scheme"/.test(
-						рядок
-					);
+					const присвоєння =
+						/color-scheme\s*:|colorScheme\s*=|name="color-scheme"/.test(рядок);
 					if (!присвоєння) return;
-					if (/(:|=)\s*["']?\s*light\s*["']?\s*;?\s*$|content="light"/.test(рядок)) {
+					if (
+						/(:|=)\s*["']?\s*light\s*["']?\s*;?\s*$|content="light"/.test(рядок)
+					) {
 						bad.push(`${ф}:${i + 1} — ${рядок.trim()}`);
 					}
 				});
 		}
-		expect(bad, `Auto Dark Theme перемалює світлу тему:\n${bad.join("\n")}`).toEqual([]);
+		expect(
+			bad,
+			`Auto Dark Theme перемалює світлу тему:\n${bad.join("\n")}`,
+		).toEqual([]);
 	});
 
 	it("світла тема справді звужена до `only light`", () => {
 		const css = readFileSync("src/app.css", "utf8");
-		expect(css, "світла тема не оголошує `only light`").toContain("color-scheme: only light");
+		expect(css, "світла тема не оголошує `only light`").toContain(
+			"color-scheme: only light",
+		);
 	});
 });

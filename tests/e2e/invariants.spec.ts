@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect } from "./fixtures";
 
 /**
  * Рантайм-дублікати `data-testid` (TESTID-AND-NAMING-v8 § 1.9.2).
@@ -24,7 +24,7 @@ import { test, expect } from './fixtures';
  * тепер входить у `baseURL` (CODE-QUALITY-v8 § 5.4). `new URL('/x', base)`
  * відкинув би базовий шлях цілком.
  */
-import { APP_STATES } from '../../src/lib/config/appStates';
+import { APP_STATES } from "../../src/lib/config/appStates";
 
 const STATES = APP_STATES;
 
@@ -37,25 +37,33 @@ const STATES = APP_STATES;
 const SEED_SETTINGS = { hasCompletedOnboarding: true };
 
 for (const { path, marker } of STATES) {
-	test(`unique data-testid on ${path || '(корінь)'}`, async ({ page }) => {
+	test(`unique data-testid on ${path || "(корінь)"}`, async ({ page }) => {
 		await page.addInitScript((settings) => {
-			localStorage.setItem('slovko_settings', JSON.stringify(settings));
+			localStorage.setItem("slovko_settings", JSON.stringify(settings));
 		}, SEED_SETTINGS);
 		await page.goto(path);
 		// Чекаємо саме на маркер стану, а не на будь-який testid: модалка
 		// монтується після гідратації, і без цього тест міряв би базову сторінку.
 		await page.waitForSelector(`[data-testid="${marker}"]`);
 
-		const ids = await page.$$eval('[data-testid]', (els) =>
-			els.map((el) => el.getAttribute('data-testid')).filter(Boolean)
+		const ids = await page.$$eval("[data-testid]", (els) =>
+			els.map((el) => el.getAttribute("data-testid")).filter(Boolean),
 		);
 
 		// Канарка: якщо селектор колись перестане щось знаходити, перевірка
 		// мусить впасти, а не звітувати «дублікатів немає».
-		expect(ids.length, `${path}: жодного data-testid — перевірка мертва`).toBeGreaterThan(0);
-		expect(ids, `${path}: маркер стану «${marker}» не з'явився`).toContain(marker);
+		expect(
+			ids.length,
+			`${path}: жодного data-testid — перевірка мертва`,
+		).toBeGreaterThan(0);
+		expect(ids, `${path}: маркер стану «${marker}» не з'явився`).toContain(
+			marker,
+		);
 
 		const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
-		expect(dupes, `Duplicate data-testid: ${[...new Set(dupes)].join(', ')}`).toEqual([]);
+		expect(
+			dupes,
+			`Duplicate data-testid: ${[...new Set(dupes)].join(", ")}`,
+		).toEqual([]);
 	});
 }

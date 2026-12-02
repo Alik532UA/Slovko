@@ -15,10 +15,10 @@ const auth = () => getAuthInstance();
 
 import { logService } from "../services/logService.svelte";
 import { progressStore } from "../controllers/ProgressStore.svelte";
-import { 
-	type DailyActivity, 
+import {
+	type DailyActivity,
 	type LevelStats,
-	DailyActivitySchema 
+	DailyActivitySchema,
 } from "../data/schemas";
 
 /**
@@ -34,7 +34,10 @@ class StatisticsStateClass {
 	/**
 	 * Отримати історію активності за діапазон дат (YYYY-MM-DD).
 	 */
-	async getHistoryByRange(startDate: string, endDate: string): Promise<DailyActivity[]> {
+	async getHistoryByRange(
+		startDate: string,
+		endDate: string,
+	): Promise<DailyActivity[]> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
 		const user = auth().currentUser;
 		if (!user) return [];
@@ -52,7 +55,11 @@ class StatisticsStateClass {
 					results.push(data);
 					this.addToCache(data);
 				} catch (e) {
-					logService.error("stats", `Failed to parse history doc ${entry.id}:`, e);
+					logService.error(
+						"stats",
+						`Failed to parse history doc ${entry.id}:`,
+						e,
+					);
 				}
 			});
 
@@ -70,7 +77,7 @@ class StatisticsStateClass {
 	 */
 	private addToCache(data: DailyActivity) {
 		this.historyCache[data.date] = data;
-		
+
 		const keys = Object.keys(this.historyCache);
 		if (keys.length > this.MAX_CACHE_SIZE) {
 			// Видаляємо найстаріший запис (за ключем-датою)
@@ -84,7 +91,7 @@ class StatisticsStateClass {
 	 */
 	async getDailyStats(date: string): Promise<DailyActivity | null> {
 		if (this.historyCache[date]) return this.historyCache[date];
-		
+
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
 		const user = auth().currentUser;
 		if (!user) return null;
@@ -99,7 +106,11 @@ class StatisticsStateClass {
 			}
 			return null;
 		} catch (error) {
-			logService.error("stats", `Error fetching daily stats for ${date}:`, error);
+			logService.error(
+				"stats",
+				`Error fetching daily stats for ${date}:`,
+				error,
+			);
 			return null;
 		}
 	}
@@ -116,7 +127,11 @@ class StatisticsStateClass {
 		logService.warn("stats", "Starting progress recovery from history...");
 
 		try {
-			const snapshot = { docs: await fetchHistoryPage(uid), empty: false, size: 0 };
+			const snapshot = {
+				docs: await fetchHistoryPage(uid),
+				empty: false,
+				size: 0,
+			};
 			snapshot.size = snapshot.docs.length;
 			snapshot.empty = snapshot.size === 0;
 			if (snapshot.empty) {
@@ -129,11 +144,11 @@ class StatisticsStateClass {
 			let totalAttempts = 0;
 			let maxDate = "";
 
-			snapshot.docs.forEach(entry => {
+			snapshot.docs.forEach((entry) => {
 				const data = entry.data as DailyActivity;
 				totalCorrect += data.totalCorrect || 0;
 				totalAttempts += data.totalAttempts || 0;
-				
+
 				if (data.date > maxDate) {
 					maxDate = data.date;
 				}
@@ -145,7 +160,7 @@ class StatisticsStateClass {
 								totalCorrect: 0,
 								totalAttempts: 0,
 								bestCorrectStreak: 0,
-								currentCorrectStreak: 0
+								currentCorrectStreak: 0,
 							};
 						}
 						recoveredLevelStats[lvl].totalCorrect += stats.correct || 0;
@@ -161,10 +176,16 @@ class StatisticsStateClass {
 				totalCorrect: Math.max(currentProgress.totalCorrect, totalCorrect),
 				totalAttempts: Math.max(currentProgress.totalAttempts, totalAttempts),
 				lastCorrectDate: maxDate || currentProgress.lastCorrectDate,
-				levelStats: this.mergeLevelStats(currentProgress.levelStats, recoveredLevelStats)
+				levelStats: this.mergeLevelStats(
+					currentProgress.levelStats,
+					recoveredLevelStats,
+				),
 			});
 
-			logService.log("stats", `Progress recovered! Total Correct: ${totalCorrect}`);
+			logService.log(
+				"stats",
+				`Progress recovered! Total Correct: ${totalCorrect}`,
+			);
 		} catch (error) {
 			logService.error("stats", "Error during progress recovery:", error);
 		}
@@ -182,13 +203,13 @@ class StatisticsStateClass {
 
 		try {
 			const count = (await fetchHistoryPage(uid)).length;
-			
+
 			if (count > 0) {
 				const currentProgress = progressStore.value;
 				progressStore._internalSet({
 					...currentProgress,
 					activeDaysCount: count,
-					isActiveDaysRecovered: true
+					isActiveDaysRecovered: true,
 				});
 				logService.log("stats", `Active days recovered: ${count}`);
 			}
@@ -202,7 +223,10 @@ class StatisticsStateClass {
 	/**
 	 * Логіка злиття статистики рівнів (допоміжний метод)
 	 */
-	private mergeLevelStats(local: Record<string, LevelStats>, recovered: Record<string, LevelStats>) {
+	private mergeLevelStats(
+		local: Record<string, LevelStats>,
+		recovered: Record<string, LevelStats>,
+	) {
 		const merged = { ...local };
 		for (const [lvl, r] of Object.entries(recovered)) {
 			const l = local[lvl];
@@ -215,7 +239,10 @@ class StatisticsStateClass {
 						...l,
 						totalCorrect: r.totalCorrect,
 						totalAttempts: r.totalAttempts,
-						bestCorrectStreak: Math.max(l.bestCorrectStreak, r.bestCorrectStreak)
+						bestCorrectStreak: Math.max(
+							l.bestCorrectStreak,
+							r.bestCorrectStreak,
+						),
 					};
 				}
 			}
@@ -227,7 +254,9 @@ class StatisticsStateClass {
 	 * Підготувати дані для "Heatmap" активності.
 	 * Повертає масив документів за період, відфільтрований та нормалізований.
 	 */
-	async getActivityHeatmap(days: number = 365): Promise<{ date: string, count: number, level: number }[]> {
+	async getActivityHeatmap(
+		days: number = 365,
+	): Promise<{ date: string; count: number; level: number }[]> {
 		const end = new Date();
 		// Саме нереактивна: це локальна арифметика дат усередині async-методу, а
 		// не стан. `SvelteDate` тут дав би підписку, яку ніхто не читає, — і
@@ -240,8 +269,8 @@ class StatisticsStateClass {
 		const endDateStr = end.toISOString().split("T")[0];
 
 		const history = await this.getHistoryByRange(startDateStr, endDateStr);
-		
-		return history.map(day => {
+
+		return history.map((day) => {
 			const count = day.totalCorrect || 0;
 			// Визначаємо рівень інтенсивності (0-4)
 			let level = 0;
@@ -253,7 +282,7 @@ class StatisticsStateClass {
 			return {
 				date: day.date,
 				count,
-				level
+				level,
 			};
 		});
 	}

@@ -1,4 +1,4 @@
-import { browser, dev } from "$app/environment";
+import { browser, dev } from "$app/env";
 import { sessionStorageProvider } from "./storage/storageProvider";
 
 const MAX_RECENT_LOGS = 1000;
@@ -12,16 +12,21 @@ const MAX_RECENT_LOGS = 1000;
  * Канон вимагає протилежного порядку: редакцію робить логер, а не місця
  * виклику, бо достатньо одного забутого місця, щоб правило не працювало.
  */
-const REDACT_KEY = /^(password|passwd|token|accessToken|refreshToken|idToken|authorization|cookie|credential|secret|apiKey|email|phone)$/i;
+const REDACT_KEY =
+	/^(password|passwd|token|accessToken|refreshToken|idToken|authorization|cookie|credential|secret|apiKey|email|phone)$/i;
 
 /** Адреса в довільному рядку: `john.doe@site.com` → `j***@site.com`. */
-const EMAIL_IN_TEXT = /([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*(@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+const EMAIL_IN_TEXT =
+	/([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*(@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
 
 /** Параметри адреси, у яких зазвичай і їде секрет. */
-const SECRET_PARAM = /^(token|access_token|id_token|key|apiKey|code|state|password)$/i;
+const SECRET_PARAM =
+	/^(token|access_token|id_token|key|apiKey|code|state|password)$/i;
 
 function maskText(text: string): string {
-	return text.replace(EMAIL_IN_TEXT, "$1***$2").replace(/https?:\/\/\S+/g, maskUrl);
+	return text
+		.replace(EMAIL_IN_TEXT, "$1***$2")
+		.replace(/https?:\/\/\S+/g, maskUrl);
 }
 
 function maskUrl(raw: string): string {
@@ -45,7 +50,8 @@ function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 6) return "«глибше не читаємо»";
 	if (typeof value === "string") return maskText(value);
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
-	if (value instanceof Error) return maskText(`${value.name}: ${value.message}`);
+	if (value instanceof Error)
+		return maskText(`${value.name}: ${value.message}`);
 	if (value && typeof value === "object") {
 		return Object.fromEntries(
 			Object.entries(value as Record<string, unknown>).map(([k, v]) => [
@@ -102,7 +108,7 @@ class LogService {
 
 	private shouldLog(category: string): boolean {
 		if (dev) return true;
-		if (category === 'error') return true;
+		if (category === "error") return true;
 		return this.logConfig[category as keyof typeof this.logConfig] || false;
 	}
 
@@ -115,7 +121,7 @@ class LogService {
 	}
 
 	error(category: string, message: string, ...args: unknown[]) {
-		if (message.includes('ResizeObserver loop')) return;
+		if (message.includes("ResizeObserver loop")) return;
 		this.errorCount++;
 		const logMsg = `[ERROR][${category.toUpperCase()}] ${message}`;
 		this.addToRecent(logMsg, args);
@@ -139,24 +145,26 @@ class LogService {
 		const MAX_ARG_LENGTH = 500;
 		// Редакція — тут, на єдиному шляху, яким запис потрапляє і в буфер, і в
 		// sessionStorage, і у звіт для розробника (SECURITY-v8 § 10).
-		const fullMsg = `${time} ${maskText(msg)} ${args.map(a => {
-			try {
-				const safe = scrub(a);
-				let str = '';
-				if (typeof safe === 'object' && safe !== null) {
-					str = JSON.stringify(safe);
-				} else {
-					str = String(safe);
-				}
+		const fullMsg = `${time} ${maskText(msg)} ${args
+			.map((a) => {
+				try {
+					const safe = scrub(a);
+					let str = "";
+					if (typeof safe === "object" && safe !== null) {
+						str = JSON.stringify(safe);
+					} else {
+						str = String(safe);
+					}
 
-				if (str.length > MAX_ARG_LENGTH) {
-					return str.substring(0, MAX_ARG_LENGTH) + '... [truncated]';
+					if (str.length > MAX_ARG_LENGTH) {
+						return str.substring(0, MAX_ARG_LENGTH) + "... [truncated]";
+					}
+					return str;
+				} catch {
+					return maskText(String(a));
 				}
-				return str;
-			} catch {
-				return maskText(String(a));
-			}
-		}).join(' ')}`;
+			})
+			.join(" ")}`;
 
 		this.recentLogs.push(fullMsg);
 		if (this.recentLogs.length > MAX_RECENT_LOGS) this.recentLogs.shift();
@@ -210,15 +218,17 @@ class LogService {
 	}
 
 	getRecentLogs() {
-		return this.recentLogs.join('\n');
+		return this.recentLogs.join("\n");
 	}
 
 	getFormattedReport(): string {
 		const logs = this.getRecentLogs();
-		const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : "unknown";
-		const buildTime = typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : "unknown";
-		const url = browser ? maskText(window.location.href) : 'SSR';
-		const online = browser ? String(navigator.onLine) : 'n/a';
+		const appVersion =
+			typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "unknown";
+		const buildTime =
+			typeof __BUILD_TIME__ !== "undefined" ? __BUILD_TIME__ : "unknown";
+		const url = browser ? maskText(window.location.href) : "SSR";
+		const online = browser ? String(navigator.onLine) : "n/a";
 		return `--- LOG REPORT ---\nDATE: ${new Date().toISOString()}\nURL: ${url}\nONLINE: ${online}\nDEVICE: ${navigator.userAgent}\nVERSION: ${appVersion}\nBUILD: ${buildTime}\n---\n${logs}`;
 	}
 
@@ -245,8 +255,10 @@ class LogService {
 	async logToRemote(action: string, details: Record<string, unknown>) {
 		try {
 			const sanitizedDetails = this.sanitizeDetails(details);
-			const { getDb, getAuthInstance } = await import("../services/firebase/config");
-			const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
+			const { getDb, getAuthInstance } =
+				await import("../services/firebase/config");
+			const { collection, addDoc, serverTimestamp } =
+				await import("firebase/firestore");
 
 			/*
 			 * Запис можливий лише від свого імені — так вимагає правило
@@ -261,7 +273,7 @@ class LogService {
 				uid,
 				action,
 				details: sanitizedDetails,
-				userAgent: navigator.userAgent
+				userAgent: navigator.userAgent,
 			});
 		} catch (_e: unknown) {
 			this.error("system", "Failed to log to remote");

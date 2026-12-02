@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { describe, it, expect } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * Інваріант паритету ключів словників (I18N-v8 § 7.1).
@@ -19,32 +19,37 @@ import { join } from 'node:path';
  * на рівні самої перевірки.
  */
 
-const DIR = join(process.cwd(), 'src/lib/i18n/translations');
-const REFERENCE = 'uk';
+const DIR = join(process.cwd(), "src/lib/i18n/translations");
+const REFERENCE = "uk";
 
 type Dict = Record<string, unknown>;
 
-function flatten(value: unknown, prefix = ''): string[] {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) return [prefix];
+function flatten(value: unknown, prefix = ""): string[] {
+	if (value === null || typeof value !== "object" || Array.isArray(value))
+		return [prefix];
 	return Object.entries(value as Dict).flatMap(([key, child]) =>
-		flatten(child, prefix ? `${prefix}.${key}` : key)
+		flatten(child, prefix ? `${prefix}.${key}` : key),
 	);
 }
 
-function leafValues(value: unknown, prefix = ''): [string, unknown][] {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) return [[prefix, value]];
+function leafValues(value: unknown, prefix = ""): [string, unknown][] {
+	if (value === null || typeof value !== "object" || Array.isArray(value))
+		return [[prefix, value]];
 	return Object.entries(value as Dict).flatMap(([key, child]) =>
-		leafValues(child, prefix ? `${prefix}.${key}` : key)
+		leafValues(child, prefix ? `${prefix}.${key}` : key),
 	);
 }
 
 const locales = Object.fromEntries(
 	readdirSync(DIR)
-		.filter((f) => f.endsWith('.json'))
-		.map((f) => [f.replace(/\.json$/, ''), JSON.parse(readFileSync(join(DIR, f), 'utf-8'))])
+		.filter((f) => f.endsWith(".json"))
+		.map((f) => [
+			f.replace(/\.json$/, ""),
+			JSON.parse(readFileSync(join(DIR, f), "utf-8")),
+		]),
 ) as Record<string, unknown>;
 
-describe('словники i18n', () => {
+describe("словники i18n", () => {
 	const referenceKeys = flatten(locales[REFERENCE]).sort();
 
 	it(`еталонна мова «${REFERENCE}» знайдена й не порожня`, () => {
@@ -52,7 +57,7 @@ describe('словники i18n', () => {
 		expect(referenceKeys.length).toBeGreaterThan(100);
 	});
 
-	it('мов у каталозі більше однієї — інакше перевіряти нічого', () => {
+	it("мов у каталозі більше однієї — інакше перевіряти нічого", () => {
 		expect(Object.keys(locales).length).toBeGreaterThan(1);
 	});
 
@@ -70,7 +75,7 @@ describe('словники i18n', () => {
 	for (const locale of Object.keys(locales)) {
 		it(`«${locale}» не має порожніх значень`, () => {
 			const empty = leafValues(locales[locale])
-				.filter(([, v]) => typeof v === 'string' && v.trim() === '')
+				.filter(([, v]) => typeof v === "string" && v.trim() === "")
 				.map(([k]) => k);
 			expect(empty).toEqual([]);
 		});
@@ -103,11 +108,11 @@ describe('словники i18n', () => {
 	for (const locale of Object.keys(locales)) {
 		it(`«${locale}» не має емодзі в UI-рядках`, () => {
 			const withEmoji = leafValues(locales[locale])
-				.filter(([, v]) => typeof v === 'string' && EMOJI.test(v as string))
+				.filter(([, v]) => typeof v === "string" && EMOJI.test(v as string))
 				.map(([k, v]) => `${k}: ${(v as string).match(EMOJI)?.[0]}`);
 			expect(
 				withEmoji,
-				`емодзі малює шрифт системи, а не проєкт — потрібна SVG-іконка:\n${withEmoji.join('\n')}`
+				`емодзі малює шрифт системи, а не проєкт — потрібна SVG-іконка:\n${withEmoji.join("\n")}`,
 			).toEqual([]);
 		});
 	}

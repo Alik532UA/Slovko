@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { base } from "$app/paths";
+	import { resolve } from "$app/paths";
 	import {
 		User,
 		Edit2,
@@ -115,7 +115,14 @@
 			{#if isFlag}
 				{@const lang = rawColor.replace("flag-", "")}
 				<div class="flag-bg-wrapper">
-					<img src="{base}/svg/flags/{lang}.svg" alt="" class="flag-bg-img" loading="lazy" width="100%" height="100%" />
+					<img
+						src="{resolve('/')}svg/flags/{lang}.svg"
+						alt=""
+						class="flag-bg-img"
+						loading="lazy"
+						width="100%"
+						height="100%"
+					/>
 				</div>
 			{/if}
 			{#if Icon}
@@ -134,7 +141,11 @@
 			data-testid="profile-avatar-img"
 		/>
 	{:else}
-		<div class="avatar email-user" aria-hidden="true" data-testid="profile-avatar-default-img">
+		<div
+			class="avatar email-user"
+			aria-hidden="true"
+			data-testid="profile-avatar-default-img"
+		>
 			<User size={72} />
 		</div>
 	{/if}

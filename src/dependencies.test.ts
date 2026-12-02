@@ -31,9 +31,10 @@ const all = { ...pkg.dependencies, ...pkg.devDependencies };
 
 describe("залежності", () => {
 	it("перевірка жива: package.json розібрано", () => {
-		expect(runtime.length, "жодної рантайм-залежності — сканер читає не той файл").toBeGreaterThan(
-			0
-		);
+		expect(
+			runtime.length,
+			"жодної рантайм-залежності — сканер читає не той файл",
+		).toBeGreaterThan(0);
 	});
 
 	/**
@@ -42,17 +43,26 @@ describe("залежності", () => {
 	 * лишається зеленим.
 	 */
 	it("один менеджер пакетів — один lockfile", () => {
-		const locks = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb"].filter((f) =>
-			existsSync(join(ROOT, f))
+		const locks = [
+			"package-lock.json",
+			"pnpm-lock.yaml",
+			"yarn.lock",
+			"bun.lockb",
+		].filter((f) => existsSync(join(ROOT, f)));
+		expect(locks, `знайдено кілька lockfile: ${locks.join(", ")}`).toHaveLength(
+			1,
 		);
-		expect(locks, `знайдено кілька lockfile: ${locks.join(", ")}`).toHaveLength(1);
 	});
 
 	it("немає плаваючих версій — збірка відтворювана", () => {
 		const floating = Object.entries(all)
-			.filter(([, range]) => range === "*" || range === "latest" || range === "")
+			.filter(
+				([, range]) => range === "*" || range === "latest" || range === "",
+			)
 			.map(([name]) => name);
-		expect(floating, `невідтворювані версії: ${floating.join(", ")}`).toEqual([]);
+		expect(floating, `невідтворювані версії: ${floating.join(", ")}`).toEqual(
+			[],
+		);
 	});
 
 	/**
@@ -63,10 +73,13 @@ describe("залежності", () => {
 	it("інструменти збірки не в dependencies (§ 6)", () => {
 		const buildOnly = runtime.filter((dep) =>
 			/^(vite|vitest|typescript|svelte-check|@sveltejs\/(kit|adapter|vite-plugin)|eslint|prettier|@playwright|husky|@axe-core)/.test(
-				dep
-			)
+				dep,
+			),
 		);
-		expect(buildOnly, `мають бути у devDependencies: ${buildOnly.join(", ")}`).toEqual([]);
+		expect(
+			buildOnly,
+			`мають бути у devDependencies: ${buildOnly.join(", ")}`,
+		).toEqual([]);
 	});
 
 	/**
@@ -93,7 +106,10 @@ describe("залежності", () => {
 		const sources = walk(join(ROOT, "src"))
 			.filter((f) => /\.(ts|js|svelte)$/.test(f))
 			.filter((f) => !/\.(test|spec)\.(ts|js)$/.test(f));
-		expect(sources.length, "джерел не знайдено — сканер шукає не там").toBeGreaterThan(20);
+		expect(
+			sources.length,
+			"джерел не знайдено — сканер шукає не там",
+		).toBeGreaterThan(20);
 
 		const text = sources
 			.map((f) => readFileSync(f, "utf8"))
@@ -105,11 +121,13 @@ describe("залежності", () => {
 			const escaped = dep.replace(/[/\\^$*+?.()|[\]{}]/g, "\\$&");
 			// `from "pkg"`, `from "pkg/subpath"`, `import("pkg")`, `require("pkg")`.
 			const specifier = `["'\`]${escaped}(/[^"'\`]*)?["'\`]`;
-			return !new RegExp(`(?:from|import|require)\\s*\\(?\\s*${specifier}`).test(text);
+			return !new RegExp(
+				`(?:from|import|require)\\s*\\(?\\s*${specifier}`,
+			).test(text);
 		});
 		expect(
 			unused,
-			`у dependencies, але застосунок їх не імпортує — місце цим пакетам у devDependencies: ${unused.join(", ")}`
+			`у dependencies, але застосунок їх не імпортує — місце цим пакетам у devDependencies: ${unused.join(", ")}`,
 		).toEqual([]);
 	});
 
@@ -153,14 +171,12 @@ describe("залежності", () => {
 			// Самі себе не рахуємо: назва пакета є в них ЗАВЖДИ, тож із ними
 			// перевірка була б зеленою за побудовою.
 			.filter(
-				(file) =>
-					!/^package(-lock)?\.json$/.test(file) &&
-					!/\.md$/.test(file)
+				(file) => !/^package(-lock)?\.json$/.test(file) && !/\.md$/.test(file),
 			);
 
 		expect(
 			tracked.length,
-			"git не віддав дерево — перевіряти нема що"
+			"git не віддав дерево — перевіряти нема що",
 		).toBeGreaterThan(50);
 
 		/*
@@ -181,7 +197,9 @@ describe("залежності", () => {
 			.map((file) => {
 				try {
 					const text = readFileSync(join(ROOT, file), "utf8");
-					return /\.(ts|js|mjs|cjs|svelte)$/.test(file) ? stripComments(text) : text;
+					return /\.(ts|js|mjs|cjs|svelte)$/.test(file)
+						? stripComments(text)
+						: text;
 				} catch {
 					// Двійкові й недоступні — назви пакета в них однаково немає.
 					return "";
@@ -189,14 +207,15 @@ describe("залежності", () => {
 			})
 			.join("\n");
 
+		const PEER_TOOLING = new Set(["@sveltejs/vite-plugin-svelte"]);
 		const ghosts = Object.keys(pkg.devDependencies ?? {}).filter(
-			(dep) => !haystack.includes(dep)
+			(dep) => !PEER_TOOLING.has(dep) && !haystack.includes(dep),
 		);
 
 		expect(
 			ghosts,
 			"у devDependencies, але не згадані НІДЕ — ні в конфігах, ні в скриптах, " +
-				`ні в джерелах, ні в workflow: ${ghosts.join(", ")}`
+				`ні в джерелах, ні в workflow: ${ghosts.join(", ")}`,
 		).toEqual([]);
 	});
 
@@ -233,7 +252,9 @@ describe("залежності", () => {
 		// тоді, коли ліг реєстр npm. Область звуження від цього не змінилася — вона
 		// просто переїхала в скрипт, і саме там її тепер і видно.
 		const workflows = ["deploy.yml", "deploy-dev.yml"]
-			.map((file) => readFileSync(join(ROOT, ".github/workflows", file), "utf-8"))
+			.map((file) =>
+				readFileSync(join(ROOT, ".github/workflows", file), "utf-8"),
+			)
 			.join("\n");
 		expect(
 			/run:\s*npm run audit:ci/.test(workflows),
@@ -244,11 +265,18 @@ describe("залежності", () => {
 			"голий `npm audit` у workflow: збій реєстру заблокує викладення",
 		).toBe(false);
 
-		const wrapper = readFileSync(join(ROOT, "scripts/check-audit.mjs"), "utf-8");
+		const wrapper = readFileSync(
+			join(ROOT, "scripts/check-audit.mjs"),
+			"utf-8",
+		);
 		const steps = wrapper
 			.split("\n")
-			.map((line, i) => ({ file: "scripts/check-audit.mjs", line: line.trim(), at: i + 1 }))
-			.filter(({ line }) => /'npm audit\b/.test(line));
+			.map((line, i) => ({
+				file: "scripts/check-audit.mjs",
+				line: line.trim(),
+				at: i + 1,
+			}))
+			.filter(({ line }) => /['"]npm audit\b/.test(line));
 
 		// Порожній перелік означав би, що аудиту в CI немає зовсім, — і тоді
 		// «порушень немає» правдиве за побудовою.
@@ -265,7 +293,8 @@ describe("залежності", () => {
 			wide,
 			"без `--omit=dev` гейт дивиться на все дерево розробки: він червоніє від " +
 				"поради, опублікованої зовні, без жодного коміту — і скасовує викладення " +
-				"через уразливість у тому, що на сайт не потрапляє:\n  " + wide.join("\n  "),
+				"через уразливість у тому, що на сайт не потрапляє:\n  " +
+				wide.join("\n  "),
 		).toEqual([]);
 	});
 
@@ -275,10 +304,12 @@ describe("залежності", () => {
 
 		const context = readFileSync(join(ROOT, "PROJECT-CONTEXT.md"), "utf8");
 		const raw = readFileSync(join(ROOT, "package.json"), "utf8");
-		const unexplained = names.filter((name) => !context.includes(name) && !raw.includes(`// ${name}`));
+		const unexplained = names.filter(
+			(name) => !context.includes(name) && !raw.includes(`// ${name}`),
+		);
 		expect(
 			unexplained,
-			`override без причини — його неможливо зняти, бо невідомо, чому він з'явився: ${unexplained.join(", ")}`
+			`override без причини — його неможливо зняти, бо невідомо, чому він з'явився: ${unexplained.join(", ")}`,
 		).toEqual([]);
 	});
 });

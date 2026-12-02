@@ -89,12 +89,30 @@ const semanticsCache = new Map<string, LocalSemantics>();
 
 // Динамічний імпорт усіх модулів перекладів та транскрипцій через Vite glob
 // Використовуємо as: "raw" для підтримки UTF-8 з BOM (Vite JSON plugin може падати на них)
-const translationModules = import.meta.glob<string>("./translations/**/*.json", { query: "?raw", import: "default" });
-const transcriptionModules = import.meta.glob<string>("./transcriptions/**/*.json", { query: "?raw", import: "default" });
-const levelModules = import.meta.glob<string>("./words/levels/*.json", { query: "?raw", import: "default" });
-const topicModules = import.meta.glob<string>("./words/topics/*.json", { query: "?raw", import: "default" });
-const phrasesLevelModules = import.meta.glob<string>("./phrases/levels/*.json", { query: "?raw", import: "default" });
-const tenseRegistryModule = import.meta.glob<string>("./phrases/tenses.json", { query: "?raw", import: "default" });
+const translationModules = import.meta.glob<string>(
+	"./translations/**/*.json",
+	{ query: "?raw", import: "default" },
+);
+const transcriptionModules = import.meta.glob<string>(
+	"./transcriptions/**/*.json",
+	{ query: "?raw", import: "default" },
+);
+const levelModules = import.meta.glob<string>("./words/levels/*.json", {
+	query: "?raw",
+	import: "default",
+});
+const topicModules = import.meta.glob<string>("./words/topics/*.json", {
+	query: "?raw",
+	import: "default",
+});
+const phrasesLevelModules = import.meta.glob<string>(
+	"./phrases/levels/*.json",
+	{ query: "?raw", import: "default" },
+);
+const tenseRegistryModule = import.meta.glob<string>("./phrases/tenses.json", {
+	query: "?raw",
+	import: "default",
+});
 
 /**
  * Видалити BOM (Byte Order Mark) та зайві пробіли з початку рядка
@@ -102,7 +120,7 @@ const tenseRegistryModule = import.meta.glob<string>("./phrases/tenses.json", { 
 const stripBOM = (text: string) => {
 	let result = text;
 	// Видаляємо BOM, якщо він є (код 0xFEFF)
-	if (result.charCodeAt(0) === 0xFEFF) {
+	if (result.charCodeAt(0) === 0xfeff) {
 		result = result.slice(1);
 	}
 	// Також про всяк випадок видаляємо BOM через regex та зайві пробіли на початку
@@ -117,8 +135,13 @@ function safeParse<T>(raw: string): T {
 	try {
 		return JSON.parse(stripped) as T;
 	} catch (e) {
-		logService.error("debug", "Failed to parse JSON. First 10 chars codes:", 
-			Array.from(raw.slice(0, 10)).map(c => c.charCodeAt(0)).join(", "));
+		logService.error(
+			"debug",
+			"Failed to parse JSON. First 10 chars codes:",
+			Array.from(raw.slice(0, 10))
+				.map((c) => c.charCodeAt(0))
+				.join(", "),
+		);
 		logService.error("debug", "Stripped content start:", stripped.slice(0, 20));
 		logService.error("debug", "Full error:", e);
 		return {} as T;
@@ -219,7 +242,10 @@ export async function loadTranslations(
 
 	try {
 		if (category === "levels") {
-			logService.log("i18n", `Loading level translations for ${language}/${id}...`);
+			logService.log(
+				"i18n",
+				`Loading level translations for ${language}/${id}...`,
+			);
 			// SSoT: Load all levels up to the current one and merge them.
 			const levels: CEFRLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 			const currentIdx = levels.indexOf(id as CEFRLevel);
@@ -234,23 +260,31 @@ export async function loadTranslations(
 			for (const l of levelsToLoad) {
 				const levelPattern = `/levels/${l.toLowerCase()}_`;
 				const langPattern = `/${language.toLowerCase()}/`;
-				
+
 				const matchingPaths = Object.keys(translationModules).filter((path) => {
 					const normalizedPath = path.toLowerCase().replace(/\\/g, "/");
-					return normalizedPath.includes(levelPattern) && normalizedPath.includes(langPattern);
+					return (
+						normalizedPath.includes(levelPattern) &&
+						normalizedPath.includes(langPattern)
+					);
 				});
 
-				logService.log("i18n", `Level ${l} (${language}): found ${matchingPaths.length} modules`);
+				logService.log(
+					"i18n",
+					`Level ${l} (${language}): found ${matchingPaths.length} modules`,
+				);
 
 				matchingPaths.forEach((path) => {
 					allPromises.push(
-						translationModules[path]().then((raw: string) => {
-							const data = safeParse<TranslationDictionary>(raw);
-							return DictionarySchema.parse(data);
-						}).catch((e: unknown) => {
-							logService.error("i18n", `Failed to load module ${path}`, e);
-							return {} as TranslationDictionary;
-						})
+						translationModules[path]()
+							.then((raw: string) => {
+								const data = safeParse<TranslationDictionary>(raw);
+								return DictionarySchema.parse(data);
+							})
+							.catch((e: unknown) => {
+								logService.error("i18n", `Failed to load module ${path}`, e);
+								return {} as TranslationDictionary;
+							}),
 					);
 				});
 			}
@@ -258,7 +292,10 @@ export async function loadTranslations(
 			const allDicts = await Promise.all(allPromises);
 			const mergedDict = Object.assign({}, ...allDicts);
 
-			logService.log("i18n", `Successfully merged ${allDicts.length} modules. Total keys: ${Object.keys(mergedDict).length}`);
+			logService.log(
+				"i18n",
+				`Successfully merged ${allDicts.length} modules. Total keys: ${Object.keys(mergedDict).length}`,
+			);
 
 			translationCache.set(cacheKey, mergedDict);
 			return mergedDict;
@@ -291,7 +328,8 @@ export async function loadTranslations(
 					topicDict[key] = megaDict[key];
 				} else {
 					if (import.meta.env.DEV)
-						logService.warn("debug", 
+						logService.warn(
+							"debug",
 							`Missing translation for ${key} in ${language} (Topic: ${id})`,
 						);
 					topicDict[key] = key;
@@ -306,7 +344,7 @@ export async function loadTranslations(
 			if (translationModules[path]) {
 				const raw = await translationModules[path]();
 				const rawData = safeParse<Record<string, Record<string, string>>>(raw);
-				
+
 				// Трансформуємо матрицю фрази у плаский словник ключів
 				// t.p1.present_simple.aff -> "I go to school"
 				const dict: TranslationDictionary = {};
@@ -331,7 +369,11 @@ export async function loadTranslations(
 			return {};
 		}
 	} catch (e) {
-		logService.warn("debug", `Translations not found for ${language}/${category}/${id}`, e);
+		logService.warn(
+			"debug",
+			`Translations not found for ${language}/${category}/${id}`,
+			e,
+		);
 		return {};
 	}
 }
@@ -339,12 +381,18 @@ export async function loadTranslations(
 /**
  * Завантажити реєстр часів (списки фраз для пакетів)
  */
-export async function loadTenseRegistry(): Promise<{ packs: Record<string, string[]>, all_phrases: string[] }> {
+export async function loadTenseRegistry(): Promise<{
+	packs: Record<string, string[]>;
+	all_phrases: string[];
+}> {
 	try {
 		const path = "./phrases/tenses.json";
 		if (tenseRegistryModule[path]) {
 			const raw = await tenseRegistryModule[path]();
-			return safeParse<{ packs: Record<string, string[]>, all_phrases: string[] }>(raw);
+			return safeParse<{
+				packs: Record<string, string[]>;
+				all_phrases: string[];
+			}>(raw);
 		}
 		throw new Error(`Tense registry file not found: ${path}`);
 	} catch (e) {
@@ -379,7 +427,11 @@ export async function loadPhrasesLevel(levelId: CEFRLevel): Promise<WordLevel> {
 		}
 		throw new Error(`Phrases for level ${levelId} not found`);
 	} catch (e) {
-		logService.error("debug", `Phrases for level ${levelId} not found or invalid`, e);
+		logService.error(
+			"debug",
+			`Phrases for level ${levelId} not found or invalid`,
+			e,
+		);
 		return { id: levelId, name: levelId, words: [] };
 	}
 }
@@ -387,7 +439,9 @@ export async function loadPhrasesLevel(levelId: CEFRLevel): Promise<WordLevel> {
 /**
  * Завантажити ВСІ переклади для мови (для плейлистів та пошуку)
  */
-export async function loadAllTranslations(language: Language): Promise<TranslationDictionary> {
+export async function loadAllTranslations(
+	language: Language,
+): Promise<TranslationDictionary> {
 	// Обов'язково завантажуємо семантику
 	await loadLocalSemantics(language);
 
@@ -445,7 +499,9 @@ export async function loadAllTranslations(language: Language): Promise<Translati
 /**
  * Завантажити ВСІ транскрипції для мови
  */
-export async function loadAllTranscriptions(language: Language = "en"): Promise<TranscriptionDictionary> {
+export async function loadAllTranscriptions(
+	language: Language = "en",
+): Promise<TranscriptionDictionary> {
 	const cacheKey = `${language}:tscr:all`;
 	if (transcriptionCache.has(cacheKey)) {
 		return transcriptionCache.get(cacheKey)!;
@@ -510,22 +566,35 @@ export function getTranslation(
 	const baseKey = getBaseKey(word);
 
 	if (import.meta.env.DEV && baseKey && baseKey !== word) {
-		logService.log("debug", `[Translation Check] Key: "${word}", Base: "${baseKey}", Direct: "${translation}", BaseTrans: "${translations[baseKey]}"`);
+		logService.log(
+			"debug",
+			`[Translation Check] Key: "${word}", Base: "${baseKey}", Direct: "${translation}", BaseTrans: "${translations[baseKey]}"`,
+		);
 	}
 
 	// Якщо прямого перекладу немає, або він ідентичний базовому (для специфічних ключів)
 	// перевіряємо семантичну ієрархію для додавання міток
-	if (!translation || (baseKey && baseKey !== word && translation === translations[baseKey])) {
+	if (
+		!translation ||
+		(baseKey && baseKey !== word && translation === translations[baseKey])
+	) {
 		if (baseKey && translations[baseKey]) {
 			const baseTranslation = translations[baseKey];
 			const localSemantics = semanticsCache.get(language);
 			const label = localSemantics?.labels?.[word];
 
 			// Додаємо мітку ТІЛЬКИ якщо вона не порожня і НЕ збігається з перекладом
-			if (label && label.toLowerCase() !== baseTranslation.toLowerCase() && label.toLowerCase() !== translation?.toLowerCase()) {
+			if (
+				label &&
+				label.toLowerCase() !== baseTranslation.toLowerCase() &&
+				label.toLowerCase() !== translation?.toLowerCase()
+			) {
 				const newTranslation = `${baseTranslation} (${label})`;
 				if (import.meta.env.DEV) {
-					logService.log("debug", `[Semantic Applied] "${word}" -> "${newTranslation}"`);
+					logService.log(
+						"debug",
+						`[Semantic Applied] "${word}" -> "${newTranslation}"`,
+					);
 				}
 				return newTranslation;
 			}
@@ -557,11 +626,14 @@ export function getTranscription(
 		if (baseKey && transcriptions[baseKey]) {
 			transcription = transcriptions[baseKey];
 			if (import.meta.env.DEV && !suppressWarning) {
-				logService.log("i18n", `[Transcription Fallback] "${word}" -> "${baseKey}" (${transcription})`);
+				logService.log(
+					"i18n",
+					`[Transcription Fallback] "${word}" -> "${baseKey}" (${transcription})`,
+				);
 			}
 		}
 	}
-	
+
 	if (!transcription) {
 		if (import.meta.env.DEV && !suppressWarning) {
 			logService.warn("i18n", `[Missing Transcription] Word: "${word}"`);
@@ -569,7 +641,7 @@ export function getTranscription(
 		// Системний fallback: якщо транскрипції немає, ми не повертаємо нічого (або могли б генерувати)
 		// UI сам вирішить, чи показувати щось.
 	}
-	
+
 	return transcription;
 }
 

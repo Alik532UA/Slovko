@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Окремий порт саме для тестів, і свій у кожному проєкті.
@@ -22,22 +22,22 @@ const TEST_PORT = 5273;
  * Наслідок для тестів: шляхи в них РЕЛЯТИВНІ (`''`, `'?modal=levels'`).
  * Провідний слеш у `new URL(path, baseURL)` відкидає базовий шлях цілком.
  */
-const BASE_PATH = process.env.BASE_PATH ?? '/Slovko';
+const BASE_PATH = process.env.BASE_PATH ?? "/Slovko";
 
 export default defineConfig({
-	testDir: './tests/e2e',
+	testDir: "./tests/e2e",
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
 	workers: process.env.CI ? 1 : undefined,
-	reporter: 'html',
+	reporter: "html",
 	use: {
-		trace: 'on-first-retry',
+		trace: "on-first-retry",
 		baseURL: `http://localhost:${TEST_PORT}${BASE_PATH}/`,
 	},
 	projects: [
 		{
-			name: 'chromium',
+			name: "chromium",
 			/*
 			 * Локаль задана явно (CODE-QUALITY-v8 § 5.7).
 			 *
@@ -48,8 +48,8 @@ export default defineConfig({
 			 * лише в українських рядках (обрізаний підпис, зайвий пробіл,
 			 * відсутній переклад), не мало жодного шансу трапитися.
 			 */
-			use: { ...devices['Desktop Chrome'], locale: 'uk-UA' },
-		}
+			use: { ...devices["Desktop Chrome"], locale: "uk-UA" },
+		},
 	],
 	webServer: {
 		/*

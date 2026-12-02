@@ -30,7 +30,7 @@ export class GameController {
 		private dataService: GameDataService,
 		private audioHandler: GameAudioHandler,
 		private feedbackHandler: GameFeedbackHandler,
-	) { }
+	) {}
 
 	/**
 	 * Ініціалізація нової гри
@@ -42,7 +42,10 @@ export class GameController {
 		const currentMode = activeSettings.mode;
 		const currentPlaylists = activeSettings.currentPlaylists;
 
-		logService.log("game", "initGame starting", { mode: currentMode, playlists: currentPlaylists });
+		logService.log("game", "initGame starting", {
+			mode: currentMode,
+			playlists: currentPlaylists,
+		});
 
 		this.gameState.setLoading(true);
 		this.gameState.setError(null);
@@ -225,8 +228,13 @@ export class GameController {
 	}
 
 	private getCurrentContextId(): string {
-		const { mode, currentLevel, currentTopic, currentTenses, currentPlaylists } =
-			settingsStore.value;
+		const {
+			mode,
+			currentLevel,
+			currentTopic,
+			currentTenses,
+			currentPlaylists,
+		} = settingsStore.value;
 		if (mode === "topics") return currentTopic.join(",");
 		if (mode === "tenses") return currentTenses.join(",");
 		if (mode === "playlists") return currentPlaylists.join(",") || "mixed";
@@ -297,7 +305,11 @@ export class GameController {
 		if (!this.tutorialActive) return;
 
 		// Якщо користувач вже щось вибрав або вже є правильні відповіді — зупиняємось
-		if (this.gameState.selectedCard || this.gameState.totalAttempts > 0 || this.gameState.isLearningMode) {
+		if (
+			this.gameState.selectedCard ||
+			this.gameState.totalAttempts > 0 ||
+			this.gameState.isLearningMode
+		) {
 			this.tutorialActive = false;
 			return;
 		}

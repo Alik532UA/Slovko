@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { browser, building, dev } from "$app/environment";
+	import { browser, building, dev } from "$app/env";
 	import { page } from "$app/state";
 	import { onDestroy } from "svelte";
-	import { debugMode } from "$lib/services/debugMode.svelte";
-	import { createKeySequence } from "$lib/services/keySequence";
-	import { logService } from "$lib/services/logService.svelte";
-	import { hardReset } from "$lib/services/resetService";
+	import { debugMode } from "#lib/services/debugMode.svelte.ts";
+	import { createKeySequence } from "#lib/services/keySequence.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
+	import { hardReset } from "#lib/services/resetService.ts";
 	import { Check, Copy, Eye, RotateCcw, EyeOff } from "lucide-svelte";
 	import { _, isLoading, locale } from "svelte-i18n";
-	import { dictionaryReady } from "$lib/i18n/dictionaryReady";
+	import { dictionaryReady } from "#lib/i18n/dictionaryReady.ts";
 	import ErrorLogModal from "./ErrorLogModal.svelte";
 
 	let copied = $state(false);
@@ -118,7 +118,12 @@
 	}
 </script>
 
-<svelte:window onkeydown={handleGlobalKeydown} onclick={() => { if (showMenu) showMenu = false; }} />
+<svelte:window
+	onkeydown={handleGlobalKeydown}
+	onclick={() => {
+		if (showMenu) showMenu = false;
+	}}
+/>
 
 {#if fallbackReport}
 	<textarea
@@ -137,7 +142,10 @@
 		class:has-errors={logService.errorCount > 0}
 		class:copied
 		onclick={openMenu}
-		oncontextmenu={(e) => { e.preventDefault(); openMenu(e); }}
+		oncontextmenu={(e) => {
+			e.preventDefault();
+			openMenu(e);
+		}}
 		aria-label={`${LABEL} — ${appVersion}`}
 		aria-haspopup="menu"
 		aria-expanded={showMenu}
@@ -163,7 +171,9 @@
 			style="left: {menuX}px; top: {menuY}px;"
 			data-testid="service-badge-context-menu"
 			onclick={(e) => e.stopPropagation()}
-			onkeydown={(e) => { if (e.key === 'Escape') showMenu = false; }}
+			onkeydown={(e) => {
+				if (e.key === "Escape") showMenu = false;
+			}}
 		>
 			<button
 				type="button"
@@ -212,22 +222,131 @@
 {/if}
 
 <style>
-	.log-fab { position: fixed; bottom: 16px; left: 16px; z-index: 9999; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 0 8px; border-radius: 16px; background: var(--card-bg); color: var(--text-primary); border: 2px solid var(--card-border); cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-	.log-fab:hover { transform: scale(1.05); }
-	.version { font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; line-height: 1; white-space: nowrap; }
-	.log-fab :global(.hint-icon) { opacity: 0.6; flex: none; }
-	.log-fab.has-errors { background: #c92a2a; color: white; border-color: #7f1d1d; box-shadow: 0 4px 12px rgba(201, 42, 42, 0.4); }
-	.log-fab.copied { background: #237a35; color: white; border-color: #1b5e20; box-shadow: 0 4px 12px rgba(47, 158, 68, 0.4); }
-	.error-count { font-size: 0.75rem; font-weight: 800; line-height: 1; padding: 2px 5px; border-radius: 8px; background: #7f1d1d; color: white; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-	@media (hover: none) {
-		.log-fab { min-height: 44px; padding: 0 12px; border-radius: 22px; }
-		.version { font-size: 12px; }
-		.error-count { font-size: 0.9rem; }
+	.log-fab {
+		position: fixed;
+		bottom: 16px;
+		left: 16px;
+		z-index: 9999;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		min-height: 32px;
+		padding: 0 8px;
+		border-radius: 16px;
+		background: var(--card-bg);
+		color: var(--text-primary);
+		border: 2px solid var(--card-border);
+		cursor: pointer;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+		transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
-	.log-fallback { position: fixed; bottom: 76px; left: 16px; width: min(38rem, calc(100vw - 32px)); height: min(40dvh, 20rem); z-index: 9999; padding: 8px; font-family: monospace; font-size: 0.75rem; background: #1e1e1e; color: #ffffff; border: 2px solid #ef4444; border-radius: 8px; resize: none; }
-	.context-menu { position: fixed; z-index: 10000; background: #1e1e24; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); min-width: 210px; }
-	.menu-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.8125rem; color: #f1f5f9; background: transparent; border: none; border-radius: 6px; cursor: pointer; text-align: left; transition: background 0.15s ease; }
-	.menu-item:hover { background: rgba(255, 255, 255, 0.08); }
-	.menu-item--hide { color: #94a3b8; border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 4px; padding-top: 8px; }
-	@media (prefers-reduced-motion: reduce) { .log-fab, .menu-item { transition: none; } }
+	.log-fab:hover {
+		transform: scale(1.05);
+	}
+	.version {
+		font-size: 10px;
+		font-family:
+			ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		line-height: 1;
+		white-space: nowrap;
+	}
+	.log-fab :global(.hint-icon) {
+		opacity: 0.6;
+		flex: none;
+	}
+	.log-fab.has-errors {
+		background: #c92a2a;
+		color: white;
+		border-color: #7f1d1d;
+		box-shadow: 0 4px 12px rgba(201, 42, 42, 0.4);
+	}
+	.log-fab.copied {
+		background: #237a35;
+		color: white;
+		border-color: #1b5e20;
+		box-shadow: 0 4px 12px rgba(47, 158, 68, 0.4);
+	}
+	.error-count {
+		font-size: 0.75rem;
+		font-weight: 800;
+		line-height: 1;
+		padding: 2px 5px;
+		border-radius: 8px;
+		background: #7f1d1d;
+		color: white;
+		font-family:
+			ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	}
+	@media (hover: none) {
+		.log-fab {
+			min-height: 44px;
+			padding: 0 12px;
+			border-radius: 22px;
+		}
+		.version {
+			font-size: 12px;
+		}
+		.error-count {
+			font-size: 0.9rem;
+		}
+	}
+	.log-fallback {
+		position: fixed;
+		bottom: 76px;
+		left: 16px;
+		width: min(38rem, calc(100vw - 32px));
+		height: min(40dvh, 20rem);
+		z-index: 9999;
+		padding: 8px;
+		font-family: monospace;
+		font-size: 0.75rem;
+		background: #1e1e1e;
+		color: #ffffff;
+		border: 2px solid #ef4444;
+		border-radius: 8px;
+		resize: none;
+	}
+	.context-menu {
+		position: fixed;
+		z-index: 10000;
+		background: #1e1e24;
+		border: 1px solid rgba(255, 255, 255, 0.15);
+		border-radius: 10px;
+		padding: 6px;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+		min-width: 210px;
+	}
+	.menu-item {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 12px;
+		font-size: 0.8125rem;
+		color: #f1f5f9;
+		background: transparent;
+		border: none;
+		border-radius: 6px;
+		cursor: pointer;
+		text-align: left;
+		transition: background 0.15s ease;
+	}
+	.menu-item:hover {
+		background: rgba(255, 255, 255, 0.08);
+	}
+	.menu-item--hide {
+		color: #94a3b8;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		margin-top: 4px;
+		padding-top: 8px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.log-fab,
+		.menu-item {
+			transition: none;
+		}
+	}
 </style>

@@ -4,19 +4,29 @@
 	 * ← (рівень/тема) →
 	 */
 	import { ChevronLeft, ChevronRight } from "lucide-svelte";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
 	import { goto } from "$app/navigation";
 	import { _ } from "svelte-i18n";
-	import { ALL_LEVELS, ALL_TOPICS, ALL_TENSES, type CEFRLevel } from "$lib/types/index";
-	import { playlistStore } from "$lib/controllers/PlaylistStore.svelte";
+	import {
+		ALL_LEVELS,
+		ALL_TOPICS,
+		ALL_TENSES,
+		type CEFRLevel,
+	} from "#lib/types/index.ts";
+	import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
 	import BaseTooltip from "../ui/BaseTooltip.svelte";
-	import { navigationState } from "$lib/controllers/NavigationState.svelte";
-	import { acceptsShortcut } from "$lib/services/keyboard";
+	import { navigationState } from "#lib/controllers/NavigationState.svelte.ts";
+	import { acceptsShortcut } from "#lib/services/keyboard.ts";
 
 	// Отримати поточний лейбл
 	const currentLabel = $derived.by(() => {
-		const { mode, currentLevel, currentTopic, currentTenses, currentPlaylists } =
-			settingsStore.value;
+		const {
+			mode,
+			currentLevel,
+			currentTopic,
+			currentTenses,
+			currentPlaylists,
+		} = settingsStore.value;
 
 		const formatLabel = (ids: string[], i18nPrefix: string) => {
 			if (ids.length === 0) return "";

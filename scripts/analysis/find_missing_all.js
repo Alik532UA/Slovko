@@ -33,7 +33,7 @@ levels.forEach((level) => {
 		let missing = [];
 
 		if (fs.existsSync(transPath)) {
-		const raw = fs.readFileSync(transPath, "utf8");
+			const raw = fs.readFileSync(transPath, "utf8");
 			const clean = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
 			const transData = JSON.parse(clean);
 			const transKeys = new Set(Object.keys(transData));

@@ -3,12 +3,18 @@
 	 * AboutModal — Про проєкт
 	 */
 	import { _, locale } from "svelte-i18n";
-	import { siblingUrl } from "$lib/siblings";
-	import { versionStore } from "$lib/controllers/VersionStore.svelte";
-	import { hardReset } from "$lib/services/resetService";
-	import { pwaStore } from "$lib/controllers/PwaStore.svelte";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import { Download, Instagram, Facebook, Linkedin, Keyboard } from "lucide-svelte";
+	import { siblingUrl } from "#lib/siblings.ts";
+	import { versionStore } from "#lib/controllers/VersionStore.svelte.ts";
+	import { hardReset } from "#lib/services/resetService.ts";
+	import { pwaStore } from "#lib/controllers/PwaStore.svelte.ts";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import {
+		Download,
+		Instagram,
+		Facebook,
+		Linkedin,
+		Keyboard,
+	} from "lucide-svelte";
 	import ThreadsIcon from "../ui/icons/ThreadsIcon.svelte";
 	import FeedbackModal from "./FeedbackModal.svelte";
 	import InstallGuide from "../pwa/InstallGuide.svelte";
@@ -29,57 +35,57 @@
 
 {#if !showFeedback && !showInstallGuide}
 	<BaseModal {onclose} testid="about-modal">
-	<div class="content">
-		<p class="description" data-testid="about-description-text">
-			{$_("about.description")}
-		</p>
+		<div class="content">
+			<p class="description" data-testid="about-description-text">
+				{$_("about.description")}
+			</p>
 
-		<div class="social-links" data-testid="about-social-list">
-			<a
-				href="https://www.instagram.com/slovko.learn/"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="social-icon"
-				title="Instagram"
-				data-testid="about-social-link-instagram"
-			>
-				<Instagram size={22} />
-			</a>
-			<a
-				href="https://www.facebook.com/slovko.learn"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="social-icon"
-				title="Facebook"
-				data-testid="about-social-link-facebook"
-			>
-				<Facebook size={22} />
-			</a>
-			<a
-				href="https://www.linkedin.com/company/slovko/"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="social-icon"
-				title="LinkedIn"
-				data-testid="about-social-link-linkedin"
-			>
-				<Linkedin size={22} />
-			</a>
-			<a
-				href="https://www.threads.com/@slovko.learn"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="social-icon"
-				title="Threads"
-				data-testid="about-social-link-threads"
-			>
-				<ThreadsIcon size={22} />
-			</a>
-		</div>
+			<div class="social-links" data-testid="about-social-list">
+				<a
+					href="https://www.instagram.com/slovko.learn/"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="social-icon"
+					title="Instagram"
+					data-testid="about-social-link-instagram"
+				>
+					<Instagram size={22} />
+				</a>
+				<a
+					href="https://www.facebook.com/slovko.learn"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="social-icon"
+					title="Facebook"
+					data-testid="about-social-link-facebook"
+				>
+					<Facebook size={22} />
+				</a>
+				<a
+					href="https://www.linkedin.com/company/slovko/"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="social-icon"
+					title="LinkedIn"
+					data-testid="about-social-link-linkedin"
+				>
+					<Linkedin size={22} />
+				</a>
+				<a
+					href="https://www.threads.com/@slovko.learn"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="social-icon"
+					title="Threads"
+					data-testid="about-social-link-threads"
+				>
+					<ThreadsIcon size={22} />
+				</a>
+			</div>
 
-		<hr class="separator" />
+			<hr class="separator" />
 
-		<!--
+			<!--
 			Гарячі клавіші: перелік і перемикач в одному місці.
 
 			Блок закриває дві різні вимоги канону одним екраном:
@@ -93,81 +99,81 @@
 			відвідувача (§ 4, LOW), і критерій на них не поширюється — це серії
 			натискань, а не одиночні клавіші.
 		-->
-		<div class="hotkeys" data-testid="about-hotkeys-container">
-			<div class="hotkeys-head">
-				<Keyboard size={18} />
-				<span data-testid="about-hotkeys-title-text"
-					>{$_("settings.hotkeys.title")}</span
+			<div class="hotkeys" data-testid="about-hotkeys-container">
+				<div class="hotkeys-head">
+					<Keyboard size={18} />
+					<span data-testid="about-hotkeys-title-text"
+						>{$_("settings.hotkeys.title")}</span
+					>
+				</div>
+
+				<ul class="hotkeys-list" data-testid="about-hotkeys-list">
+					<li><kbd>T</kbd> <span>{$_("settings.hotkeys.theme")}</span></li>
+					<li><kbd>L</kbd> <span>{$_("settings.hotkeys.language")}</span></li>
+				</ul>
+
+				<p class="hotkeys-hint" data-testid="about-hotkeys-hint-text">
+					{$_("settings.hotkeys.hint")}
+				</p>
+
+				<button
+					class="link-btn hotkeys-toggle"
+					class:off={!settingsStore.value.enableHotkeys}
+					aria-pressed={settingsStore.value.enableHotkeys}
+					onclick={() =>
+						settingsStore.update({
+							enableHotkeys: !settingsStore.value.enableHotkeys,
+						})}
+					data-testid="about-hotkeys-toggle-btn"
 				>
+					{settingsStore.value.enableHotkeys
+						? $_("settings.hotkeys.enabled")
+						: $_("settings.hotkeys.disabled")}
+				</button>
 			</div>
 
-			<ul class="hotkeys-list" data-testid="about-hotkeys-list">
-				<li><kbd>T</kbd> <span>{$_("settings.hotkeys.theme")}</span></li>
-				<li><kbd>L</kbd> <span>{$_("settings.hotkeys.language")}</span></li>
-			</ul>
+			<hr class="separator" />
 
-			<p class="hotkeys-hint" data-testid="about-hotkeys-hint-text">
-				{$_("settings.hotkeys.hint")}
-			</p>
+			<div class="links" data-testid="about-links-container">
+				{#if pwaStore.canInstall}
+					<button
+						class="link-btn install-btn"
+						onclick={async () => {
+							// Вікно браузера є — натиск іде йому; немає — наші кроки.
+							if ((await pwaStore.install()) === "unavailable") {
+								showInstallGuide = true;
+							}
+						}}
+						data-testid="about-modal-install-btn"
+					>
+						<Download size={20} />
+						{#if pwaStore.isMobile}
+							{$_("pwa.install")}
+						{:else}
+							{$_("pwa.install_desktop")}
+						{/if}
+					</button>
+				{/if}
 
-			<button
-				class="link-btn hotkeys-toggle"
-				class:off={!settingsStore.value.enableHotkeys}
-				aria-pressed={settingsStore.value.enableHotkeys}
-				onclick={() =>
-					settingsStore.update({
-						enableHotkeys: !settingsStore.value.enableHotkeys,
-					})}
-				data-testid="about-hotkeys-toggle-btn"
-			>
-				{settingsStore.value.enableHotkeys
-					? $_("settings.hotkeys.enabled")
-					: $_("settings.hotkeys.disabled")}
-			</button>
-		</div>
-
-		<hr class="separator" />
-
-		<div class="links" data-testid="about-links-container">
-			{#if pwaStore.canInstall}
-				<button
-					class="link-btn install-btn"
-					onclick={async () => {
-						// Вікно браузера є — натиск іде йому; немає — наші кроки.
-						if ((await pwaStore.install()) === "unavailable") {
-							showInstallGuide = true;
-						}
-					}}
-					data-testid="about-modal-install-btn"
+				<a
+					href="https://send.monobank.ua/jar/7sCsydhJnR"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="link-btn donate"
+					data-testid="about-modal-donate-link"
 				>
-					<Download size={20} />
-					{#if pwaStore.isMobile}
-						{$_("pwa.install")}
-					{:else}
-						{$_("pwa.install_desktop")}
-					{/if}
+					{$_("about.support")}
+				</a>
+
+				<button
+					class="link-btn feedback"
+					data-testid="about-feedback-link"
+					onclick={() => (showFeedback = true)}
+				>
+					{$_("about.feedback.title")}
 				</button>
-			{/if}
 
-			<a
-				href="https://send.monobank.ua/jar/7sCsydhJnR"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="link-btn donate"
-				data-testid="about-modal-donate-link"
-			>
-				{$_("about.support")}
-			</a>
-
-			<button
-				class="link-btn feedback"
-				data-testid="about-feedback-link"
-				onclick={() => (showFeedback = true)}
-			>
-				{$_("about.feedback.title")}
-			</button>
-
-			<!-- Мова, якою читають тут, іде разом із переходом: у CV сорок дві мови,
+				<!-- Мова, якою читають тут, іде разом із переходом: у CV сорок дві мови,
 				 і англійська там на голій адресі, тож голе посилання відкривало його
 				 англійською незалежно від того, що на екрані.
 
@@ -181,40 +187,40 @@
 				 `eslint-plugin-svelte` 3.15 директив у HTML-коментарях розмітки не читає
 				 (у CV з 3.20 читає). Інлайновий `eslint-disable-next-line` тут виглядав
 				 робочим і мовчки не діяв — перевірено на цьому ж рядку. -->
-			<a
-				href={siblingUrl("cv", $locale ?? "uk")}
-				target="_blank"
-				rel="noopener noreferrer"
-				class="link-btn cv"
-				data-testid="about-cv-link"
-			>
-				{$_("about.developer")}
-			</a>
+				<a
+					href={siblingUrl("cv", $locale ?? "uk")}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="link-btn cv"
+					data-testid="about-cv-link"
+				>
+					{$_("about.developer")}
+				</a>
+
+				<button
+					class="link-btn danger-btn"
+					onclick={handleHardReset}
+					data-testid="about-hard-reset-link"
+				>
+					{$_("settings.dangerZone.hardReset")}
+				</button>
+			</div>
+
+			<div class="version-wrapper" data-testid="about-version-container">
+				<span class="version-text" data-testid="about-version-text">
+					{$_("about.version")}: {versionStore.currentVersion || "0.1"}
+				</span>
+			</div>
 
 			<button
-				class="link-btn danger-btn"
-				onclick={handleHardReset}
-				data-testid="about-hard-reset-link"
+				class="confirm-btn primary-action-btn"
+				onclick={onclose}
+				data-testid="about-back-btn"
 			>
-				{$_("settings.dangerZone.hardReset")}
+				{$_("common.backToLearning")}
 			</button>
 		</div>
-
-		<div class="version-wrapper" data-testid="about-version-container">
-			<span class="version-text" data-testid="about-version-text">
-				{$_("about.version")}: {versionStore.currentVersion || "0.1"}
-			</span>
-		</div>
-
-		<button
-			class="confirm-btn primary-action-btn"
-			onclick={onclose}
-			data-testid="about-back-btn"
-		>
-			{$_("common.backToLearning")}
-		</button>
-	</div>
-</BaseModal>
+	</BaseModal>
 {/if}
 
 {#if showFeedback}

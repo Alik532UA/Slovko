@@ -20,7 +20,7 @@
 	import AuthForm from "../auth/AuthForm.svelte";
 	import { smoothHeight } from "../../utils/actions/smoothHeight";
 	import BaseModal from "../ui/BaseModal.svelte";
-	import { errorToMessageKey } from "$lib/errors";
+	import { errorToMessageKey } from "#lib/errors/index.ts";
 	import SegmentedControl from "../ui/SegmentedControl.svelte";
 	import GuestWarning from "../ui/GuestWarning.svelte";
 
@@ -155,7 +155,8 @@
 		successMessage = "";
 		try {
 			const { sendPasswordResetEmail } = await import("firebase/auth");
-			const { getAuthInstance } = await import("$lib/services/firebase/config");
+			const { getAuthInstance } =
+				await import("#lib/services/firebase/config.ts");
 			await sendPasswordResetEmail(getAuthInstance(), email);
 			reportResetSent();
 		} catch (e: unknown) {
@@ -233,7 +234,7 @@
 				id,
 				label: `profile.tabs.${id}`,
 				icon: id === "friends" ? Users : LayoutGrid,
-				testId: `tab-${id}`
+				testId: `tab-${id}`,
 			}))}
 			value={activeTab}
 			onchange={(id) => setActiveTab(id as TabType)}
@@ -246,16 +247,18 @@
 		<div class="modal-content-measure">
 			{#if isEditingAvatar}
 				<AvatarEditor
-					initialIcon={authStore.photoURL?.startsWith("internal:") ? authStore.photoURL.split(":")[1] : "user"}
-					initialColor={authStore.photoURL?.startsWith("internal:") ? authStore.photoURL.split(":")[2] : "blue"}
+					initialIcon={authStore.photoURL?.startsWith("internal:")
+						? authStore.photoURL.split(":")[1]
+						: "user"}
+					initialColor={authStore.photoURL?.startsWith("internal:")
+						? authStore.photoURL.split(":")[2]
+						: "blue"}
 					onsave={saveAvatar}
 					oncancel={() => (isEditingAvatar = false)}
 				/>
 			{:else}
 				{#if authStore.isGuest}
-					<GuestWarning
-						text={$_("profile.guestWarning")}
-					>
+					<GuestWarning text={$_("profile.guestWarning")}>
 						{#snippet icon()}
 							<TriangleAlert size={28} />
 						{/snippet}
@@ -279,7 +282,9 @@
 										onregister={handleRegister}
 										onforgot={handleForgotPassword}
 										ongoogle={handleGoogleAuth}
-										onmode={(m) => (loginMethod = m === "forgot" ? "forgot-password" : "auth")}
+										onmode={(m) =>
+											(loginMethod =
+												m === "forgot" ? "forgot-password" : "auth")}
 									/>
 								</div>
 							</div>
@@ -295,7 +300,9 @@
 										/>
 
 										{#if friendsSubTab === "search"}
-											<UserSearch onfollow={() => (shouldRefreshFriends = true)} />
+											<UserSearch
+												onfollow={() => (shouldRefreshFriends = true)}
+											/>
 										{:else}
 											<FriendsList
 												activeTab={friendsSubTab}
@@ -306,7 +313,9 @@
 									</div>
 
 									{#if showFriendsSettings}
-										<FriendsSettingsModal onclose={() => (showFriendsSettings = false)} />
+										<FriendsSettingsModal
+											onclose={() => (showFriendsSettings = false)}
+										/>
 									{/if}
 								{:else if activeTab === "account"}
 									{#if loginMethod === "change-password"}

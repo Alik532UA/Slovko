@@ -1,9 +1,9 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
 	import { UserPlus, UserCheck, Loader2, Users } from "lucide-svelte";
-	import { FriendsService } from "$lib/services/firebase/FriendsService";
-	import { logService } from "$lib/services/logService.svelte";
-	import { friendsStore } from "$lib/controllers/FriendsStore.svelte";
+	import { FriendsService } from "#lib/services/firebase/FriendsService.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
+	import { friendsStore } from "#lib/controllers/FriendsStore.svelte.ts";
 
 	interface Props {
 		uid: string;
@@ -13,16 +13,16 @@
 		onchange?: () => void;
 	}
 
-	let { 
-		uid, 
-		displayName = "User", 
+	let {
+		uid,
+		displayName = "User",
 		photoURL = null,
 		variant = "standard",
-		onchange
+		onchange,
 	}: Props = $props();
 
 	let isProcessing = $state(false);
-	
+
 	// Використовуємо реактивні стани зі стору
 	let isFollowing = $derived(friendsStore.isFollowing(uid));
 	let isFollower = $derived(friendsStore.isFollower(uid));
@@ -30,7 +30,7 @@
 
 	async function handleToggle() {
 		if (isProcessing) return;
-		
+
 		if (isFollowing) {
 			if (!confirm($_("friends.confirmUnfollow"))) return;
 		}
@@ -43,7 +43,7 @@
 			} else {
 				success = await FriendsService.follow(uid, {
 					displayName,
-					photoURL
+					photoURL,
 				});
 			}
 
@@ -75,7 +75,11 @@
 		class:unfollow={isFollowing && variant === "standard"}
 		disabled={isProcessing}
 		onclick={handleToggle}
-		title={isFollowing ? $_("friends.unfollow") : (isFollower ? $_("friends.followBack") : $_("friends.follow"))}
+		title={isFollowing
+			? $_("friends.unfollow")
+			: isFollower
+				? $_("friends.followBack")
+				: $_("friends.follow")}
 		data-testid="follow-btn-{uid}"
 	>
 		{#if isProcessing}
@@ -157,7 +161,11 @@
 	}
 
 	@keyframes spin {
-		from { transform: rotate(0deg); }
-		to { transform: rotate(360deg); }
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(360deg);
+		}
 	}
 </style>

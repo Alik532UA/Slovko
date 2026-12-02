@@ -1,13 +1,13 @@
 ﻿<script lang="ts">
-	import { gameState } from "$lib/controllers/GameState.svelte";
-	import { getGameController } from "$lib/config/gameContext";
-	import { logService } from "$lib/services/logService.svelte";
+	import { gameState } from "#lib/controllers/GameState.svelte.ts";
+	import { getGameController } from "#lib/config/gameContext.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import { untrack } from "svelte";
 	import { fade, fly } from "svelte/transition";
 	import { _ } from "svelte-i18n";
-	import { playlistStore } from "$lib/controllers/PlaylistStore.svelte";
-	import type { GameData } from "$lib/services/gameDataService";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
+	import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
+	import type { GameData } from "#lib/services/gameDataService.ts";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
 	import { AlertTriangle, ArrowDown, ArrowUp } from "lucide-svelte";
 	import SwipeCard from "./SwipeCard.svelte";
 
@@ -105,7 +105,9 @@
 {:else if gameState.error}
 	<div class="error-overlay" in:fade aria-live="assertive">
 		<div class="error-content">
-			<span class="error-icon" aria-hidden="true"><AlertTriangle size={48} /></span>
+			<span class="error-icon" aria-hidden="true"
+				><AlertTriangle size={48} /></span
+			>
 			<h3>{$_("errors.loadFailed")}</h3>
 			<p>{gameState.error}</p>
 			<button

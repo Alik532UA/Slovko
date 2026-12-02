@@ -2,7 +2,7 @@
  * Playlist Store — Stores user collections (Favorites, Mistakes, Extra + Custom)
  * Persisted to localStorage
  */
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { SyncService } from "../services/firebase/SyncService.svelte";
 import { settingsStore } from "./SettingsStore.svelte";
 import { logService } from "../services/logService.svelte";
@@ -120,9 +120,12 @@ function createPlaylistStore() {
 			newState.systemPlaylists.mistakes.words = oldData.mistakes.map(
 				(m: { pair: { id: string } }) => m.pair.id,
 			);
-			oldData.mistakes.forEach((m: { pair: { id: string }, correctStreak: number }) => {
-				newState.mistakeMetadata[m.pair.id] = m.correctStreak;
-			});
+
+			oldData.mistakes.forEach(
+				(m: { pair: { id: string }; correctStreak: number }) => {
+					newState.mistakeMetadata[m.pair.id] = m.correctStreak;
+				},
+			);
 		}
 
 		return newState;
@@ -218,15 +221,15 @@ function createPlaylistStore() {
 							...data,
 							isSystem: true,
 							id,
-						}
-					}
+						},
+					},
 				};
 			} else {
 				state = {
 					...state,
 					customPlaylists: state.customPlaylists.map((p: Playlist) =>
 						p.id === id ? { ...p, ...data, isSystem: false, id } : p,
-					)
+					),
 				};
 			}
 			saveState();
@@ -234,7 +237,7 @@ function createPlaylistStore() {
 
 		deletePlaylist(id: PlaylistId) {
 			if (id === "favorites" || id === "mistakes" || id === "extra") return;
-			
+
 			// Якщо видаляється активний плейліст - прибираємо його з вибору
 			if (settingsStore.value.currentPlaylists.includes(id)) {
 				const remaining = settingsStore.value.currentPlaylists.filter(
@@ -251,7 +254,7 @@ function createPlaylistStore() {
 				...state,
 				customPlaylists: state.customPlaylists.filter(
 					(p: Playlist) => p.id !== id,
-				)
+				),
 			};
 			saveState();
 		},
@@ -276,7 +279,10 @@ function createPlaylistStore() {
 			const playlist = this.getPlaylist(playlistId);
 			if (!playlist) return;
 
-			logService.log("store", `Removing word "${wordId}" from playlist "${playlistId}"`);
+			logService.log(
+				"store",
+				`Removing word "${wordId}" from playlist "${playlistId}"`,
+			);
 
 			const updatedWords = playlist.words.filter(
 				(w) => (typeof w === "string" ? w : w.id) !== wordId,
@@ -297,17 +303,21 @@ function createPlaylistStore() {
 		exportToJSON(id: PlaylistId): string {
 			const playlist = this.getPlaylist(id);
 			if (!playlist) return "";
-			return JSON.stringify({
-				id: playlist.id,
-				app: "Slovko",
-				name: playlist.name,
-				description: playlist.description,
-				color: playlist.color,
-				icon: playlist.icon,
-				isSystem: playlist.isSystem,
-				words: playlist.words,
-				createdAt: playlist.createdAt
-			}, null, 2);
+			return JSON.stringify(
+				{
+					id: playlist.id,
+					app: "Slovko",
+					name: playlist.name,
+					description: playlist.description,
+					color: playlist.color,
+					icon: playlist.icon,
+					isSystem: playlist.isSystem,
+					words: playlist.words,
+					createdAt: playlist.createdAt,
+				},
+				null,
+				2,
+			);
 		},
 
 		/**
@@ -319,7 +329,8 @@ function createPlaylistStore() {
 
 			let text = `App: Slovko\n`;
 			text += `Name: ${playlist.name}\n`;
-			if (playlist.description) text += `Description: ${playlist.description}\n`;
+			if (playlist.description)
+				text += `Description: ${playlist.description}\n`;
 			text += `Color: ${playlist.color}\n`;
 			text += `Icon: ${playlist.icon}\n`;
 			text += "---\n";
@@ -360,7 +371,7 @@ function createPlaylistStore() {
 					} else {
 						// Parse custom text format
 						const lines = trimmed.split("\n");
-						
+
 						// Сувора перевірка першого рядка TXT
 						if (!lines[0].startsWith("App: Slovko")) return null;
 
@@ -369,7 +380,7 @@ function createPlaylistStore() {
 						let color = "#3a8fd6";
 						let icon = "Bookmark";
 						let words: (string | CustomWord)[] = [];
-						
+
 						// Якщо немає роздільника, вважаємо що все це слова
 						let parsingWords = !trimmed.includes("---");
 
@@ -381,10 +392,14 @@ function createPlaylistStore() {
 								continue;
 							}
 							if (!parsingWords) {
-								if (line.startsWith("Name:")) name = line.replace("Name:", "").trim();
-								else if (line.startsWith("Description:")) desc = line.replace("Description:", "").trim();
-								else if (line.startsWith("Color:")) color = line.replace("Color:", "").trim();
-								else if (line.startsWith("Icon:")) icon = line.replace("Icon:", "").trim();
+								if (line.startsWith("Name:"))
+									name = line.replace("Name:", "").trim();
+								else if (line.startsWith("Description:"))
+									desc = line.replace("Description:", "").trim();
+								else if (line.startsWith("Color:"))
+									color = line.replace("Color:", "").trim();
+								else if (line.startsWith("Icon:"))
+									icon = line.replace("Icon:", "").trim();
 							} else {
 								if (line.includes("|")) {
 									const [left, right] = line.split("|");
@@ -412,7 +427,7 @@ function createPlaylistStore() {
 
 				// Перевірка на конфлікт імен
 				let finalName = data.name;
-				const exists = this.allPlaylists.some(p => p.name === finalName);
+				const exists = this.allPlaylists.some((p) => p.name === finalName);
 				if (exists) {
 					finalName = `${finalName} (Import)`;
 				}
@@ -421,7 +436,7 @@ function createPlaylistStore() {
 					finalName,
 					data.description || "",
 					data.color || "#3a8fd6",
-					data.icon || "Bookmark"
+					data.icon || "Bookmark",
 				);
 
 				if (newPlaylist) {
@@ -470,8 +485,8 @@ function createPlaylistStore() {
 				...state,
 				mistakeMetadata: {
 					...state.mistakeMetadata,
-					[wordKey]: 0
-				}
+					[wordKey]: 0,
+				},
 			};
 			saveState();
 		},
@@ -489,8 +504,8 @@ function createPlaylistStore() {
 						...state,
 						mistakeMetadata: {
 							...state.mistakeMetadata,
-							[wordKey]: currentStreak
-						}
+							[wordKey]: currentStreak,
+						},
 					};
 				}
 				saveState();
@@ -537,13 +552,13 @@ function createPlaylistStore() {
 				custom: state.customPlaylists.map((p: Playlist) => ({
 					id: p.id,
 					name: p.name,
-					words: p.words.map(w => {
+					words: p.words.map((w) => {
 						if (typeof w === "string") return w;
 						return {
 							id: w.id,
 							left: w.left,
 							right: w.right,
-							transcription: w.transcription
+							transcription: w.transcription,
 						};
 					}),
 				})),

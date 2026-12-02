@@ -38,7 +38,10 @@ export class LocalStorageProvider implements StorageProvider {
 			localStorage.setItem(this.prefix + key, value);
 			return true;
 		} catch (e) {
-			console.error(`LocalStorage Error: Failed to set item "${key}". Possibly quota exceeded.`, e);
+			console.error(
+				`LocalStorage Error: Failed to set item "${key}". Possibly quota exceeded.`,
+				e,
+			);
 			return false;
 		}
 	}
@@ -96,7 +99,10 @@ export class SessionStorageProvider implements StorageProvider {
 			sessionStorage.setItem(this.prefix + key, value);
 			return true;
 		} catch (e) {
-			console.error(`SessionStorage Error: Failed to set item "${key}". Possibly quota exceeded.`, e);
+			console.error(
+				`SessionStorage Error: Failed to set item "${key}". Possibly quota exceeded.`,
+				e,
+			);
 			return false;
 		}
 	}

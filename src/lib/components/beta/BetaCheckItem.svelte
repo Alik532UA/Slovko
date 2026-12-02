@@ -7,8 +7,8 @@
 	 * відповідальності — сторінка розкладає вкладки й рівні, пункт малює себе.
 	 */
 	import { Check, HelpCircle, SkipForward, X } from "lucide-svelte";
-	import type { BetaCheck, Vote } from "$lib/data/beta/types";
-	import { betaChecklistStore } from "$lib/controllers/BetaChecklistStore.svelte";
+	import type { BetaCheck, Vote } from "#lib/data/beta/types.ts";
+	import { betaChecklistStore } from "#lib/controllers/BetaChecklistStore.svelte.ts";
 
 	interface Props {
 		check: BetaCheck;
@@ -59,7 +59,9 @@
 			{/if}
 		</p>
 
-		<p class="item__text" data-testid="beta-check-{tid}-text">{check.text[lang]}</p>
+		<p class="item__text" data-testid="beta-check-{tid}-text">
+			{check.text[lang]}
+		</p>
 
 		{#if check.test}
 			<p class="item__aside">{check.test}</p>
@@ -192,19 +194,35 @@
 	}
 
 	.vote--ok {
-		background: color-mix(in srgb, var(--vote-ok) 8%, var(--bg-primary, #ffffff));
+		background: color-mix(
+			in srgb,
+			var(--vote-ok) 8%,
+			var(--bg-primary, #ffffff)
+		);
 		color: var(--text-secondary);
 	}
 	.vote--fail {
-		background: color-mix(in srgb, var(--vote-fail) 8%, var(--bg-primary, #ffffff));
+		background: color-mix(
+			in srgb,
+			var(--vote-fail) 8%,
+			var(--bg-primary, #ffffff)
+		);
 		color: var(--text-secondary);
 	}
 	.vote--unclear {
-		background: color-mix(in srgb, var(--vote-unclear) 8%, var(--bg-primary, #ffffff));
+		background: color-mix(
+			in srgb,
+			var(--vote-unclear) 8%,
+			var(--bg-primary, #ffffff)
+		);
 		color: var(--text-secondary);
 	}
 	.vote--skip {
-		background: color-mix(in srgb, var(--vote-skip) 8%, var(--bg-primary, #ffffff));
+		background: color-mix(
+			in srgb,
+			var(--vote-skip) 8%,
+			var(--bg-primary, #ffffff)
+		);
 		color: var(--text-secondary);
 	}
 
@@ -215,22 +233,38 @@
 
 	.vote--ok.is-picked {
 		border-color: var(--vote-ok);
-		background: color-mix(in srgb, var(--vote-ok) 18%, var(--bg-primary, #ffffff));
+		background: color-mix(
+			in srgb,
+			var(--vote-ok) 18%,
+			var(--bg-primary, #ffffff)
+		);
 		color: var(--vote-ok);
 	}
 	.vote--fail.is-picked {
 		border-color: var(--vote-fail);
-		background: color-mix(in srgb, var(--vote-fail) 18%, var(--bg-primary, #ffffff));
+		background: color-mix(
+			in srgb,
+			var(--vote-fail) 18%,
+			var(--bg-primary, #ffffff)
+		);
 		color: var(--vote-fail);
 	}
 	.vote--unclear.is-picked {
 		border-color: var(--vote-unclear);
-		background: color-mix(in srgb, var(--vote-unclear) 18%, var(--bg-primary, #ffffff));
+		background: color-mix(
+			in srgb,
+			var(--vote-unclear) 18%,
+			var(--bg-primary, #ffffff)
+		);
 		color: var(--vote-unclear);
 	}
 	.vote--skip.is-picked {
 		border-color: var(--vote-skip);
-		background: color-mix(in srgb, var(--vote-skip) 18%, var(--bg-primary, #ffffff));
+		background: color-mix(
+			in srgb,
+			var(--vote-skip) 18%,
+			var(--bg-primary, #ffffff)
+		);
 		color: var(--vote-skip);
 	}
 </style>

@@ -80,4 +80,8 @@ export interface Mark {
 }
 
 /** Порядок показу рівнів покриття. Змінювати не можна — див. `Coverage`. */
-export const COVERAGE_ORDER: readonly Coverage[] = ["manual", "testable", "covered"];
+export const COVERAGE_ORDER: readonly Coverage[] = [
+	"manual",
+	"testable",
+	"covered",
+];

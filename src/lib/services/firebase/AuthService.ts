@@ -6,7 +6,7 @@ import {
 	type User,
 } from "firebase/auth";
 import { getAuthInstance, getGoogleProvider } from "./config";
-import { AuthError, errorToMessageKey } from "$lib/errors";
+import { AuthError, errorToMessageKey } from "#lib/errors/index.ts";
 /*
  * Ліниві акцесори до Firebase.
  *
@@ -29,7 +29,6 @@ const asAuthError = (error: unknown) =>
 	error instanceof AuthError
 		? error
 		: new AuthError(errorToMessageKey(error), error);
-
 
 /**
  * Сервіс для керування автентифікацією Firebase
@@ -103,7 +102,8 @@ export const AuthService = {
 			try {
 				await linkWithPopup(user, googleProvider());
 				await user.reload();
-				logService.log("debug", 
+				logService.log(
+					"debug",
 					"[AuthService] Google successfully linked to existing Email account",
 				);
 				return user;
@@ -216,7 +216,10 @@ export const AuthService = {
 
 		const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } =
 			await import("firebase/auth");
-		const credential = EmailAuthProvider.credential(user.email, currentPassword);
+		const credential = EmailAuthProvider.credential(
+			user.email,
+			currentPassword,
+		);
 
 		await reauthenticateWithCredential(user, credential);
 		await updatePassword(user, newPassword);

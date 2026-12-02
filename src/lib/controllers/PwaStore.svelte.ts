@@ -6,10 +6,17 @@
  * браузера немає, вирішує `services/pwa/installGuide.ts` — тут лише стан.
  */
 
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { logService } from "../services/logService.svelte";
-import { guideFor, isMobileGuide, type Guide } from "../services/pwa/installGuide";
-import { promptInstall, type InstallOutcome } from "../services/pwa/installPrompt";
+import {
+	guideFor,
+	isMobileGuide,
+	type Guide,
+} from "../services/pwa/installGuide";
+import {
+	promptInstall,
+	type InstallOutcome,
+} from "../services/pwa/installPrompt";
 
 class PwaStore {
 	private _isInstalled = $state(false);
@@ -28,9 +35,12 @@ class PwaStore {
 		// `navigator.standalone` — нестандартний прапорець Safari, якого немає в
 		// типах DOM. Точковий тип замість `any`: помилка в імені поля лишається
 		// помилкою компіляції, а `any` вимкнув би перевірку всього виразу.
-		const iosNavigator = window.navigator as Navigator & { standalone?: boolean };
+		const iosNavigator = window.navigator as Navigator & {
+			standalone?: boolean;
+		};
 		this._isInstalled =
-			window.matchMedia("(display-mode: standalone)").matches || iosNavigator.standalone === true;
+			window.matchMedia("(display-mode: standalone)").matches ||
+			iosNavigator.standalone === true;
 
 		window.addEventListener("appinstalled", () => {
 			logService.log("ui", "PWA: App installed");

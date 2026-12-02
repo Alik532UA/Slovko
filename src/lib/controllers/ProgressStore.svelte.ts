@@ -2,7 +2,7 @@
  * ProgressStore — Відстеження прогресу вивчення слів
  */
 
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { SyncService } from "../services/firebase/SyncService.svelte";
 import { streakService } from "../services/streakService";
 import { logService } from "../services/logService.svelte";
@@ -52,8 +52,13 @@ class ProgressStoreClass {
 		}
 	}
 
-	get value() { return this._progress; }
-	get todayActivity() { return this._dailyActivity; }
+	get value() {
+		return this._progress;
+	}
+
+	get todayActivity() {
+		return this._dailyActivity;
+	}
 
 	_internalSet(newData: unknown) {
 		try {
@@ -74,12 +79,19 @@ class ProgressStoreClass {
 				localStorageProvider.setJson(ACTIVITY_STORAGE_KEY, this._dailyActivity);
 			}
 		} catch (e: unknown) {
-			logService.error("debug", "Failed to sync daily activity: invalid data", e);
+			logService.error(
+				"debug",
+				"Failed to sync daily activity: invalid data",
+				e,
+			);
 		}
 	}
 
 	recordCorrect(wordKey: string, levelId: string = "unknown"): void {
-		logService.log("debug", "[DEBUG-LEADER] recordCorrect called", { wordKey, levelId });
+		logService.log("debug", "[DEBUG-LEADER] recordCorrect called", {
+			wordKey,
+			levelId,
+		});
 		try {
 			const today = this.getTodayDate();
 			if (this._dailyActivity.date !== today) {
@@ -112,26 +124,40 @@ class ProgressStoreClass {
 				this._progress.lastStreakUpdateDate,
 			);
 
-			if (streakUpdate.lastStreakUpdateDate === today && oldStreakUpdateDate !== today) {
+			if (
+				streakUpdate.lastStreakUpdateDate === today &&
+				oldStreakUpdateDate !== today
+			) {
 				logService.log("stats", "Daily goal reached! State updated.");
 				localEventsStore.addAchievement(streakUpdate.streak);
 			}
 
 			const newCurrentCorrectStreak = this._progress.currentCorrectStreak + 1;
-			const newBestCorrectStreak = Math.max(this._progress.bestCorrectStreak, newCurrentCorrectStreak);
-			const newBestDaysStreak = Math.max(this._progress.bestStreak, streakUpdate.streak);
+			const newBestCorrectStreak = Math.max(
+				this._progress.bestCorrectStreak,
+				newCurrentCorrectStreak,
+			);
+			const newBestDaysStreak = Math.max(
+				this._progress.bestStreak,
+				streakUpdate.streak,
+			);
 
 			const now = Date.now();
 			const SESSION_TIMEOUT = 60 * 60 * 1000;
 			let updatedShownGaps = [...(this._progress.shownGaps || [])];
 
-			if (now - (this._progress.lastInteractionTimestamp || 0) > SESSION_TIMEOUT) {
+			if (
+				now - (this._progress.lastInteractionTimestamp || 0) >
+				SESSION_TIMEOUT
+			) {
 				updatedShownGaps = [];
 			}
 
 			const currentTotalCorrect = this._progress.totalCorrect + 1;
 			if (authStore.uid && !authStore.isGuest) {
-				this.checkLeaderboard(currentTotalCorrect).catch((e) => logService.error("debug", "Promise rejection:", e));
+				this.checkLeaderboard(currentTotalCorrect).catch((e) =>
+					logService.error("debug", "Promise rejection:", e),
+				);
 			}
 
 			const currentLevelStats = this._progress.levelStats[levelId] || {
@@ -145,7 +171,7 @@ class ProgressStoreClass {
 			const lvlBest = Math.max(currentLevelStats.bestCorrectStreak, lvlStreak);
 
 			let newActiveDaysCount = this._progress.activeDaysCount || 0;
-			if (this._progress.lastCorrectDate !== today) {      
+			if (this._progress.lastCorrectDate !== today) {
 				newActiveDaysCount++;
 			}
 
@@ -168,7 +194,7 @@ class ProgressStoreClass {
 				bestStreak: newBestDaysStreak,
 				currentCorrectStreak: newCurrentCorrectStreak,
 				bestCorrectStreak: newBestCorrectStreak,
-				activeDaysCount: newActiveDaysCount,   
+				activeDaysCount: newActiveDaysCount,
 				shownGaps: updatedShownGaps,
 				lastInteractionTimestamp: now,
 				...streakUpdate,
@@ -176,7 +202,11 @@ class ProgressStoreClass {
 
 			this.saveProgress();
 		} catch (e) {
-			logService.error("debug", "[DEBUG-LEADER] CRITICAL ERROR in recordCorrect", e);
+			logService.error(
+				"debug",
+				"[DEBUG-LEADER] CRITICAL ERROR in recordCorrect",
+				e,
+			);
 		}
 	}
 
@@ -234,12 +264,16 @@ class ProgressStoreClass {
 	}
 
 	getLearnedCount(): number {
-		return Object.values(this._progress.words).filter((w) => w.correctCount >= 3).length;
+		return Object.values(this._progress.words).filter(
+			(w) => w.correctCount >= 3,
+		).length;
 	}
 
 	getAccuracy(): number {
 		if (this._progress.totalAttempts === 0) return 0;
-		return Math.round((this._progress.totalCorrect / this._progress.totalAttempts) * 100);
+		return Math.round(
+			(this._progress.totalCorrect / this._progress.totalAttempts) * 100,
+		);
 	}
 
 	isWordLearned(wordKey: string): boolean {
@@ -249,7 +283,9 @@ class ProgressStoreClass {
 
 	reset(): void {
 		this._progress = { ...DEFAULT_PROGRESS, firstSeenDate: Date.now() };
-		this._dailyActivity = DailyActivitySchema.parse({ date: this.getTodayDate() });
+		this._dailyActivity = DailyActivitySchema.parse({
+			date: this.getTodayDate(),
+		});
 		if (browser) {
 			localStorageProvider.setJson(STORAGE_KEY, this._progress);
 			localStorageProvider.setJson(ACTIVITY_STORAGE_KEY, this._dailyActivity);
@@ -274,7 +310,9 @@ class ProgressStoreClass {
 				}
 			} else {
 				if (this.sessionOvertakenUid === leader.uid) return;
-				const realLeaderScore = await leaderboardSyncService.verifyLeaderScore(leader.uid);
+				const realLeaderScore = await leaderboardSyncService.verifyLeaderScore(
+					leader.uid,
+				);
 				if (realLeaderScore !== null) {
 					if (currentTotalCorrect > realLeaderScore) {
 						localEventsStore.addLeaderOvertaken();
@@ -284,11 +322,17 @@ class ProgressStoreClass {
 				}
 			}
 		} catch (err) {
-			logService.error("debug", "[DEBUG-LEADER] Error in checkLeaderboard", err);
+			logService.error(
+				"debug",
+				"[DEBUG-LEADER] Error in checkLeaderboard",
+				err,
+			);
 		}
 	}
 
-	private getTodayDate(): string { return new Date().toLocaleDateString('en-CA'); }
+	private getTodayDate(): string {
+		return new Date().toLocaleDateString("en-CA");
+	}
 
 	private loadProgress(): ProgressState {
 		if (!browser) return DEFAULT_PROGRESS;
@@ -305,7 +349,8 @@ class ProgressStoreClass {
 	}
 
 	private loadDailyActivity(): DailyActivity {
-		if (!browser) return DailyActivitySchema.parse({ date: this.getTodayDate() });
+		if (!browser)
+			return DailyActivitySchema.parse({ date: this.getTodayDate() });
 		try {
 			const raw = localStorageProvider.getJson(ACTIVITY_STORAGE_KEY);
 			const result = DailyActivitySchema.safeParse(raw);
@@ -353,7 +398,9 @@ class ProgressStoreClass {
 
 	private migrateStatistics(state: ProgressState): ProgressState {
 		const newState: ProgressState = JSON.parse(JSON.stringify(state));
-		const dirtyKeys = Object.keys(newState.levelStats).filter(k => k.includes(",") || k === "ALL");
+		const dirtyKeys = Object.keys(newState.levelStats).filter(
+			(k) => k.includes(",") || k === "ALL",
+		);
 
 		if (dirtyKeys.length > 0) {
 			const allAvailableLevels = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -363,7 +410,15 @@ class ProgressStoreClass {
 					delete newState.levelStats[key];
 					continue;
 				}
-				const targetLevels = key === "ALL" ? [...allAvailableLevels] : key.split(",").map(s => s.trim()).filter(Boolean);
+
+				const targetLevels =
+					key === "ALL"
+						? [...allAvailableLevels]
+						: key
+								.split(",")
+								.map((s) => s.trim())
+								.filter(Boolean);
+
 				if (targetLevels.length === 0) {
 					delete newState.levelStats[key];
 					continue;
@@ -374,43 +429,75 @@ class ProgressStoreClass {
 					const count = targetLevels.length;
 					const base = Math.floor(total / count);
 					const remainder = total % count;
-					targetLevels.forEach(lvl => {
+					targetLevels.forEach((lvl) => {
 						if (!newState.levelStats[lvl]) {
-							newState.levelStats[lvl] = { totalCorrect: 0, totalAttempts: 0, bestCorrectStreak: 0, currentCorrectStreak: 0 };
+							newState.levelStats[lvl] = {
+								totalCorrect: 0,
+								totalAttempts: 0,
+								bestCorrectStreak: 0,
+								currentCorrectStreak: 0,
+							};
 						}
 						(newState.levelStats[lvl][target] as number) += base;
 					});
 					const shuffled = [...targetLevels].sort(() => Math.random() - 0.5);
-					for (let i = 0; i < remainder; i++) { (newState.levelStats[shuffled[i]][target] as number) += 1; }
+					for (let i = 0; i < remainder; i++) {
+						(newState.levelStats[shuffled[i]][target] as number) += 1;
+					}
 				};
 
 				distributeMetric(stats.totalCorrect, "totalCorrect");
 				distributeMetric(stats.totalAttempts, "totalAttempts");
-				targetLevels.forEach(lvl => {
+				targetLevels.forEach((lvl) => {
 					if (newState.levelStats[lvl]) {
-						newState.levelStats[lvl].bestCorrectStreak = Math.max(newState.levelStats[lvl].bestCorrectStreak, stats.bestCorrectStreak || 0);
+						newState.levelStats[lvl].bestCorrectStreak = Math.max(
+							newState.levelStats[lvl].bestCorrectStreak,
+							stats.bestCorrectStreak || 0,
+						);
 					}
 				});
 				delete newState.levelStats[key];
 			}
 		}
 
-		const currentLevelsSum = Object.values(newState.levelStats).reduce((a, b) => a + (b.totalCorrect || 0), 0);
+		const currentLevelsSum = Object.values(newState.levelStats).reduce(
+			(a, b) => a + (b.totalCorrect || 0),
+			0,
+		);
 		const baseTotalCorrect = newState.totalCorrect || 0;
 		const restored = newState.restoredPoints || 0;
 
-		if (baseTotalCorrect > (currentLevelsSum + restored)) {
+		if (baseTotalCorrect > currentLevelsSum + restored) {
 			const diff = baseTotalCorrect - (currentLevelsSum + restored);
 			if (!newState.levelStats["legacy"]) {
-				newState.levelStats["legacy"] = { totalCorrect: 0, totalAttempts: 0, bestCorrectStreak: 0, currentCorrectStreak: 0 };
+				newState.levelStats["legacy"] = {
+					totalCorrect: 0,
+					totalAttempts: 0,
+					bestCorrectStreak: 0,
+					currentCorrectStreak: 0,
+				};
 			}
 			newState.levelStats["legacy"].totalCorrect += diff;
-			const attemptsDiff = Math.max(0, (newState.totalAttempts || 0) - Object.values(newState.levelStats).reduce((a, b) => a + (b.totalAttempts || 0), 0) + (newState.levelStats["legacy"].totalAttempts || 0));
+			const attemptsDiff = Math.max(
+				0,
+				(newState.totalAttempts || 0) -
+					Object.values(newState.levelStats).reduce(
+						(a, b) => a + (b.totalAttempts || 0),
+						0,
+					) +
+					(newState.levelStats["legacy"].totalAttempts || 0),
+			);
 			newState.levelStats["legacy"].totalAttempts += attemptsDiff;
 		}
 
-		const finalCorrectSum = Object.values(newState.levelStats).reduce((a, b) => a + (b.totalCorrect || 0), 0);
-		const finalAttemptsSum = Object.values(newState.levelStats).reduce((a, b) => a + (b.totalAttempts || 0), 0);
+		const finalCorrectSum = Object.values(newState.levelStats).reduce(
+			(a, b) => a + (b.totalCorrect || 0),
+			0,
+		);
+		const finalAttemptsSum = Object.values(newState.levelStats).reduce(
+			(a, b) => a + (b.totalAttempts || 0),
+			0,
+		);
 		newState.totalCorrect = finalCorrectSum + (newState.restoredPoints || 0);
 		newState.totalAttempts = finalAttemptsSum;
 

@@ -1,10 +1,6 @@
-import { logService } from "$lib/services/logService.svelte";
-import type { Language, TenseForm } from "$lib/types";
-import {
-	FlowPackSchema,
-	type FlowItem,
-	type FlowPack,
-} from "./flowPackSchema";
+import { logService } from "#lib/services/logService.svelte.ts";
+import type { Language, TenseForm } from "#lib/types/index.ts";
+import { FlowPackSchema, type FlowItem, type FlowPack } from "./flowPackSchema";
 
 const flowPackModules = import.meta.glob<string>(
 	"../../data/flow/packs/*.json",
@@ -66,7 +62,11 @@ export async function loadFlowPack(
 		packCache.set(language, validated.data);
 		return validated.data;
 	} catch (error) {
-		logService.warn("data", `Failed to load flow pack for "${language}"`, error);
+		logService.warn(
+			"data",
+			`Failed to load flow pack for "${language}"`,
+			error,
+		);
 		packCache.set(language, null);
 		return null;
 	}

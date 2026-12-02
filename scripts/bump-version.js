@@ -26,7 +26,9 @@ try {
 				fs.readFileSync(staticVersionPath, "utf8"),
 			);
 		} catch (e) {
-			console.warn("⚠️ Could not parse existing app-version.json, creating new.");
+			console.warn(
+				"⚠️ Could not parse existing app-version.json, creating new.",
+			);
 		}
 	}
 	staticVersionData.version = newVersion;

@@ -1,4 +1,4 @@
-﻿import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { logService } from "../services/logService.svelte";
 
 /**
@@ -6,35 +6,43 @@ import { logService } from "../services/logService.svelte";
  * Керує відображенням індикатора підключення з урахуванням затримок.
  */
 
-type NetworkState = 'online' | 'offline';
+type NetworkState = "online" | "offline";
 
 class NetworkStoreClass {
 	// Реактивні стани
 	private _isOnline = $state(true);
 	private _showIndicator = $state(false);
-	private _indicatorType = $state<NetworkState>('online');
-	
+	private _indicatorType = $state<NetworkState>("online");
+
 	private hideTimer: ReturnType<typeof setTimeout> | null = null;
 	private offlineDelayTimer: ReturnType<typeof setTimeout> | null = null;
 
 	constructor() {
 		if (browser) {
 			this._isOnline = window.navigator.onLine;
-			
+
 			// Якщо при завантаженні мережі вже немає — показуємо відразу
 			if (!this._isOnline) {
 				this._showIndicator = true;
-				this._indicatorType = 'offline';
+				this._indicatorType = "offline";
 			}
 
-			window.addEventListener('online', () => this.handleOnline());
-			window.addEventListener('offline', () => this.handleOffline());
+			window.addEventListener("online", () => this.handleOnline());
+			window.addEventListener("offline", () => this.handleOffline());
 		}
 	}
 
-	get isOnline() { return this._isOnline; }
-	get showIndicator() { return this._showIndicator; }
-	get indicatorType() { return this._indicatorType; }
+	get isOnline() {
+		return this._isOnline;
+	}
+
+	get showIndicator() {
+		return this._showIndicator;
+	}
+
+	get indicatorType() {
+		return this._indicatorType;
+	}
 
 	private handleOnline() {
 		this._isOnline = true;
@@ -47,9 +55,9 @@ class NetworkStoreClass {
 		}
 
 		// Якщо індикатор "offline" був показаний — змінюємо на "online"
-		if (this._showIndicator && this._indicatorType === 'offline') {
-			this._indicatorType = 'online';
-			
+		if (this._showIndicator && this._indicatorType === "offline") {
+			this._indicatorType = "online";
+
 			// Ховаємо через 1.5 секунди (відповідно до вимог 1-2с)
 			if (this.hideTimer) clearTimeout(this.hideTimer);
 			this.hideTimer = setTimeout(() => {
@@ -72,7 +80,7 @@ class NetworkStoreClass {
 		if (this.offlineDelayTimer) clearTimeout(this.offlineDelayTimer);
 		this.offlineDelayTimer = setTimeout(() => {
 			if (!this._isOnline) {
-				this._indicatorType = 'offline';
+				this._indicatorType = "offline";
 				this._showIndicator = true;
 			}
 		}, 1500);

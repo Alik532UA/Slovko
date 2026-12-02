@@ -48,7 +48,10 @@ const offenders = files.flatMap((file) =>
 		// Спершу прибираємо дозволену форму, і лише потім шукаємо `vh`:
 		// інакше запасний варіант у `app.css` сам себе й ловив би.
 		.filter(({ line }) => /[\d.]vh\b/.test(line.replace(FALLBACK_FORM, "")))
-		.map(({ at }) => `${file.replace(`${SRC.replace(/\\/g, "/")}/`, "src/")}:${at}`),
+		.map(
+			({ at }) =>
+				`${file.replace(`${SRC.replace(/\\/g, "/")}/`, "src/")}:${at}`,
+		),
 );
 
 /**
@@ -92,12 +95,17 @@ const sizeMediaInComponents = files
 	.filter((f) => f.startsWith(COMPONENTS) && f.endsWith(".svelte"))
 	.flatMap((file) => {
 		// Лише блок `<style>`: рядок «@media» у коментарі чи в розмітці не стиль.
-		const css = /<style[^>]*>([\s\S]*?)<\/style>/.exec(readFileSync(file, "utf8"));
+		const css = /<style[^>]*>([\s\S]*?)<\/style>/.exec(
+			readFileSync(file, "utf8"),
+		);
 		if (!css) return [];
 		return [...css[1].matchAll(/@media[^{]*/g)]
 			.map((m) => m[0].replace(/\s+/g, " ").trim())
 			.filter((query) => SIZE_QUERY.test(query))
-			.map((query) => `${file.replace(`${SRC.replace(/\\/g, "/")}/`, "src/")} — ${query}`);
+			.map(
+				(query) =>
+					`${file.replace(`${SRC.replace(/\\/g, "/")}/`, "src/")} — ${query}`,
+			);
 	});
 
 describe("масштабування від екрана (FLUID-SIZING-v8 § 2)", () => {
@@ -133,7 +141,8 @@ describe("масштабування від екрана (FLUID-SIZING-v8 § 2)"
 			sizeMediaInComponents.length,
 			"РІВНІСТЬ, а не «не більше»: переписаний на `@container` кандидат мусить " +
 				"опустити число ТИМ САМИМ комітом, інакше наступний читач бачить борг, " +
-				"якого немає.\nзараз:\n  " + sizeMediaInComponents.join("\n  "),
+				"якого немає.\nзараз:\n  " +
+				sizeMediaInComponents.join("\n  "),
 		).toBe(KNOWN_SIZE_MEDIA_IN_COMPONENTS);
 	});
 
@@ -146,7 +155,10 @@ describe("масштабування від екрана (FLUID-SIZING-v8 § 2)"
 				bare1frOffenders.push(`${file}: ${m[0]}`);
 			}
 		}
-		expect(bare1frOffenders, "Use repeat(N, minmax(0, 1fr)) instead of bare 1fr").toEqual([]);
+		expect(
+			bare1frOffenders,
+			"Use repeat(N, minmax(0, 1fr)) instead of bare 1fr",
+		).toEqual([]);
 	});
 
 	it("minmax does not use rigid pixel floors directly without min() (FLUID-SIZING-v10 § 1)", () => {

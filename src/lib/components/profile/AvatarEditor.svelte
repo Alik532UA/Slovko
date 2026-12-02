@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
 	import { _ } from "svelte-i18n";
 	import { User, Check, X } from "lucide-svelte";
 	import {
@@ -22,8 +22,8 @@
 	import { authStore } from "../../controllers/AuthStore.svelte";
 	import { LANGUAGES } from "../../i18n/init";
 	// Назва мови, а не її код: читалка вимовляє «Прапор: Nederlands», а не «Прапор nl».
-	import { LANGUAGE_NAMES } from "$lib/types/index";
-	import { base } from "$app/paths";
+	import { LANGUAGE_NAMES } from "#lib/types/index.ts";
+	import { resolve } from "$app/paths";
 
 	interface Props {
 		initialIcon: string;
@@ -88,7 +88,10 @@
 	<div class="avatar-editor" data-testid="avatar-editor-container">
 		<div
 			class="avatar email-user preview-avatar"
-			style:background-color={selectedColor.startsWith("flag-") || selectedColor === "google" ? "transparent" : selectedColor}
+			style:background-color={selectedColor.startsWith("flag-") ||
+			selectedColor === "google"
+				? "transparent"
+				: selectedColor}
 			data-testid="profile-preview-avatar-img"
 		>
 			{#if selectedColor === "google" && authStore.originalPhotoURL}
@@ -104,7 +107,7 @@
 				{@const lang = selectedColor.replace("flag-", "")}
 				<div class="flag-bg-wrapper">
 					<img
-						src="{base}/svg/flags/{lang}.svg"
+						src="{resolve('/')}svg/flags/{lang}.svg"
 						alt={lang}
 						class="flag-bg-img"
 						loading="lazy"
@@ -115,10 +118,8 @@
 				{#if Icon}
 					<Icon size={86} color="white" />
 				{/if}
-			{:else}
-				{#if Icon}
-					<Icon size={86} color="white" />
-				{/if}
+			{:else if Icon}
+				<Icon size={86} color="white" />
 			{/if}
 		</div>
 
@@ -134,7 +135,14 @@
 					aria-label={$_("a11y.googleAvatar")}
 					data-testid="color-btn-google"
 				>
-					<img src={authStore.originalPhotoURL} alt="" class="google-btn-img" loading="lazy" width="100%" height="100%" />
+					<img
+						src={authStore.originalPhotoURL}
+						alt=""
+						class="google-btn-img"
+						loading="lazy"
+						width="100%"
+						height="100%"
+					/>
 				</button>
 			{/if}
 
@@ -143,11 +151,13 @@
 					class="color-btn flag-btn-choice"
 					class:selected={selectedColor === `flag-${lang}`}
 					onclick={() => (selectedColor = `flag-${lang}`)}
-					aria-label={$_("a11y.flag", { values: { language: LANGUAGE_NAMES[lang] } })}
+					aria-label={$_("a11y.flag", {
+						values: { language: LANGUAGE_NAMES[lang] },
+					})}
 					data-testid="color-btn-flag-{lang}"
 				>
 					<img
-						src="{base}/svg/flags/{lang}.svg"
+						src="{resolve('/')}svg/flags/{lang}.svg"
 						alt={lang}
 						class="flag-choice-img"
 						loading="lazy"
@@ -179,30 +189,38 @@
 				<button
 					class="icon-btn"
 					class:selected={selectedIcon === id}
-					style:background-color={selectedColor.startsWith("flag-") || selectedColor === "google" ? "transparent" : selectedColor}
+					style:background-color={selectedColor.startsWith("flag-") ||
+					selectedColor === "google"
+						? "transparent"
+						: selectedColor}
 					onclick={() => (selectedIcon = id)}
 					data-testid="icon-btn-{id}"
 				>
-														{#if selectedColor.startsWith("flag-")}
-															{@const lang = selectedColor.replace("flag-", "")}
-															<div class="flag-bg-wrapper">
-																<img
-																	src="{base}/svg/flags/{lang}.svg"
-																	alt={lang}
-																	class="flag-bg-img"
-																	loading="lazy"
-																	width="100%"
-																	height="100%"
-																/>
-															</div>
-														{/if}
-					
-														{#if IconComp}
-															<IconComp size={36} color={selectedColor === "" || selectedColor === "transparent" ? "currentColor" : "white"} />
-														{/if}
-													</button>
-												{/each}
-											</div>
+					{#if selectedColor.startsWith("flag-")}
+						{@const lang = selectedColor.replace("flag-", "")}
+						<div class="flag-bg-wrapper">
+							<img
+								src="{resolve('/')}svg/flags/{lang}.svg"
+								alt={lang}
+								class="flag-bg-img"
+								loading="lazy"
+								width="100%"
+								height="100%"
+							/>
+						</div>
+					{/if}
+
+					{#if IconComp}
+						<IconComp
+							size={36}
+							color={selectedColor === "" || selectedColor === "transparent"
+								? "currentColor"
+								: "white"}
+						/>
+					{/if}
+				</button>
+			{/each}
+		</div>
 		<div class="edit-actions" style="margin-top: 1rem;">
 			<button
 				class="icon-action-btn save"

@@ -2,9 +2,9 @@
 	import { _ } from "svelte-i18n";
 	import { fade } from "svelte/transition";
 	import { Bookmark, Check, EyeOff, RotateCcw, Volume2 } from "lucide-svelte";
-	import { speakText } from "$lib/services/speechService";
-	import { LANGUAGE_NAMES } from "$lib/types/index";
-	import type { FlowCardInstance } from "$lib/services/flow/flowPackSchema";
+	import { speakText } from "#lib/services/speechService.ts";
+	import { LANGUAGE_NAMES } from "#lib/types/index.ts";
+	import type { FlowCardInstance } from "#lib/services/flow/flowPackSchema.ts";
 
 	interface Props {
 		card: FlowCardInstance;
@@ -17,7 +17,16 @@
 		onsaveextra: () => void;
 	}
 
-	let { card, isRevealed, hideGrammarBeforeReveal, isSavedExtra, onreveal, onrepeat, onknow, onsaveextra }: Props = $props();
+	let {
+		card,
+		isRevealed,
+		hideGrammarBeforeReveal,
+		isSavedExtra,
+		onreveal,
+		onrepeat,
+		onknow,
+		onsaveextra,
+	}: Props = $props();
 
 	const showMaskedGrammar = $derived(
 		Boolean(card.item.tenseId) && hideGrammarBeforeReveal && !isRevealed,
@@ -26,7 +35,9 @@
 	const grammarLabel = $derived.by(() => {
 		if (!card.item.tenseId) return "";
 		const tense = $_(`tenses.${card.item.tenseId}`);
-		return card.item.form ? `${tense} · ${$_(`tenses.forms.${card.item.form}`)}` : tense;
+		return card.item.form
+			? `${tense} · ${$_(`tenses.forms.${card.item.form}`)}`
+			: tense;
 	});
 </script>
 
@@ -48,10 +59,16 @@
 
 		<div class="badges-cluster">
 			{#if card.isRetry}
-				<span class="retry-badge" data-testid="flow-retry-badge">{$_("flow.retryBadge")}</span>
+				<span class="retry-badge" data-testid="flow-retry-badge"
+					>{$_("flow.retryBadge")}</span
+				>
 			{/if}
 			{#if card.item.tenseId}
-				<span class="grammar-badge" class:masked={showMaskedGrammar} data-testid="flow-grammar-badge">
+				<span
+					class="grammar-badge"
+					class:masked={showMaskedGrammar}
+					data-testid="flow-grammar-badge"
+				>
 					{#if showMaskedGrammar}
 						<EyeOff size={13} />
 						<span>{$_("flow.guessTense")}</span>
@@ -69,9 +86,16 @@
 		{#if !isRevealed}
 			<div class="prompt-stage" in:fade={{ duration: 150 }}>
 				<p class="visualize-hint" data-testid="flow-visualize-hint">
-					{$_("flow.visualizeHint", { values: { lang: LANGUAGE_NAMES[card.answerLanguage] } })}
+					{$_("flow.visualizeHint", {
+						values: { lang: LANGUAGE_NAMES[card.answerLanguage] },
+					})}
 				</p>
-				<button type="button" class="reveal-btn" onclick={onreveal} data-testid="flow-reveal-btn">
+				<button
+					type="button"
+					class="reveal-btn"
+					onclick={onreveal}
+					data-testid="flow-reveal-btn"
+				>
 					{$_("flow.showAnswer")}
 				</button>
 			</div>
@@ -106,14 +130,26 @@
 					</div>
 				</div>
 
-				<p class="answer-text" data-testid="flow-answer-text">{card.answerText}</p>
+				<p class="answer-text" data-testid="flow-answer-text">
+					{card.answerText}
+				</p>
 
 				<div class="verdict-row">
-					<button type="button" class="verdict-btn repeat-btn" onclick={onrepeat} data-testid="flow-repeat-btn">
+					<button
+						type="button"
+						class="verdict-btn repeat-btn"
+						onclick={onrepeat}
+						data-testid="flow-repeat-btn"
+					>
 						<RotateCcw size={18} />
 						<span>{$_("flow.repeat")}</span>
 					</button>
-					<button type="button" class="verdict-btn know-btn" onclick={onknow} data-testid="flow-know-btn">
+					<button
+						type="button"
+						class="verdict-btn know-btn"
+						onclick={onknow}
+						data-testid="flow-know-btn"
+					>
 						<Check size={18} />
 						<span>{$_("flow.know")}</span>
 					</button>
@@ -136,8 +172,22 @@
 		flex-direction: column;
 		gap: 1.1rem;
 	}
-	.card-header, .answer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-	.lang-cluster, .badges-cluster, .answer-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+	.card-header,
+	.answer-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+	.lang-cluster,
+	.badges-cluster,
+	.answer-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		flex-wrap: wrap;
+	}
 	.lang-badge {
 		display: inline-flex;
 		align-items: center;
@@ -163,9 +213,16 @@
 		cursor: pointer;
 		transition: var(--hover-transition);
 	}
-	.icon-btn:hover { border-color: var(--card-hover-border); transform: scale(1.05); }
-	.icon-btn.saved { background: var(--selected-bg); border-color: var(--accent); }
-	.grammar-badge, .retry-badge {
+	.icon-btn:hover {
+		border-color: var(--card-hover-border);
+		transform: scale(1.05);
+	}
+	.icon-btn.saved {
+		background: var(--selected-bg);
+		border-color: var(--accent);
+	}
+	.grammar-badge,
+	.retry-badge {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
@@ -174,14 +231,47 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 	}
-	.grammar-badge { background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border); }
-	.grammar-badge.masked { color: var(--text-primary); }
-	.retry-badge { background: var(--status-warning-bg); color: var(--text-primary); border: 1px solid var(--status-warning); }
-	.card-body { display: flex; flex-direction: column; gap: 1rem; text-align: center; }
-	.prompt-text { margin: 0.35rem 0 0; font-size: clamp(1.25rem, 4.8cqi, 1.75rem); font-weight: 700; line-height: 1.35; text-wrap: balance; color: var(--text-primary); }
-	.prompt-stage, .answer-stage { display: flex; flex-direction: column; gap: 0.9rem; }
-	.prompt-stage { align-items: center; }
-	.visualize-hint { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+	.grammar-badge {
+		background: var(--bg-secondary);
+		color: var(--text-secondary);
+		border: 1px solid var(--border);
+	}
+	.grammar-badge.masked {
+		color: var(--text-primary);
+	}
+	.retry-badge {
+		background: var(--status-warning-bg);
+		color: var(--text-primary);
+		border: 1px solid var(--status-warning);
+	}
+	.card-body {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		text-align: center;
+	}
+	.prompt-text {
+		margin: 0.35rem 0 0;
+		font-size: clamp(1.25rem, 4.8cqi, 1.75rem);
+		font-weight: 700;
+		line-height: 1.35;
+		text-wrap: balance;
+		color: var(--text-primary);
+	}
+	.prompt-stage,
+	.answer-stage {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+	.prompt-stage {
+		align-items: center;
+	}
+	.visualize-hint {
+		margin: 0;
+		font-size: 0.9rem;
+		color: var(--text-secondary);
+	}
 	.reveal-btn {
 		width: 100%;
 		padding: 0.95rem 1.25rem;
@@ -194,10 +284,29 @@
 		cursor: pointer;
 		transition: var(--hover-transition);
 	}
-	.reveal-btn:hover { transform: scale(var(--hover-scale)); box-shadow: var(--shadow-sm); }
-	.divider { height: 1px; background: var(--border); width: 100%; }
-	.answer-text { margin: 0; font-size: clamp(1.15rem, 4.4cqi, 1.55rem); font-weight: 600; line-height: 1.35; text-wrap: balance; color: var(--text-primary); }
-	.verdict-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.25rem; }
+	.reveal-btn:hover {
+		transform: scale(var(--hover-scale));
+		box-shadow: var(--shadow-sm);
+	}
+	.divider {
+		height: 1px;
+		background: var(--border);
+		width: 100%;
+	}
+	.answer-text {
+		margin: 0;
+		font-size: clamp(1.15rem, 4.4cqi, 1.55rem);
+		font-weight: 600;
+		line-height: 1.35;
+		text-wrap: balance;
+		color: var(--text-primary);
+	}
+	.verdict-row {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+		margin-top: 0.25rem;
+	}
 	.verdict-btn {
 		display: inline-flex;
 		align-items: center;
@@ -210,11 +319,28 @@
 		cursor: pointer;
 		transition: var(--hover-transition);
 	}
-	.verdict-btn:hover { transform: scale(var(--hover-scale)); }
-	.repeat-btn { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border); }
-	.know-btn { background: var(--status-success-solid); color: var(--text-on-accent); border: none; }
+	.verdict-btn:hover {
+		transform: scale(var(--hover-scale));
+	}
+	.repeat-btn {
+		background: var(--bg-secondary);
+		color: var(--text-primary);
+		border: 1px solid var(--border);
+	}
+	.know-btn {
+		background: var(--status-success-solid);
+		color: var(--text-on-accent);
+		border: none;
+	}
 	@container (max-width: 360px) {
-		.flow-card { padding: 1rem; border-radius: 20px; gap: 0.9rem; }
-		.verdict-btn { padding: 0.8rem 0.5rem; font-size: 0.88rem; }
+		.flow-card {
+			padding: 1rem;
+			border-radius: 20px;
+			gap: 0.9rem;
+		}
+		.verdict-btn {
+			padding: 0.8rem 0.5rem;
+			font-size: 0.88rem;
+		}
 	}
 </style>

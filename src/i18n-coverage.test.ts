@@ -74,7 +74,8 @@ function walk(dir: string, out: string[] = []): string[] {
 	for (const entry of readdirSync(dir)) {
 		const full = join(dir, entry);
 		if (statSync(full).isDirectory()) walk(full, out);
-		else if (/\.(ts|js|svelte)$/.test(entry)) out.push(full.replace(/\\/g, "/"));
+		else if (/\.(ts|js|svelte)$/.test(entry))
+			out.push(full.replace(/\\/g, "/"));
 	}
 	return out;
 }
@@ -183,7 +184,9 @@ const referencedKeys: { key: string; file: string }[] = [];
 const seenReference = new Set<string>();
 for (const file of files) {
 	const short = file.replace(`${ROOT.replace(/\\/g, "/")}/`, "");
-	for (const m of withoutComments(readFileSync(file, "utf8")).matchAll(LITERAL_KEY)) {
+	for (const m of withoutComments(readFileSync(file, "utf8")).matchAll(
+		LITERAL_KEY,
+	)) {
 		const mark = `${short} ${m[2]}`;
 		if (seenReference.has(mark)) continue;
 		seenReference.add(mark);
@@ -235,10 +238,19 @@ describe("покриття локалізації", () => {
 		// сліпою МОВЧКИ — вирізаний зайвий шматок означає нуль знахідок, а
 		// такий нуль читається як «усі підписи перекладені».
 		const sample = withoutComments(
-			['<!-- тут було aria-label="Закрити" -->', '<i aria-label="Live"></i>'].join("\n"),
+			[
+				'<!-- тут було aria-label="Закрити" -->',
+				'<i aria-label="Live"></i>',
+			].join("\n"),
 		);
-		expect(sample.includes('aria-label="Live"'), "розмітка мусить лишитися").toBe(true);
-		expect(sample.includes('aria-label="Закрити"'), "коментар мусить зникнути").toBe(false);
+		expect(
+			sample.includes('aria-label="Live"'),
+			"розмітка мусить лишитися",
+		).toBe(true);
+		expect(
+			sample.includes('aria-label="Закрити"'),
+			"коментар мусить зникнути",
+		).toBe(false);
 		expect(sample.split("\n").length, "номери рядків мусять лишитися").toBe(2);
 	});
 
@@ -282,7 +294,7 @@ describe("покриття локалізації", () => {
 		expect(
 			absent,
 			"`svelte-i18n` на відсутньому ключі показує САМ ІДЕНТИФІКАТОР — і всіма " +
-				"сімома мовами одразу. Запас `|| \"текст\"` поруч не спрацює: " +
+				'сімома мовами одразу. Запас `|| "текст"` поруч не спрацює: ' +
 				"ідентифікатор непорожній, тому `||` бере перше значення:\n  " +
 				absent.join("\n  "),
 		).toEqual([]);
@@ -294,7 +306,8 @@ describe("покриття локалізації", () => {
 			"`$_` віддає непорожній рядок завжди — або переклад, або сам " +
 				"ідентифікатор ключа, — тож права половина `||` недосяжна. " +
 				"Такий запас не рятує: він робить зламане місце схожим на " +
-				"передбачене:\n  " + deadFallbacks.join("\n  "),
+				"передбачене:\n  " +
+				deadFallbacks.join("\n  "),
 		).toEqual([]);
 	});
 });

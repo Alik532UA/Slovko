@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from "node:child_process";
 
 /**
  * `npm audit`, який падає від ЗНАХІДОК, а не від недоступного реєстру
@@ -44,8 +44,8 @@ import { spawnSync } from 'node:child_process';
  */
 
 /** Поріг і область — ті самі, що в `GATE-AUDIT` канону. */
-const COMMAND = 'npm audit --omit=dev --json';
-const THRESHOLD = ['high', 'critical'];
+const COMMAND = "npm audit --omit=dev --json";
+const THRESHOLD = ["high", "critical"];
 const ATTEMPTS = 3;
 const PAUSE_MS = 5000;
 /** 60 с на спробу: зелений випадок — близько секунди, гірший тепер 3 хв замість необмеженого. */
@@ -61,22 +61,26 @@ function attempt() {
 	 */
 	const out = spawnSync(COMMAND, {
 		shell: true,
-		encoding: 'utf8',
+		encoding: "utf8",
 		timeout: TIMEOUT_MS,
 		// Без цього `timeout` на Windows убиває лише шелл, а `npm` лишається жити.
-		killSignal: 'SIGKILL'
+		killSignal: "SIGKILL",
 	});
 
 	if (out.signal) {
-		return { failure: `не відповів за ${TIMEOUT_MS / 1000} с — процес припинено (${out.signal})` };
+		return {
+			failure: `не відповів за ${TIMEOUT_MS / 1000} с — процес припинено (${out.signal})`,
+		};
 	}
 
-	const text = (out.stdout ?? '').trim();
+	const text = (out.stdout ?? "").trim();
 	if (!text) {
 		// `out.error` важливіший за stderr: він означає, що процес не запустився
 		// взагалі, і плутати це з недоступним реєстром не можна.
 		const reason = out.error?.message ?? out.stderr?.trim();
-		return { failure: reason || `npm audit не віддав нічого (код ${out.status})` };
+		return {
+			failure: reason || `npm audit не віддав нічого (код ${out.status})`,
+		};
 	}
 
 	try {
@@ -87,7 +91,7 @@ function attempt() {
 }
 
 let report = null;
-let lastFailure = '';
+let lastFailure = "";
 
 for (let i = 1; i <= ATTEMPTS; i += 1) {
 	const result = attempt();
@@ -98,36 +102,44 @@ for (let i = 1; i <= ATTEMPTS; i += 1) {
 	lastFailure =
 		result.failure ??
 		result.report?.error?.summary ??
-		'реєстр віддав звіт без metadata.vulnerabilities';
-	console.warn(`⚠️  npm audit: спроба ${i} з ${ATTEMPTS} не вдалася — ${lastFailure}`);
+		"реєстр віддав звіт без metadata.vulnerabilities";
+	console.warn(
+		`⚠️  npm audit: спроба ${i} з ${ATTEMPTS} не вдалася — ${lastFailure}`,
+	);
 	// `await` у модулі, а не цикл на `Date.now()`: той крутив би процесор.
-	if (i < ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
+	if (i < ATTEMPTS)
+		await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
 }
 
 if (!report) {
 	console.warn(
-		'⚠️  Реєстр npm не відповів за три спроби — перевірку ПРОПУЩЕНО.\n' +
-			'   Це не «уразливостей немає»: це «дізнатися не вдалося».\n' +
-			`   Остання відповідь: ${lastFailure}`
+		"⚠️  Реєстр npm не відповів за три спроби — перевірку ПРОПУЩЕНО.\n" +
+			"   Це не «уразливостей немає»: це «дізнатися не вдалося».\n" +
+			`   Остання відповідь: ${lastFailure}`,
 	);
 	process.exit(0);
 }
 
 const levels = report.metadata?.vulnerabilities ?? {};
-const blocking = THRESHOLD.reduce((sum, level) => sum + (levels[level] ?? 0), 0);
+const blocking = THRESHOLD.reduce(
+	(sum, level) => sum + (levels[level] ?? 0),
+	0,
+);
 // `total` серед рівнів — окремий ключ npm, а не рівень: підсумовувати його разом
 // з рештою означало б подвоїти число й назвати `total` рівнем.
 const total = levels.total ?? 0;
 
 const breakdown = Object.entries(levels)
-	.filter(([level, n]) => level !== 'total' && n > 0)
+	.filter(([level, n]) => level !== "total" && n > 0)
 	.map(([level, n]) => `${n} ${level}`)
-	.join(', ');
+	.join(", ");
 
-console.log(`🔒 npm audit: ${total} знахідок${breakdown ? ` (${breakdown})` : ''}, поріг ${THRESHOLD[0]}`);
+console.log(
+	`🔒 npm audit: ${total} знахідок${breakdown ? ` (${breakdown})` : ""}, поріг ${THRESHOLD[0]}`,
+);
 
 if (blocking > 0) {
-	console.error(`❌ уразливостей рівня ${THRESHOLD.join('/')}: ${blocking}`);
-	console.error('   Подробиці: npm audit --omit=dev --audit-level=high');
+	console.error(`❌ уразливостей рівня ${THRESHOLD.join("/")}: ${blocking}`);
+	console.error("   Подробиці: npm audit --omit=dev --audit-level=high");
 	process.exit(1);
 }

@@ -2,16 +2,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("$app/environment", () => ({ browser: false, dev: false }));
-vi.mock("$lib/services/speechService", () => ({
+vi.mock("#lib/services/speechService.ts", () => ({
 	speakText: vi.fn(),
 	stopSpeech: vi.fn(),
 }));
 
-import { flowSessionStore } from "$lib/controllers/FlowSessionStore.svelte";
-import { playlistStore } from "$lib/controllers/PlaylistStore.svelte";
-import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-import type { FlowItem } from "$lib/services/flow/flowPackSchema";
-import { speakText, stopSpeech } from "$lib/services/speechService";
+import { flowSessionStore } from "#lib/controllers/FlowSessionStore.svelte.ts";
+import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
+import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+import type { FlowItem } from "#lib/services/flow/flowPackSchema.ts";
+import { speakText, stopSpeech } from "#lib/services/speechService.ts";
 
 describe("FlowSessionStore - session extension, toggle extra, and smart speech", () => {
 	const packItem: FlowItem = {

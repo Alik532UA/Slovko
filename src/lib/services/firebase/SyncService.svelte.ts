@@ -44,12 +44,9 @@ import { friendsStore } from "../../controllers/FriendsStore.svelte";
 import { logService } from "../logService.svelte";
 import { localStorageProvider } from "../storage/storageProvider";
 import { statisticsState } from "../../controllers/StatisticsState.svelte";
-import { dev } from "$app/environment";
-import {
-	mergePlaylists,
-	mergeProgress,
-	mergeSettings,
-} from "./syncMerge";
+import { dev } from "$app/env";
+import { mergePlaylists, mergeProgress, mergeSettings } from "./syncMerge";
+
 import {
 	ProgressStateSchema,
 	type AppSettings,
@@ -59,20 +56,19 @@ import {
 } from "../../data/schemas";
 
 /** Стани синхронізації */
-export type SyncStatus = "idle" | "syncing" | "error" | "up-to-date" | "offline";
+export type SyncStatus =
+	| "idle"
+	| "syncing"
+	| "error"
+	| "up-to-date"
+	| "offline";
 
 const COLLECTIONS = {
 	USERS: "users",
 	PROFILES: "profiles",
 	HISTORY: "history",
 };
-
-const RETRY_CONFIG = {
-	maxAttempts: 3,
-	baseDelay: 1000,
-	maxDelay: 10000,
-};
-
+const RETRY_CONFIG = { maxAttempts: 3, baseDelay: 1000, maxDelay: 10000 };
 
 interface UserCloudData {
 	settings?: AppSettings;
@@ -138,16 +134,28 @@ class SyncServiceClass {
 	}
 
 	private attachVisibilityListener() {
-		if (typeof document === "undefined" || this.boundHandleVisibilityChange) return;
+		if (typeof document === "undefined" || this.boundHandleVisibilityChange)
+			return;
 		this.boundHandleVisibilityChange = () => {
-			if (document.visibilityState === "hidden" && (this.uploadTimeout || this.status === "syncing" || this.pendingUpload)) {
+			if (
+				document.visibilityState === "hidden" &&
+				(this.uploadTimeout || this.status === "syncing" || this.pendingUpload)
+			) {
 				logService.log("sync", "App hidden, forcing immediate sync...");
 				this.performUpload();
-			} else if (document.visibilityState === "visible" && this.currentUid && this.isOnline && (this.status === "error" || this.pendingUpload)) {
+			} else if (
+				document.visibilityState === "visible" &&
+				this.currentUid &&
+				this.isOnline &&
+				(this.status === "error" || this.pendingUpload)
+			) {
 				this.retrySync();
 			}
 		};
-		document.addEventListener("visibilitychange", this.boundHandleVisibilityChange);
+		document.addEventListener(
+			"visibilitychange",
+			this.boundHandleVisibilityChange,
+		);
 	}
 
 	private triggerCombinedCloudUpdate() {
@@ -164,19 +172,22 @@ class SyncServiceClass {
 
 		const combinedData = {
 			...this.latestCloudMainDoc,
-			playlists: {
-				...(this.latestCloudMainDoc.playlists || {}),
-			}
+			playlists: { ...(this.latestCloudMainDoc.playlists || {}) },
 		};
 
 		// Якщо користувач вже на v2, беремо завантажену підколекцію
 		if (isV2) {
-			combinedData.playlists.customPlaylists = this.latestCloudCustomPlaylists || [];
+			combinedData.playlists.customPlaylists =
+				this.latestCloudCustomPlaylists || [];
 		}
 
 		this.handleCloudUpdate(combinedData);
 
-		if (!this.hasInitialData && this.latestCloudMainDoc && (this.latestCloudCustomPlaylists !== null || !isV2)) {
+		if (
+			!this.hasInitialData &&
+			this.latestCloudMainDoc &&
+			(this.latestCloudCustomPlaylists !== null || !isV2)
+		) {
 			this.hasInitialData = true;
 			if (this.status === "syncing") this.status = "up-to-date";
 		}
@@ -187,8 +198,16 @@ class SyncServiceClass {
 	 * в окремі документи підколекції playlists_v2.
 	 */
 	private async migrateToV2(uid: string, customPlaylists: Playlist[]) {
-		logService.log("sync", "Starting database migration to v2 (playlists subcollection)...");
-		const playlistsRef = collection(db(), COLLECTIONS.USERS, uid, "playlists_v2");
+		logService.log(
+			"sync",
+			"Starting database migration to v2 (playlists subcollection)...",
+		);
+		const playlistsRef = collection(
+			db(),
+			COLLECTIONS.USERS,
+			uid,
+			"playlists_v2",
+		);
 
 		this.migrationInProgress = true;
 		this.migrationTotal = customPlaylists.length;
@@ -198,12 +217,19 @@ class SyncServiceClass {
 			if (customPlaylists.length === 0) {
 				const userDocRef = doc(db(), COLLECTIONS.USERS, uid);
 				const batch = writeBatch(db());
-				batch.set(userDocRef, {
-					playlists: { dbVersion: 2 },
-					migrationV2At: Date.now()
-				}, { merge: true });
+				batch.set(
+					userDocRef,
+					{
+						playlists: { dbVersion: 2 },
+						migrationV2At: Date.now(),
+					},
+					{ merge: true },
+				);
 				await batch.commit();
-				logService.log("sync", "Migration to v2 completed successfully (0 playlists).");
+				logService.log(
+					"sync",
+					"Migration to v2 completed successfully (0 playlists).",
+				);
 				return;
 			}
 
@@ -223,15 +249,25 @@ class SyncServiceClass {
 				// Оновлюємо версію БД лише в останньому чанку
 				if (i + CHUNK_SIZE >= customPlaylists.length) {
 					const userDocRef = doc(db(), COLLECTIONS.USERS, uid);
-					batch.set(userDocRef, {
-						playlists: { dbVersion: 2 },
-						migrationV2At: Date.now()
-					}, { merge: true });
+					batch.set(
+						userDocRef,
+						{
+							playlists: { dbVersion: 2 },
+							migrationV2At: Date.now(),
+						},
+						{ merge: true },
+					);
 				}
 
 				await batch.commit();
-				this.migrationCurrent = Math.min(i + CHUNK_SIZE, customPlaylists.length);
-				logService.log("sync", `Migration progress: ${this.migrationCurrent} / ${this.migrationTotal}`);
+				this.migrationCurrent = Math.min(
+					i + CHUNK_SIZE,
+					customPlaylists.length,
+				);
+				logService.log(
+					"sync",
+					`Migration progress: ${this.migrationCurrent} / ${this.migrationTotal}`,
+				);
 			}
 
 			logService.log("sync", "Migration to v2 completed successfully.");
@@ -243,7 +279,7 @@ class SyncServiceClass {
 		} catch (err) {
 			logService.error("sync", "Migration to v2 failed:", err);
 			this.status = "error";
-			this.hasInitialData = true; 
+			this.hasInitialData = true;
 		} finally {
 			this.migrationInProgress = false;
 		}
@@ -254,7 +290,10 @@ class SyncServiceClass {
 	 */
 	init(uid: string) {
 		if (this.currentUid === uid && this.unsubscribe) {
-			logService.log("sync", "Sync already initialized for this user, skipping.");
+			logService.log(
+				"sync",
+				"Sync already initialized for this user, skipping.",
+			);
 			return;
 		}
 
@@ -267,37 +306,60 @@ class SyncServiceClass {
 		this.latestCloudCustomPlaylists = null;
 
 		const userDocRef = doc(db(), COLLECTIONS.USERS, uid);
-		const playlistsV2Ref = collection(db(), COLLECTIONS.USERS, uid, "playlists_v2");
+		const playlistsV2Ref = collection(
+			db(),
+			COLLECTIONS.USERS,
+			uid,
+			"playlists_v2",
+		);
 
 		this.unsubscribe = onSnapshot(
 			userDocRef,
 			async (snapshot) => {
-				const cloudData = snapshot.exists() ? snapshot.data() as UserCloudData : {};
+				const cloudData = snapshot.exists()
+					? (snapshot.data() as UserCloudData)
+					: {};
 				const dbVersion = cloudData.playlists?.dbVersion || 1;
 
 				if (dbVersion < 2) {
-					logService.log("sync", "Old dbVersion detected. Starting migration to v2.");
+					logService.log(
+						"sync",
+						"Old dbVersion detected. Starting migration to v2.",
+					);
 					this.migrateToV2(uid, cloudData.playlists?.customPlaylists || []);
 					return;
 				}
 
 				// --- Логіка очищення старого масиву через 3 дні ---
-				if (dbVersion >= 2 && cloudData.playlists?.customPlaylists !== undefined) {
+				if (
+					dbVersion >= 2 &&
+					cloudData.playlists?.customPlaylists !== undefined
+				) {
 					const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
 					if (!cloudData.migrationV2At) {
-						logService.log("sync", "V2 user missing migration date. Setting it now.");
+						logService.log(
+							"sync",
+							"V2 user missing migration date. Setting it now.",
+						);
 						try {
 							await updateDoc(userDocRef, { migrationV2At: Date.now() });
 						} catch (e) {
-							logService.error("sync", "Failed to set fallback migration date", e);
+							logService.error(
+								"sync",
+								"Failed to set fallback migration date",
+								e,
+							);
 						}
 					} else if (Date.now() - cloudData.migrationV2At > THREE_DAYS_MS) {
-						logService.log("sync", "3 days passed since V2 migration. Cleaning up...");
+						logService.log(
+							"sync",
+							"3 days passed since V2 migration. Cleaning up...",
+						);
 						try {
 							await updateDoc(userDocRef, {
 								"playlists.customPlaylists": deleteField(),
-								migrationV2At: deleteField()
+								migrationV2At: deleteField(),
 							});
 							logService.log("sync", "Cleanup successful!");
 						} catch (e) {
@@ -309,9 +371,17 @@ class SyncServiceClass {
 				this.latestCloudMainDoc = cloudData;
 				this.triggerCombinedCloudUpdate();
 
-				if (!snapshot.exists() || (cloudData.progress?.totalCorrect || 0) === 0) {
+				if (
+					!snapshot.exists() ||
+					(cloudData.progress?.totalCorrect || 0) === 0
+				) {
 					this.checkForOrphanedHistory(uid);
-				} else if (cloudData.progress && !cloudData.progress.isActiveDaysRecovered && (cloudData.progress.activeDaysCount || 0) === 0 && (cloudData.progress.totalCorrect || 0) > 0) {
+				} else if (
+					cloudData.progress &&
+					!cloudData.progress.isActiveDaysRecovered &&
+					(cloudData.progress.activeDaysCount || 0) === 0 &&
+					(cloudData.progress.totalCorrect || 0) > 0
+				) {
 					this.checkForMissingActiveDays();
 				}
 			},
@@ -321,7 +391,9 @@ class SyncServiceClass {
 		this.unsubscribePlaylists = onSnapshot(
 			playlistsV2Ref,
 			(snapshot) => {
-				const customPlaylists = snapshot.docs.map(doc => doc.data() as Playlist);
+				const customPlaylists = snapshot.docs.map(
+					(doc) => doc.data() as Playlist,
+				);
 				this.latestCloudCustomPlaylists = customPlaylists;
 				this.triggerCombinedCloudUpdate();
 			},
@@ -334,9 +406,11 @@ class SyncServiceClass {
 			(window as unknown as { wordApp: unknown }).wordApp = {
 				sync: this,
 				stats: statisticsState,
-				restorePoints: (amount: number, reason: string) => this.restorePoints(amount, reason),
+				restorePoints: (amount: number, reason: string) =>
+					this.restorePoints(amount, reason),
 				recover: () => statisticsState.recoverProgressFromHistory(),
-				getHistory: (start: string, end: string) => statisticsState.getHistoryByRange(start, end)
+				getHistory: (start: string, end: string) =>
+					statisticsState.getHistoryByRange(start, end),
 			};
 		}
 	}
@@ -349,10 +423,19 @@ class SyncServiceClass {
 		this.unsubscribe = null;
 		this.unsubscribePlaylists?.();
 		this.unsubscribePlaylists = null;
-		if (this.uploadTimeout) { clearTimeout(this.uploadTimeout); this.uploadTimeout = null; }
-		if (this.retryTimeout) { clearTimeout(this.retryTimeout); this.retryTimeout = null; }
+		if (this.uploadTimeout) {
+			clearTimeout(this.uploadTimeout);
+			this.uploadTimeout = null;
+		}
+		if (this.retryTimeout) {
+			clearTimeout(this.retryTimeout);
+			this.retryTimeout = null;
+		}
 		if (typeof document !== "undefined" && this.boundHandleVisibilityChange) {
-			document.removeEventListener("visibilitychange", this.boundHandleVisibilityChange);
+			document.removeEventListener(
+				"visibilitychange",
+				this.boundHandleVisibilityChange,
+			);
 			this.boundHandleVisibilityChange = null;
 		}
 		this.isUploading = false;
@@ -372,14 +455,20 @@ class SyncServiceClass {
 			this.retrySync();
 			return;
 		}
-		if (this.retryTimeout) { clearTimeout(this.retryTimeout); this.retryTimeout = null; }
+		if (this.retryTimeout) {
+			clearTimeout(this.retryTimeout);
+			this.retryTimeout = null;
+		}
 		this.lastFailureKind = "offline";
 		this.lastErrorKey = "sync.status.offline";
 		this.status = "offline";
 	}
 
 	retrySync() {
-		if (this.retryTimeout) { clearTimeout(this.retryTimeout); this.retryTimeout = null; }
+		if (this.retryTimeout) {
+			clearTimeout(this.retryTimeout);
+			this.retryTimeout = null;
+		}
 		this.retryCount = 0;
 		this.consecutiveFailures = 0;
 		this.lastFailureKind = null;
@@ -392,7 +481,11 @@ class SyncServiceClass {
 			this.init(this.currentUid);
 			return;
 		}
-		if (this.pendingUpload || this.status === "offline" || this.status === "error") {
+		if (
+			this.pendingUpload ||
+			this.status === "offline" ||
+			this.status === "error"
+		) {
 			this.uploadAll();
 		} else if (this.hasInitialData && this.status !== "syncing") {
 			this.status = "up-to-date";
@@ -423,7 +516,7 @@ class SyncServiceClass {
 				progressStore._internalSet({
 					...currentProgress,
 					activeDaysCount: Math.max(1, currentProgress.activeDaysCount || 0),
-					isActiveDaysRecovered: true
+					isActiveDaysRecovered: true,
 				});
 				this.uploadAll();
 			}
@@ -434,7 +527,12 @@ class SyncServiceClass {
 
 	private async checkForOrphanedHistory(uid: string) {
 		try {
-			const historyRef = collection(db(), COLLECTIONS.USERS, uid, COLLECTIONS.HISTORY);
+			const historyRef = collection(
+				db(),
+				COLLECTIONS.USERS,
+				uid,
+				COLLECTIONS.HISTORY,
+			);
 			const q = query(historyRef, limit(1));
 			const snapshot = await getDocs(q);
 
@@ -472,7 +570,13 @@ class SyncServiceClass {
 		// Захоплюємо один раз: між перевіркою й записом лежить `await`, і за цей
 		// час `currentUser` може стати іншим — тоді дані поїхали б у чужий документ.
 		const user = auth().currentUser;
-		if (!user || this.isDownloading || !this.hasInitialData || !this.isOnline || this.isUploading) {
+		if (
+			!user ||
+			this.isDownloading ||
+			!this.hasInitialData ||
+			!this.isOnline ||
+			this.isUploading
+		) {
 			return;
 		}
 
@@ -483,11 +587,22 @@ class SyncServiceClass {
 		const uid = user.uid;
 		const userDocRef = doc(db(), COLLECTIONS.USERS, uid);
 		const profileRef = doc(db(), COLLECTIONS.PROFILES, uid);
-		const playlistsV2Ref = collection(db(), COLLECTIONS.USERS, uid, "playlists_v2");
+		const playlistsV2Ref = collection(
+			db(),
+			COLLECTIONS.USERS,
+			uid,
+			"playlists_v2",
+		);
 
 		try {
 			const today = new Date().toISOString().split("T")[0];
-			const historyRef = doc(db(), COLLECTIONS.USERS, uid, COLLECTIONS.HISTORY, today);
+			const historyRef = doc(
+				db(),
+				COLLECTIONS.USERS,
+				uid,
+				COLLECTIONS.HISTORY,
+				today,
+			);
 
 			/*
 			 * Прогрес по словах приходить із підколекції `words`, а не з поля
@@ -499,11 +614,17 @@ class SyncServiceClass {
 			const [snapshot, historySnap, shardSnaps] = await Promise.all([
 				getDoc(userDocRef),
 				getDoc(historyRef),
-				Promise.all(allShardIds().map((id) => getDoc(doc(wordsCollection, id))))
+				Promise.all(
+					allShardIds().map((id) => getDoc(doc(wordsCollection, id))),
+				),
 			]);
 
-			const cloudData = snapshot.exists() ? snapshot.data() as UserCloudData : {};
-			const cloudHistory = historySnap.exists() ? historySnap.data() as ProgressState : null;
+			const cloudData = snapshot.exists()
+				? (snapshot.data() as UserCloudData)
+				: {};
+			const cloudHistory = historySnap.exists()
+				? (historySnap.data() as ProgressState)
+				: null;
 
 			/*
 			 * Поки користувач не мігрував, слова лежать у старому полі — беремо
@@ -511,11 +632,18 @@ class SyncServiceClass {
 			 * шляхи існують одночасно рівно один прогін, і саме тому запис нижче
 			 * робить перенесення й видалення ОДНИМ атомарним батчем.
 			 */
-			const shardedWords = mergeShards(shardSnaps.map((snap) => (snap.exists() ? (snap.data() as WordMap) : null)));
-			const legacyWords = (cloudData.progress as { words?: WordMap } | undefined)?.words ?? {};
-			this.latestCloudWords = Object.keys(shardedWords).length > 0 ? shardedWords : legacyWords;
+			const shardedWords = mergeShards(
+				shardSnaps.map((snap) =>
+					snap.exists() ? (snap.data() as WordMap) : null,
+				),
+			);
+			const legacyWords =
+				(cloudData.progress as { words?: WordMap } | undefined)?.words ?? {};
+			this.latestCloudWords =
+				Object.keys(shardedWords).length > 0 ? shardedWords : legacyWords;
 			if (cloudData.progress) {
-				(cloudData.progress as { words?: WordMap }).words = this.latestCloudWords;
+				(cloudData.progress as { words?: WordMap }).words =
+					this.latestCloudWords;
 			}
 
 			const dbVersion = cloudData.playlists?.dbVersion || 1;
@@ -533,11 +661,24 @@ class SyncServiceClass {
 			const localActivity = progressStore.todayActivity;
 			const localPlaylists = playlistStore.getSnapshotState();
 
-			const mergedProgress = mergeProgress(localProgress, (cloudData.progress || {}) as ProgressState);
-			const mergedSettings = mergeSettings(localSettings, cloudData.settings || null, (m, e) => logService.error("sync", m, e));
-			const mergedPlaylists = mergePlaylists(localPlaylists, (cloudData.playlists || {}) as PlaylistState, (m, e) => logService.error("sync", m, e));
+			const mergedProgress = mergeProgress(
+				localProgress,
+				(cloudData.progress || {}) as ProgressState,
+			);
+			const mergedSettings = mergeSettings(
+				localSettings,
+				cloudData.settings || null,
+				(m, e) => logService.error("sync", m, e),
+			);
+			const mergedPlaylists = mergePlaylists(
+				localPlaylists,
+				(cloudData.playlists || {}) as PlaylistState,
+				(m, e) => logService.error("sync", m, e),
+			);
 
-			if ((cloudData.progress?.totalCorrect || 0) > localProgress.totalCorrect) {
+			if (
+				(cloudData.progress?.totalCorrect || 0) > localProgress.totalCorrect
+			) {
 				progressStore._internalSet(mergedProgress);
 				if (cloudHistory) {
 					progressStore._internalSetActivity(cloudHistory);
@@ -548,7 +689,7 @@ class SyncServiceClass {
 				dbVersion: 2,
 				systemPlaylists: mergedPlaylists.systemPlaylists,
 				mistakeMetadata: mergedPlaylists.mistakeMetadata,
-				updatedAt: mergedPlaylists.updatedAt
+				updatedAt: mergedPlaylists.updatedAt,
 			};
 
 			/*
@@ -583,13 +724,26 @@ class SyncServiceClass {
 			 */
 			const wordsRef = collection(db(), COLLECTIONS.USERS, uid, "words");
 			const shards = splitIntoShards(mergedWords ?? {});
-			const dirty = changedShardIds(mergedWords ?? {}, this.latestCloudWords ?? {});
+			const dirty = changedShardIds(
+				mergedWords ?? {},
+				this.latestCloudWords ?? {},
+			);
 			for (const id of dirty) {
 				batch.set(doc(wordsRef, id), shards[id]);
 			}
-			if ((cloudData.progress as { dbVersion?: number } | undefined)?.dbVersion !== WORDS_SCHEMA_VERSION) {
-				batch.set(userDocRef, { progress: { words: deleteField() } }, { merge: true });
-				logService.log("sync", `Міграція прогресу до v${WORDS_SCHEMA_VERSION}: ${dirty.length} шардів`);
+			if (
+				(cloudData.progress as { dbVersion?: number } | undefined)
+					?.dbVersion !== WORDS_SCHEMA_VERSION
+			) {
+				batch.set(
+					userDocRef,
+					{ progress: { words: deleteField() } },
+					{ merge: true },
+				);
+				logService.log(
+					"sync",
+					`Міграція прогресу до v${WORDS_SCHEMA_VERSION}: ${dirty.length} шардів`,
+				);
 			}
 			this.latestCloudWords = mergedWords ?? {};
 			batch.set(profileRef, profileUpdate, { merge: true });
@@ -597,10 +751,17 @@ class SyncServiceClass {
 				batch.set(historyRef, localActivity, { merge: true });
 			}
 
-			const mergedIds = new Set(mergedPlaylists.customPlaylists.map((p: Playlist) => p.id));
+			const mergedIds = new Set(
+				mergedPlaylists.customPlaylists.map((p: Playlist) => p.id),
+			);
 			for (const playlist of mergedPlaylists.customPlaylists) {
-				const cloudPlaylist = this.latestCloudCustomPlaylists?.find(p => p.id === playlist.id);
-				if (!cloudPlaylist || JSON.stringify(cloudPlaylist) !== JSON.stringify(playlist)) {
+				const cloudPlaylist = this.latestCloudCustomPlaylists?.find(
+					(p) => p.id === playlist.id,
+				);
+				if (
+					!cloudPlaylist ||
+					JSON.stringify(cloudPlaylist) !== JSON.stringify(playlist)
+				) {
 					const pRef = doc(playlistsV2Ref, playlist.id);
 					batch.set(pRef, playlist, { merge: true });
 				}
@@ -654,7 +815,11 @@ class SyncServiceClass {
 		try {
 			if (cloudData.settings) {
 				const localSettings = settingsStore.value;
-				const merged = mergeSettings(localSettings, cloudData.settings, (m, e) => logService.error("sync", m, e));
+				const merged = mergeSettings(
+					localSettings,
+					cloudData.settings,
+					(m, e) => logService.error("sync", m, e),
+				);
 				if (JSON.stringify(merged) !== JSON.stringify(localSettings)) {
 					settingsStore._internalUpdate(merged);
 				}
@@ -670,7 +835,11 @@ class SyncServiceClass {
 
 			if (cloudData.playlists) {
 				const localPlaylists = playlistStore.getSnapshotState();
-				const merged = mergePlaylists(localPlaylists, cloudData.playlists as PlaylistState, (m, e) => logService.error("sync", m, e));
+				const merged = mergePlaylists(
+					localPlaylists,
+					cloudData.playlists as PlaylistState,
+					(m, e) => logService.error("sync", m, e),
+				);
 				if (merged.updatedAt > (localPlaylists.updatedAt || 0)) {
 					playlistStore._internalSet(merged);
 				}
@@ -691,15 +860,21 @@ class SyncServiceClass {
 			...current,
 			totalCorrect: current.totalCorrect + amount,
 			restoredPoints: (current.restoredPoints || 0) + amount,
-			restorationHistory: [...(current.restorationHistory || []), record].slice(-10)
+			restorationHistory: [...(current.restorationHistory || []), record].slice(
+				-10,
+			),
 		});
 		this.uploadAll();
 	}
 
 	private prepareProfileUpdate(progress: ProgressState) {
 		const user = auth().currentUser;
-		const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
-		const update: Record<string, string | number | boolean | null | ReturnType<typeof serverTimestamp>> = {
+		const displayName =
+			user?.displayName || user?.email?.split("@")[0] || "User";
+		const update: Record<
+			string,
+			string | number | boolean | null | ReturnType<typeof serverTimestamp>
+		> = {
 			displayName,
 			displayNameLower: displayName.toLowerCase(),
 			photoURL: user?.photoURL || null,
@@ -708,25 +883,38 @@ class SyncServiceClass {
 			totalAttempts: progress.totalAttempts,
 			bestStreak: progress.bestStreak,
 			bestCorrectStreak: progress.bestCorrectStreak,
-			accuracy: Math.round((progress.totalCorrect / (progress.totalAttempts || 1)) * 100),
+			accuracy: Math.round(
+				(progress.totalCorrect / (progress.totalAttempts || 1)) * 100,
+			),
 			updatedAt: serverTimestamp(),
 			activeDaysCount: progress.activeDaysCount || 0,
 		};
 		for (const [lvl, stats] of Object.entries(progress.levelStats)) {
 			update[`level_${lvl}_totalCorrect`] = stats.totalCorrect;
 			update[`level_${lvl}_bestCorrectStreak`] = stats.bestCorrectStreak;
-			update[`level_${lvl}_accuracy`] = stats.totalAttempts > 0 ? Math.round((stats.totalCorrect / stats.totalAttempts) * 100) : 0;
+
+			update[`level_${lvl}_accuracy`] =
+				stats.totalAttempts > 0
+					? Math.round((stats.totalCorrect / stats.totalAttempts) * 100)
+					: 0;
 		}
 		return update;
 	}
 
 	private scheduleRetry() {
-		if (this.retryCount >= RETRY_CONFIG.maxAttempts || this.consecutiveFailures >= 5) {
+		if (
+			this.retryCount >= RETRY_CONFIG.maxAttempts ||
+			this.consecutiveFailures >= 5
+		) {
 			this.status = "error";
 			return;
 		}
 		if (this.retryTimeout) clearTimeout(this.retryTimeout);
-		const delay = computeRetryDelay(this.retryCount, RETRY_CONFIG.baseDelay, RETRY_CONFIG.maxDelay);
+		const delay = computeRetryDelay(
+			this.retryCount,
+			RETRY_CONFIG.baseDelay,
+			RETRY_CONFIG.maxDelay,
+		);
 		this.retryCount++;
 		this.retryTimeout = setTimeout(() => {
 			this.retryTimeout = null;

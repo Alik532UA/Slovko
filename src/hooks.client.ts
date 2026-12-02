@@ -1,6 +1,6 @@
-import type { HandleClientError } from "@sveltejs/kit";
-import { errorHandler } from "$lib/services/errorHandler";
-import { sessionStorageProvider } from "$lib/services/storage/storageProvider";
+import type { HandleClientError } from "@sveltejs/kit/hooks";
+import { errorHandler } from "#lib/services/errorHandler.ts";
+import { sessionStorageProvider } from "#lib/services/storage/storageProvider.ts";
 
 /**
  * Неперехоплені помилки клієнта (ERROR-HANDLING-v8 § 2.4).
@@ -91,8 +91,8 @@ function reloadOncePerWindow(): boolean {
 	return true;
 }
 
-export const handleError: HandleClientError = ({ error, event, status }) => {
-	if (status === 404) return;
+export const handleError: HandleClientError = ({ error, event, kind }) => {
+	if (kind === "framework" && error.status === 404) return;
 
 	const stale = isStaleChunkError(error);
 

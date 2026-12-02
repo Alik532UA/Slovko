@@ -3,24 +3,24 @@
 	import { _ } from "svelte-i18n";
 	import { fade } from "svelte/transition";
 	import { Info } from "lucide-svelte";
-	import { flowSessionStore } from "$lib/controllers/FlowSessionStore.svelte";
-	import { navigationState } from "$lib/controllers/NavigationState.svelte";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import type { GameData } from "$lib/services/gameDataService";
-	import { acceptsShortcut } from "$lib/services/keyboard";
-	import { speakText } from "$lib/services/speechService";
-	import { loadFlowPackItems } from "$lib/services/flow/flowPackLoader";
+	import { flowSessionStore } from "#lib/controllers/FlowSessionStore.svelte.ts";
+	import { navigationState } from "#lib/controllers/NavigationState.svelte.ts";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import type { GameData } from "#lib/services/gameDataService.ts";
+	import { acceptsShortcut } from "#lib/services/keyboard.ts";
+	import { speakText } from "#lib/services/speechService.ts";
+	import { loadFlowPackItems } from "#lib/services/flow/flowPackLoader.ts";
 	import {
 		buildItemsFromGameData,
 		createDeckSource,
 		shouldHideGrammarHint,
-	} from "$lib/services/flow/flowQueue";
+	} from "#lib/services/flow/flowQueue.ts";
 	import type {
 		FlowDirection,
 		FlowDurationMinutes,
 		FlowItem,
-	} from "$lib/services/flow/flowPackSchema";
-	import type { Language, TenseForm } from "$lib/types";
+	} from "#lib/services/flow/flowPackSchema.ts";
+	import type { Language, TenseForm } from "#lib/types/index.ts";
 	import FlowCard from "./FlowCard.svelte";
 	import FlowControlsBar from "./FlowControlsBar.svelte";
 	import FlowSessionSummary from "./FlowSessionSummary.svelte";

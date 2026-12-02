@@ -9,13 +9,16 @@
 	import { onMount } from "svelte";
 	import { resolve } from "$app/paths";
 
-	import { BETA_TABS } from "$lib/data/beta/checks";
-	import type { Coverage } from "$lib/data/beta/types";
-	import { APP_STATES } from "$lib/config/appStates";
-	import { betaChecklistStore, groupByCoverage } from "$lib/controllers/BetaChecklistStore.svelte";
-	import { versionStore } from "$lib/controllers/VersionStore.svelte";
-	import BetaCheckItem from "$lib/components/beta/BetaCheckItem.svelte";
-	import BetaReport from "$lib/components/beta/BetaReport.svelte";
+	import { BETA_TABS } from "#lib/data/beta/checks.ts";
+	import type { Coverage } from "#lib/data/beta/types.ts";
+	import { APP_STATES } from "#lib/config/appStates.ts";
+	import {
+		betaChecklistStore,
+		groupByCoverage,
+	} from "#lib/controllers/BetaChecklistStore.svelte.ts";
+	import { versionStore } from "#lib/controllers/VersionStore.svelte.ts";
+	import BetaCheckItem from "#lib/components/beta/BetaCheckItem.svelte";
+	import BetaReport from "#lib/components/beta/BetaReport.svelte";
 
 	let activeTabId = $state(BETA_TABS[0].id);
 
@@ -40,14 +43,18 @@
 
 	onMount(() => betaChecklistStore.load());
 
-	const activeTab = $derived(BETA_TABS.find((t) => t.id === activeTabId) ?? BETA_TABS[0]);
+	const activeTab = $derived(
+		BETA_TABS.find((t) => t.id === activeTabId) ?? BETA_TABS[0],
+	);
 	const groups = $derived(groupByCoverage(activeTab.checks));
 	/**
 	 * Екрани, які заявляє вкладка, — посиланнями. Той самий перелік читає
 	 * e2e-перевірка й інваріант § 5.1, тож він не може розійтися з дійсністю
 	 * непоміченим: список, який читають лише перевірки, поповнити забувають.
 	 */
-	const tabStates = $derived(APP_STATES.filter((s) => activeTab.states.includes(s.id)));
+	const tabStates = $derived(
+		APP_STATES.filter((s) => activeTab.states.includes(s.id)),
+	);
 
 	const LEVEL_TITLE: Record<Coverage, { uk: string; en: string }> = {
 		manual: { uk: "Тільки людина", en: "Human only" },
@@ -124,7 +131,10 @@
 				onclick={() => selectTab(tab.id)}
 			>
 				{tab.title[lang]}
-				<span class="beta__tab-count" data-testid="beta-tab-{tab.id}-progress-text">
+				<span
+					class="beta__tab-count"
+					data-testid="beta-tab-{tab.id}-progress-text"
+				>
 					{tabDone.done}/{tabDone.total}
 				</span>
 			</button>
@@ -134,7 +144,7 @@
 	<p class="beta__screens" data-sveltekit-preload-data="off">
 		<span>{lang === "uk" ? "Екрани вкладки:" : "Screens on this tab:"}</span>
 		{#each tabStates as state (state.id)}
-				<!--
+			<!--
 				`resolve('/')` замість склеювання з `base`: правило
 				`no-navigation-without-resolve` тут доречне, на відміну від
 				дванадцяти відомих попереджень у грі (там передають готовий URL
@@ -158,8 +168,13 @@
 			«зламалося на `account_5`». `{@const}` мусить бути безпосередньою дитиною
 			`{#each}` — усередині `<section>` Svelte його не приймає.
 		-->
-		{@const offset = groups.slice(0, levelIndex).reduce((n, g) => n + g.checks.length, 0)}
-		<section class="beta__level" data-testid="beta-level-{group.coverage}-section">
+		{@const offset = groups
+			.slice(0, levelIndex)
+			.reduce((n, g) => n + g.checks.length, 0)}
+		<section
+			class="beta__level"
+			data-testid="beta-level-{group.coverage}-section"
+		>
 			<h2>
 				{LEVEL_TITLE[group.coverage][lang]}
 				<!-- Скільки пунктів у блоці — видно до того, як у нього заходити (§ 8.7). -->

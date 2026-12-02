@@ -5,20 +5,20 @@
 	 */
 	import { _ } from "svelte-i18n";
 	import { Speech, Captions, Settings } from "lucide-svelte";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import { logService } from "$lib/services/logService.svelte";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import VoiceSelectionModal from "./VoiceSelectionModal.svelte";
-	import { setInterfaceLanguage, LANGUAGES } from "$lib/i18n/init";
-	import { LANGUAGE_NAMES, type Language } from "$lib/types/index";
-	import { base } from "$app/paths";
+	import { setInterfaceLanguage, LANGUAGES } from "#lib/i18n/init.ts";
+	import { LANGUAGE_NAMES, type Language } from "#lib/types/index.ts";
+	import { asset } from "$app/paths";
 	import { onDestroy } from "svelte";
 	import { fade } from "svelte/transition";
 
 	interface Props {
 		onclose: () => void;
 	}
-	let { onclose }: Props = $props();
 
+	let { onclose }: Props = $props();
 	let pressTimer: ReturnType<typeof setTimeout> | null = null;
 	let isLongPress = false;
 	let showVoiceSelection = $state(false);
@@ -189,7 +189,12 @@
 			<!-- Мова інтерфейсу -->
 			<section data-testid="interface-language-section">
 				<h3>{$_("settings.interfaceLanguage")}</h3>
-				<div class="flags-row" role="group" aria-label={$_("settings.interfaceLanguage")} data-testid="interface-flags-row">
+				<div
+					class="flags-row"
+					role="group"
+					aria-label={$_("settings.interfaceLanguage")}
+					data-testid="interface-flags-row"
+				>
 					{#each LANGUAGES as lang (lang)}
 						<button
 							type="button"
@@ -201,7 +206,7 @@
 							data-testid="interface-lang-option-{lang}"
 						>
 							<img
-								src="{base}/svg/flags/{lang}.svg"
+								src={asset(`svg/flags/${lang}.svg`)}
 								alt=""
 								class="flag-img"
 								loading="lazy"
@@ -225,7 +230,12 @@
 								{$_("settings.columnLeft")}
 							</h4>
 						</div>
-						<div class="flags-column" role="group" aria-label={$_("settings.columnLeft")} data-testid="source-flags-panel">
+						<div
+							class="flags-column"
+							role="group"
+							aria-label={$_("settings.columnLeft")}
+							data-testid="source-flags-panel"
+						>
 							{#each LANGUAGES as lang (lang)}
 								<button
 									type="button"
@@ -247,7 +257,7 @@
 									data-testid="source-lang-option-{lang}"
 								>
 									<img
-										src="{base}/svg/flags/{lang}.svg"
+										src={asset(`svg/flags/${lang}.svg`)}
 										alt=""
 										class="flag-img"
 										loading="lazy"
@@ -258,7 +268,10 @@
 							{/each}
 						</div>
 
-						<div class="controls-wrapper" data-testid="source-controls-container">
+						<div
+							class="controls-wrapper"
+							data-testid="source-controls-container"
+						>
 							<!-- Transcription Toggle -->
 							<button
 								type="button"
@@ -312,7 +325,12 @@
 							</h4>
 						</div>
 
-						<div class="flags-column" role="group" aria-label={$_("settings.columnRight")} data-testid="target-flags-panel">
+						<div
+							class="flags-column"
+							role="group"
+							aria-label={$_("settings.columnRight")}
+							data-testid="target-flags-panel"
+						>
 							{#each LANGUAGES as lang (lang)}
 								<button
 									type="button"
@@ -334,7 +352,7 @@
 									data-testid="target-lang-option-{lang}"
 								>
 									<img
-										src="{base}/svg/flags/{lang}.svg"
+										src={asset(`svg/flags/${lang}.svg`)}
 										alt=""
 										class="flag-img"
 										loading="lazy"
@@ -345,7 +363,10 @@
 							{/each}
 						</div>
 
-						<div class="controls-wrapper" data-testid="target-controls-container">
+						<div
+							class="controls-wrapper"
+							data-testid="target-controls-container"
+						>
 							<!-- Transcription Toggle -->
 							<button
 								type="button"

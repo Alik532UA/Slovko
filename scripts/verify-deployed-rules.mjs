@@ -35,78 +35,84 @@
  *
  * Лише читання. Нічого не міняє й нічого не викладає.
  */
-import { createSign } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { createSign } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 
-const CONFIG_SOURCE = 'src/lib/services/firebase/config.ts';
+const CONFIG_SOURCE = "src/lib/services/firebase/config.ts";
 const KEY_FILE = process.env.GOOGLE_APPLICATION_CREDENTIALS;
 
 if (!KEY_FILE) {
-	console.error('Потрібен GOOGLE_APPLICATION_CREDENTIALS.');
+	console.error("Потрібен GOOGLE_APPLICATION_CREDENTIALS.");
 	process.exit(2);
 }
 
 /** @param {string} field */
 function fromConfig(field) {
-	const source = readFileSync(CONFIG_SOURCE, 'utf8');
+	const source = readFileSync(CONFIG_SOURCE, "utf8");
 	const value = new RegExp(`${field}:\\s*["']([^"']+)["']`).exec(source)?.[1];
 	if (!value) {
-		console.error(`У ${CONFIG_SOURCE} немає поля ${field} — перевірка не знає, куди йти.`);
+		console.error(
+			`У ${CONFIG_SOURCE} немає поля ${field} — перевірка не знає, куди йти.`,
+		);
 		process.exit(2);
 	}
 	return value;
 }
 
-const PROJECT = fromConfig('projectId');
-const DATABASE_URL = fromConfig('databaseURL');
+const PROJECT = fromConfig("projectId");
+const DATABASE_URL = fromConfig("databaseURL");
 
-const key = JSON.parse(readFileSync(KEY_FILE, 'utf8'));
+const key = JSON.parse(readFileSync(KEY_FILE, "utf8"));
 const base64url = (s) =>
-	Buffer.from(s).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+	Buffer.from(s)
+		.toString("base64")
+		.replace(/\+/g, "-")
+		.replace(/\//g, "_")
+		.replace(/=+$/, "");
 
 async function token(scope) {
 	const now = Math.floor(Date.now() / 1000);
-	const header = base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+	const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
 	const claims = base64url(
 		JSON.stringify({
 			iss: key.client_email,
 			scope,
-			aud: 'https://oauth2.googleapis.com/token',
+			aud: "https://oauth2.googleapis.com/token",
 			iat: now,
-			exp: now + 3600
-		})
+			exp: now + 3600,
+		}),
 	);
-	const sign = createSign('RSA-SHA256');
+	const sign = createSign("RSA-SHA256");
 	sign.update(`${header}.${claims}`);
-	const res = await fetch('https://oauth2.googleapis.com/token', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+	const res = await fetch("https://oauth2.googleapis.com/token", {
+		method: "POST",
+		headers: { "Content-Type": "application/x-www-form-urlencoded" },
 		body: new URLSearchParams({
-			grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-			assertion: `${header}.${claims}.${sign.sign(key.private_key, 'base64url')}`
-		})
+			grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+			assertion: `${header}.${claims}.${sign.sign(key.private_key, "base64url")}`,
+		}),
 	});
 	const body = await res.json();
 	if (!res.ok) throw new Error(`токен: ${res.status} ${JSON.stringify(body)}`);
 	return body.access_token;
 }
 
-const squeeze = (text) => text.replace(/\s+/g, ' ').trim();
+const squeeze = (text) => text.replace(/\s+/g, " ").trim();
 
 let mismatched = 0;
 let checked = 0;
 
 /** @param {string} what @param {string} live @param {string} localFile @param {string} note */
-function compare(what, live, localFile, note = '') {
+function compare(what, live, localFile, note = "") {
 	checked += 1;
-	const local = readFileSync(localFile, 'utf8');
+	const local = readFileSync(localFile, "utf8");
 	if (squeeze(live) === squeeze(local)) {
 		console.log(`  ${what}: збігається (${live.length} байт)${note}`);
 		return;
 	}
 	mismatched += 1;
 	console.error(
-		`  ${what}: РОЗІЙШЛОСЯ — у базі ${live.length} байт, у ${localFile} ${local.length}${note}`
+		`  ${what}: РОЗІЙШЛОСЯ — у базі ${live.length} байт, у ${localFile} ${local.length}${note}`,
 	);
 }
 
@@ -114,25 +120,31 @@ console.log(`Проєкт: ${PROJECT}`);
 
 // ─── Firestore ───────────────────────────────────────────────────────────────
 
-if (existsSync('firestore.rules')) {
-	const t = await token('https://www.googleapis.com/auth/cloud-platform');
-	const rel = await fetch(`https://firebaserules.googleapis.com/v1/projects/${PROJECT}/releases`, {
-		headers: { Authorization: `Bearer ${t}` }
-	});
+if (existsSync("firestore.rules")) {
+	const t = await token("https://www.googleapis.com/auth/cloud-platform");
+	const rel = await fetch(
+		`https://firebaserules.googleapis.com/v1/projects/${PROJECT}/releases`,
+		{
+			headers: { Authorization: `Bearer ${t}` },
+		},
+	);
 	if (!rel.ok) {
 		console.error(`  Firestore: перелік релізів дав ${rel.status}`);
 		mismatched += 1;
 	} else {
 		const release = ((await rel.json()).releases ?? []).find((r) =>
-			r.name.endsWith('cloud.firestore')
+			r.name.endsWith("cloud.firestore"),
 		);
 		if (!release) {
-			console.error('  Firestore: жодного релізу правил — у базі типові');
+			console.error("  Firestore: жодного релізу правил — у базі типові");
 			mismatched += 1;
 		} else {
-			const rs = await fetch(`https://firebaserules.googleapis.com/v1/${release.rulesetName}`, {
-				headers: { Authorization: `Bearer ${t}` }
-			});
+			const rs = await fetch(
+				`https://firebaserules.googleapis.com/v1/${release.rulesetName}`,
+				{
+					headers: { Authorization: `Bearer ${t}` },
+				},
+			);
 			const ruleset = await rs.json();
 			const files = ruleset.source?.files ?? [];
 			/*
@@ -148,10 +160,10 @@ if (existsSync('firestore.rules')) {
 			 * ЦЕЙ текст.
 			 */
 			compare(
-				'Firestore',
-				files.map((f) => f.content).join('\n'),
-				'firestore.rules',
-				`, цей текст викладено ${ruleset.createTime ?? release.updateTime ?? '(дата невідома)'}`
+				"Firestore",
+				files.map((f) => f.content).join("\n"),
+				"firestore.rules",
+				`, цей текст викладено ${ruleset.createTime ?? release.updateTime ?? "(дата невідома)"}`,
 			);
 		}
 	}
@@ -159,22 +171,24 @@ if (existsSync('firestore.rules')) {
 
 // ─── Realtime Database ───────────────────────────────────────────────────────
 
-if (existsSync('database.rules.json')) {
+if (existsSync("database.rules.json")) {
 	if (!DATABASE_URL) {
-		console.error('  RTDB: немає FIREBASE_DATABASE_URL — перевірити нема за якою адресою');
+		console.error(
+			"  RTDB: немає FIREBASE_DATABASE_URL — перевірити нема за якою адресою",
+		);
 		mismatched += 1;
 	} else {
 		const t = await token(
-			'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email'
+			"https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email",
 		);
 		const res = await fetch(`${DATABASE_URL}/.settings/rules.json`, {
-			headers: { Authorization: `Bearer ${t}` }
+			headers: { Authorization: `Bearer ${t}` },
 		});
 		if (!res.ok) {
 			console.error(`  RTDB: читання дало ${res.status}`);
 			mismatched += 1;
 		} else {
-			compare('RTDB', await res.text(), 'database.rules.json');
+			compare("RTDB", await res.text(), "database.rules.json");
 		}
 	}
 }
@@ -184,12 +198,16 @@ if (existsSync('database.rules.json')) {
  * перейменували, умови `existsSync` перестали збігатися, крок лишився зеленим.
  */
 if (checked === 0) {
-	console.error('\nНе перевірено ЖОДНОГО файлу правил — перевірка дивиться не туди.');
+	console.error(
+		"\nНе перевірено ЖОДНОГО файлу правил — перевірка дивиться не туди.",
+	);
 	process.exit(2);
 }
 
 if (mismatched > 0) {
-	console.error(`\nРозбіжностей: ${mismatched}. У базі не те, що в репозиторії.`);
+	console.error(
+		`\nРозбіжностей: ${mismatched}. У базі не те, що в репозиторії.`,
+	);
 	process.exit(1);
 }
 

@@ -3,9 +3,9 @@
 	 * GameStats.svelte - Відображення статистики (стрік, швидкість)
 	 */
 	import { _ } from "svelte-i18n";
-	import { gameState } from "$lib/controllers/GameState.svelte";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import { getGameController } from "$lib/config/gameContext";
+	import { gameState } from "#lib/controllers/GameState.svelte.ts";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import { getGameController } from "#lib/config/gameContext.ts";
 	import {
 		Flame,
 		Snowflake,

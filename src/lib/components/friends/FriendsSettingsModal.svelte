@@ -1,13 +1,13 @@
 ﻿<script lang="ts">
-	import { logService } from "$lib/services/logService.svelte";
+	import { logService } from "#lib/services/logService.svelte.ts";
 	import { Save, Shield } from "lucide-svelte";
 	import { _ } from "svelte-i18n";
-	import { FriendsService } from "$lib/services/firebase/FriendsService";
-	import { authStore } from "$lib/controllers/AuthStore.svelte";
+	import { FriendsService } from "#lib/services/firebase/FriendsService.ts";
+	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
 	import { onMount } from "svelte";
-	import type { UserPrivacySettings } from "$lib/types/index";
-	import Toggle from "$lib/components/ui/Toggle.svelte";
-	import BaseModal from "$lib/components/ui/BaseModal.svelte";
+	import type { UserPrivacySettings } from "#lib/types/index.ts";
+	import Toggle from "#lib/components/ui/Toggle.svelte";
+	import BaseModal from "#lib/components/ui/BaseModal.svelte";
 
 	let { onclose }: { onclose: () => void } = $props();
 

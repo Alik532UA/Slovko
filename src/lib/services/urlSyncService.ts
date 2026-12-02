@@ -18,7 +18,7 @@ export class UrlSyncService {
 			storeLevels: current.currentLevel,
 			urlUpdated: dataSettings.updatedAt,
 			storeUpdated: current.updatedAt,
-			hasCompletedOnboarding: current.hasCompletedOnboarding
+			hasCompletedOnboarding: current.hasCompletedOnboarding,
 		});
 
 		// КРИТИЧНО: Якщо онбординг не завершено, ми НЕ дозволяємо URL перезаписувати вибір користувача.
@@ -34,11 +34,21 @@ export class UrlSyncService {
 		}
 
 		// Порівнюємо масиви через JSON.stringify
-		const levelsChanged = JSON.stringify(current.currentLevel) !== JSON.stringify(dataSettings.currentLevel);
-		const topicsChanged = JSON.stringify(current.currentTopic) !== JSON.stringify(dataSettings.currentTopic);
-		const tensesChanged = JSON.stringify(current.currentTenses) !== JSON.stringify(dataSettings.currentTenses);
-		const formsChanged = JSON.stringify(current.currentForms) !== JSON.stringify(dataSettings.currentForms);
-		const playlistsChanged = JSON.stringify(current.currentPlaylists) !== JSON.stringify(dataSettings.currentPlaylists);
+		const levelsChanged =
+			JSON.stringify(current.currentLevel) !==
+			JSON.stringify(dataSettings.currentLevel);
+		const topicsChanged =
+			JSON.stringify(current.currentTopic) !==
+			JSON.stringify(dataSettings.currentTopic);
+		const tensesChanged =
+			JSON.stringify(current.currentTenses) !==
+			JSON.stringify(dataSettings.currentTenses);
+		const formsChanged =
+			JSON.stringify(current.currentForms) !==
+			JSON.stringify(dataSettings.currentForms);
+		const playlistsChanged =
+			JSON.stringify(current.currentPlaylists) !==
+			JSON.stringify(dataSettings.currentPlaylists);
 
 		if (
 			current.mode !== dataSettings.mode ||
@@ -94,14 +104,15 @@ export class UrlSyncService {
 			currentTarget !== s.targetLanguage ||
 			currentMode !== s.mode ||
 			currentInteraction !== s.interactionMode ||
-			((s.mode === "levels" || s.mode === "phrases") && url.searchParams.get("level") !== levelsStr) ||
+			((s.mode === "levels" || s.mode === "phrases") &&
+				url.searchParams.get("level") !== levelsStr) ||
 			(s.mode === "topics" && url.searchParams.get("topic") !== topicsStr) ||
-			(s.mode === "tenses" && (
-				url.searchParams.get("tense") !== tensesStr || 
-				url.searchParams.get("forms") !== formsStr ||
-				url.searchParams.get("qty") !== s.tenseQuantity
-			)) ||
-			(s.mode === "playlists" && url.searchParams.get("playlist") !== playlistsStr);
+			(s.mode === "tenses" &&
+				(url.searchParams.get("tense") !== tensesStr ||
+					url.searchParams.get("forms") !== formsStr ||
+					url.searchParams.get("qty") !== s.tenseQuantity)) ||
+			(s.mode === "playlists" &&
+				url.searchParams.get("playlist") !== playlistsStr);
 
 		if (!needsUpdate) return null;
 

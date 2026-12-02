@@ -46,7 +46,10 @@ const code = (file: string) =>
 
 describe("архітектура", () => {
 	it("перевірка жива: джерела знайдено", () => {
-		expect(sources.length, "джерел немає — сканер шукає не там").toBeGreaterThan(50);
+		expect(
+			sources.length,
+			"джерел немає — сканер шукає не там",
+		).toBeGreaterThan(50);
 	});
 
 	/**
@@ -62,14 +65,19 @@ describe("архітектура", () => {
 		for (const file of sources) {
 			if (!file.endsWith(".ts") || file.endsWith(".svelte.ts")) continue;
 			const text = code(file);
-			for (const rune of [/\$state[({<]/, /\$derived[({<]/, /\$effect[({.]/, /\$props\s*\(/]) {
+			for (const rune of [
+				/\$state[({<]/,
+				/\$derived[({<]/,
+				/\$effect[({.]/,
+				/\$props\s*\(/,
+			]) {
 				const m = rune.exec(text);
 				if (m) bad.push(`${short(file)}: ${m[0]}`);
 			}
 		}
 		expect(
 			bad,
-			`руна у звичайному .ts — компілятор Svelte цей файл не обробляє, реактивності не буде:\n${bad.join("\n")}`
+			`руна у звичайному .ts — компілятор Svelte цей файл не обробляє, реактивності не буде:\n${bad.join("\n")}`,
 		).toEqual([]);
 	});
 
@@ -80,13 +88,17 @@ describe("архітектура", () => {
 	 */
 	it("псевдонім імпорту збігається з іменем файлу", () => {
 		const bad: string[] = [];
-		const form = /import\s+([A-Z][A-Za-z0-9]*)\s+from\s+["'][^"']*\/([A-Z][A-Za-z0-9]*)\.svelte["']/g;
+		const form =
+			/import\s+([A-Z][A-Za-z0-9]*)\s+from\s+["'][^"']*\/([A-Z][A-Za-z0-9]*)\.svelte["']/g;
 		for (const file of sources) {
 			for (const m of code(file).matchAll(form)) {
-				if (m[1] !== m[2]) bad.push(`${short(file)}: ${m[1]} -> ${m[2]}.svelte`);
+				if (m[1] !== m[2])
+					bad.push(`${short(file)}: ${m[1]} -> ${m[2]}.svelte`);
 			}
 		}
-		expect(bad, `розбіжність псевдоніма й файлу:\n${bad.join("\n")}`).toEqual([]);
+		expect(bad, `розбіжність псевдоніма й файлу:\n${bad.join("\n")}`).toEqual(
+			[],
+		);
 	});
 
 	/**
@@ -112,7 +124,7 @@ describe("архітектура", () => {
 		}
 		expect(
 			bad,
-			`рядковий ключ контексту — два компоненти під однією назвою віддають одне одному чуже значення:\n${bad.join("\n")}`
+			`рядковий ключ контексту — два компоненти під однією назвою віддають одне одному чуже значення:\n${bad.join("\n")}`,
 		).toEqual([]);
 	});
 
@@ -124,14 +136,19 @@ describe("архітектура", () => {
 	it("getContext і setContext кличе лише модуль-аксесор", () => {
 		const ACCESSOR = "src/lib/config/gameContext.ts";
 		const callers = sources
-			.filter((f) => /(?<![.\w])(?:get|set)Context\s*(?:<[^>]*>)?\s*\(/.test(code(f)))
+			.filter((f) =>
+				/(?<![.\w])(?:get|set)Context\s*(?:<[^>]*>)?\s*\(/.test(code(f)),
+			)
 			.map(short)
 			.filter((f) => f !== ACCESSOR);
 
-		expect(existsSync(join(ROOT, ACCESSOR)), `модуля-аксесора ${ACCESSOR} немає`).toBe(true);
+		expect(
+			existsSync(join(ROOT, ACCESSOR)),
+			`модуля-аксесора ${ACCESSOR} немає`,
+		).toBe(true);
 		expect(
 			callers,
-			`контекст беруть повз аксесор — Symbol-ключ доведеться експортувати, і він перестане бути захистом:\n${callers.join("\n")}`
+			`контекст беруть повз аксесор — Symbol-ключ доведеться експортувати, і він перестане бути захистом:\n${callers.join("\n")}`,
 		).toEqual([]);
 	});
 
@@ -148,7 +165,7 @@ describe("архітектура", () => {
 			.map(short);
 		expect(
 			empty,
-			`порожній файл читається як зроблена робота — видалити або наповнити:\n${empty.join("\n")}`
+			`порожній файл читається як зроблена робота — видалити або наповнити:\n${empty.join("\n")}`,
 		).toEqual([]);
 	});
 
@@ -159,7 +176,7 @@ describe("архітектура", () => {
 	 */
 	it("немає двох тек з однаковою роллю (§ 4)", () => {
 		const dirs = new Set(
-			all.map((f) => basename(f.slice(0, f.lastIndexOf("/"))))
+			all.map((f) => basename(f.slice(0, f.lastIndexOf("/")))),
 		);
 		const CLASHES: Array<[string, string]> = [
 			["utils", "helpers"],
@@ -168,11 +185,11 @@ describe("архітектура", () => {
 			["types", "models"],
 		];
 		const both = CLASHES.filter(([a, b]) => dirs.has(a) && dirs.has(b)).map(
-			([a, b]) => `${a}/ і ${b}/`
+			([a, b]) => `${a}/ і ${b}/`,
 		);
 		expect(
 			both,
-			`дві теки з однією роллю — однотипні файли розійдуться між ними: ${both.join(", ")}`
+			`дві теки з однією роллю — однотипні файли розійдуться між ними: ${both.join(", ")}`,
 		).toEqual([]);
 	});
 });

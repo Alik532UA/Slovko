@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 
 /**
  * Інлайн-скрипти `app.html` мусять стояти НИЖЧЕ `%sveltekit.head%`
@@ -20,58 +20,64 @@ import { readFileSync } from 'node:fs';
  * двох скриптів вище `%sveltekit.head%` — перевірка мусить назвати саме його.
  */
 
-const HTML = readFileSync('src/app.html', 'utf8');
-const MARKER = '%sveltekit.head%';
+const HTML = readFileSync("src/app.html", "utf8");
+const MARKER = "%sveltekit.head%";
 
 /** Позиції інлайн-скриптів (без `src`) у порядку появи. */
 function inlineScriptPositions(): { at: number; head: string }[] {
 	const found: { at: number; head: string }[] = [];
 	for (const m of HTML.matchAll(/<script(\s[^>]*)?>/g)) {
-		const attrs = m[1] ?? '';
+		const attrs = m[1] ?? "";
 		if (/\bsrc\s*=/.test(attrs)) continue;
 		const body = HTML.slice(m.index + m[0].length, m.index + m[0].length + 60);
-		found.push({ at: m.index, head: body.trim().split('\n')[0].slice(0, 40) });
+		found.push({ at: m.index, head: body.trim().split("\n")[0].slice(0, 40) });
 	}
 	return found;
 }
 
-describe('CSP та інлайн-скрипти app.html', () => {
+describe("CSP та інлайн-скрипти app.html", () => {
 	const marker = HTML.indexOf(MARKER);
 	const scripts = inlineScriptPositions();
 
-	it('перевірка жива: маркер і скрипти на місці', () => {
+	it("перевірка жива: маркер і скрипти на місці", () => {
 		expect(marker, `у app.html немає ${MARKER}`).toBeGreaterThan(-1);
-		expect(scripts.length, 'жодного інлайн-скрипта — перевіряти нема що').toBeGreaterThan(0);
+		expect(
+			scripts.length,
+			"жодного інлайн-скрипта — перевіряти нема що",
+		).toBeGreaterThan(0);
 	});
 
-	it('кожен інлайн-скрипт стоїть нижче %sveltekit.head%', () => {
+	it("кожен інлайн-скрипт стоїть нижче %sveltekit.head%", () => {
 		const above = scripts.filter((s) => s.at < marker).map((s) => s.head);
 		expect(
 			above,
-			'скрипт вище мета-політики нею не покритий, і його хеш у svelte.config.js ' +
-				`декоративний (SECURITY-v8 § 6.3):\n  ${above.join('\n  ')}`
+			"скрипт вище мета-політики нею не покритий, і його хеш у svelte.config.js " +
+				`декоративний (SECURITY-v8 § 6.3):\n  ${above.join("\n  ")}`,
 		).toEqual([]);
 	});
 
-	it('хеші рахуються з файлу, а не вписані рядком у конфіг', () => {
-		const config = readFileSync('svelte.config.js', 'utf8');
+	it("хеші рахуються з файлу, а не вписані рядком у конфіг", () => {
+		const config = readFileSync("vite.config.ts", "utf8");
 		expect(
 			/inlineScriptHashes\(\)/.test(config),
-			'у script-src немає виклику, що читає app.html — вписаний рядком хеш ' +
-				'розійдеться зі скриптом при першій же правці'
+			"у script-src немає виклику, що читає app.html — вписаний рядком хеш " +
+				"розійдеться зі скриптом при першій же правці",
 		).toBe(true);
 
 		const literal = config.match(/["'`]sha256-[A-Za-z0-9+/=]+["'`]/g) ?? [];
-		expect(literal, 'хеш вписано літералом — він застаріє мовчки').toEqual([]);
+		expect(literal, "хеш вписано літералом — він застаріє мовчки").toEqual([]);
 	});
 
-	it('кількість інлайн-скриптів збігається з тією, на яку розрахований конфіг', () => {
-		const config = readFileSync('svelte.config.js', 'utf8');
+	it("кількість інлайн-скриптів збігається з тією, на яку розрахований конфіг", () => {
+		const config = readFileSync("vite.config.ts", "utf8");
 		const expected = Number(/hashes\.length\s*!==\s*(\d+)/.exec(config)?.[1]);
-		expect(expected, 'у svelte.config.js не знайдено очікуваної кількості скриптів').toBeGreaterThan(0);
+		expect(
+			expected,
+			"у vite.config.ts не знайдено очікуваної кількості скриптів",
+		).toBeGreaterThan(0);
 		expect(
 			scripts.length,
-			'конфіг кине помилку на збірці — онови перелік разом із app.html'
+			"конфіг кине помилку на збірці — онови перелік разом із app.html",
 		).toBe(expected);
 	});
 });

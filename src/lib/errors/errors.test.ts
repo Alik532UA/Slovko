@@ -60,7 +60,9 @@ describe("обробка помилок", () => {
 	});
 
 	it("немає throw рядком (§ анти-патерн HIGH)", () => {
-		const bad = sources.filter((f) => /throw\s+['"`]/.test(readFileSync(f, "utf8")));
+		const bad = sources.filter((f) =>
+			/throw\s+['"`]/.test(readFileSync(f, "utf8")),
+		);
 		expect(bad, `throw 'рядок': ${bad.join(", ")}`).toEqual([]);
 	});
 
@@ -84,21 +86,26 @@ describe("обробка помилок", () => {
 			.filter((e) => !dictionaryKeys.has(e.messageKey))
 			.map((e) => `${e.name} → ${e.messageKey}`);
 
-		expect(withoutKey, `ключа немає у словнику: ${withoutKey.join(", ")}`).toEqual(
-			[],
-		);
+		expect(
+			withoutKey,
+			`ключа немає у словнику: ${withoutKey.join(", ")}`,
+		).toEqual([]);
 	});
 
 	it("кожен ключ із відображення існує у словнику (§ 4.1)", () => {
 		const missing = [...new Set(ALL_MESSAGE_KEYS)].filter(
 			(k) => !dictionaryKeys.has(k),
 		);
-		expect(missing, `ключів немає у словнику: ${missing.join(", ")}`).toEqual([]);
+		expect(missing, `ключів немає у словнику: ${missing.join(", ")}`).toEqual(
+			[],
+		);
 	});
 
 	it("коди Firebase записані у справжній формі, а не «auth()/…»", () => {
 		const broken = ALL_ERROR_CODES.filter((c) => /\(\)/.test(c));
-		expect(broken, `код зі слідом автозаміни: ${broken.join(", ")}`).toEqual([]);
+		expect(broken, `код зі слідом автозаміни: ${broken.join(", ")}`).toEqual(
+			[],
+		);
 
 		// Літера після скісної риски обов'язкова: інакше під шаблон підпадає
 		// сам опис дефекту в коментарі («доти тут стояло `auth()/…`»), і
@@ -106,7 +113,9 @@ describe("обробка помилок", () => {
 		const inSources = sources
 			.filter((f) => /["'`]auth\(\)\/[a-z]/.test(readFileSync(f, "utf8")))
 			.map((f) => f.replace(`${ROOT.replace(/\\/g, "/")}/`, ""));
-		expect(inSources, `«auth()/» у джерелах: ${inSources.join(", ")}`).toEqual([]);
+		expect(inSources, `«auth()/» у джерелах: ${inSources.join(", ")}`).toEqual(
+			[],
+		);
 	});
 
 	it("сире повідомлення помилки не потрапляє в UI-стан (§ анти-патерн CRITICAL)", () => {
@@ -128,7 +137,9 @@ describe("обробка помилок", () => {
 					/(?:^|[^=!<>])=\s*[(\w][^;]*\.message\b/.test(line) &&
 					!/errorToMessageKey/.test(line)
 				) {
-					bad.push(`${file.replace(`${ROOT.replace(/\\/g, "/")}/`, "")}:${i + 1}`);
+					bad.push(
+						`${file.replace(`${ROOT.replace(/\\/g, "/")}/`, "")}:${i + 1}`,
+					);
 				}
 			}
 		}

@@ -49,12 +49,12 @@
  * до поточного розміру мінус один — скрипт мусить упасти й назвати обидва
  * числа.
  */
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 
-const BUILD = 'build';
-const ENTRY = join(BUILD, 'index.html');
+const BUILD = "build";
+const ENTRY = join(BUILD, "index.html");
 
 /** Стеля КОДУ в критичному шляху, КБ gzip. Було 228 (219 КБ); після лінивих модалок +layout — 186. */
 const LIMIT_CODE_KB = 204;
@@ -77,9 +77,13 @@ if (!existsSync(ENTRY)) {
 	process.exit(1);
 }
 
-const html = readFileSync(ENTRY, 'utf8');
+const html = readFileSync(ENTRY, "utf8");
 const preloaded = [
-	...new Set([...html.matchAll(/immutable\/(?:chunks|entry|nodes)\/[\w.-]+\.js/g)].map((m) => m[0]))
+	...new Set(
+		[...html.matchAll(/immutable\/(?:chunks|entry|nodes)\/[\w.-]+\.js/g)].map(
+			(m) => m[0],
+		),
+	),
 ];
 
 // Канарка: нуль файлів означає, що структура `build/` змінилася, а не що бандл
@@ -87,7 +91,7 @@ const preloaded = [
 // коли перестала працювати.
 if (preloaded.length === 0) {
 	console.error(
-		'index.html: жодного modulepreload — міряти нічого. Структура build/ змінилася?'
+		"index.html: жодного modulepreload — міряти нічого. Структура build/ змінилася?",
 	);
 	process.exit(1);
 }
@@ -97,29 +101,31 @@ let codeBytes = 0;
 let registryEntries = 0;
 const missing = [];
 for (const rel of preloaded) {
-	const file = join(BUILD, '_app', rel);
+	const file = join(BUILD, "_app", rel);
 	if (!existsSync(file)) {
 		missing.push(rel);
 		continue;
 	}
-	const source = readFileSync(file, 'utf8');
+	const source = readFileSync(file, "utf8");
 	totalBytes += gzipSync(Buffer.from(source)).length;
 	registryEntries += [...source.matchAll(REGISTRY_ENTRY)].length;
 	// Різниця, а не сума довжин: gzip не адитивний, тож ціна реєстру — це
 	// стільки, на скільки без нього худне вже стиснений файл.
-	codeBytes += gzipSync(Buffer.from(source.replace(REGISTRY_ENTRY, ''))).length;
+	codeBytes += gzipSync(Buffer.from(source.replace(REGISTRY_ENTRY, ""))).length;
 }
 
 // Передзавантажений файл, якого немає на диску, — це 404 у критичному шляху.
 if (missing.length > 0) {
-	console.error(`index.html просить файли, яких у build/ немає:\n  • ${missing.join('\n  • ')}`);
+	console.error(
+		`index.html просить файли, яких у build/ немає:\n  • ${missing.join("\n  • ")}`,
+	);
 	process.exit(1);
 }
 
 if (registryEntries === 0) {
 	console.error(
-		'у критичному шляху немає жодного запису реєстру контенту — форма запису ' +
-			'`import.meta.glob` змінилася, і ціна реєстру мовчки переїхала в число коду'
+		"у критичному шляху немає жодного запису реєстру контенту — форма запису " +
+			"`import.meta.glob` змінилася, і ціна реєстру мовчки переїхала в число коду",
 	);
 	process.exit(1);
 }
@@ -129,7 +135,7 @@ const dataKb = Math.round((totalBytes - codeBytes) / 1024);
 console.log(
 	`Критичний шлях: ${Math.round(totalBytes / 1024)} КБ gzip у ${preloaded.length} файлах — ` +
 		`код ${codeKb} (стеля ${LIMIT_CODE_KB}), реєстр адрес ${dataKb} ` +
-		`у ${registryEntries} записах (стеля ${LIMIT_DATA_KB}).`
+		`у ${registryEntries} записах (стеля ${LIMIT_DATA_KB}).`,
 );
 
 /**
@@ -149,18 +155,20 @@ const TOLERANCE_KB = 1;
 
 const over = [];
 if (codeKb > LIMIT_CODE_KB + TOLERANCE_KB) {
-	over.push(`код: ${codeKb} КБ проти ${LIMIT_CODE_KB} (допуск ${TOLERANCE_KB})`);
+	over.push(
+		`код: ${codeKb} КБ проти ${LIMIT_CODE_KB} (допуск ${TOLERANCE_KB})`,
+	);
 }
 if (dataKb > LIMIT_DATA_KB + TOLERANCE_KB) {
 	over.push(
 		`реєстр адрес: ${dataKb} КБ проти ${LIMIT_DATA_KB} (допуск ${TOLERANCE_KB}) — ` +
-			'це зростання від ДОДАНОГО КОНТЕНТУ, а не від доданого коду'
+			"це зростання від ДОДАНОГО КОНТЕНТУ, а не від доданого коду",
 	);
 }
 if (over.length > 0) {
 	console.error(
-		`Бюджет перевищено: ${over.join('; ')}. Стеля може лише знижуватися — ` +
-			'підіймати її замість того, щоб розібратися, означає скасувати сам бюджет.'
+		`Бюджет перевищено: ${over.join("; ")}. Стеля може лише знижуватися — ` +
+			"підіймати її замість того, щоб розібратися, означає скасувати сам бюджет.",
 	);
 
 	/**
@@ -179,9 +187,9 @@ if (over.length > 0) {
 	 * прогін на тому самому `push`, паралельно з деплоєм. Гейт, який після
 	 * винесення ніде не падає, не винесений, а вимкнений.
 	 */
-	if (process.env.BUDGET_SOFT === '1' || process.env.CI !== 'true') {
+	if (process.env.BUDGET_SOFT === "1" || process.env.CI !== "true") {
 		console.error(
-			'\n  ⚠️  не зупиняємо: тут бюджет лише звітує, жорстко його перевіряє прогін «Budgets».'
+			"\n  ⚠️  не зупиняємо: тут бюджет лише звітує, жорстко його перевіряє прогін «Budgets».",
 		);
 		process.exit(0);
 	}

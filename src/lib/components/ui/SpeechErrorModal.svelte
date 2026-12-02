@@ -1,6 +1,6 @@
 <script lang="ts">
 	import BaseModal from "./BaseModal.svelte";
-	import { speechModalStore } from "$lib/controllers/SpeechModalStore.svelte";
+	import { speechModalStore } from "#lib/controllers/SpeechModalStore.svelte.ts";
 	import { _ } from "svelte-i18n";
 
 	/**
@@ -18,20 +18,21 @@
 	 * дужки, лапки й амперсанд відкидаються, тобто нічого з цього значення не
 	 * може стати теґом чи атрибутом.
 	 */
-	const asPlainName = (value: string) => value.replace(/[^\p{L}\p{M}\s'’-]/gu, "");
+	const asPlainName = (value: string) =>
+		value.replace(/[^\p{L}\p{M}\s'’-]/gu, "");
 
 	let langName = $derived($_(`language.${speechModalStore.lang}`));
 </script>
 
 {#if speechModalStore.isOpen}
-	<BaseModal 
-		testid="speech-error-modal" 
+	<BaseModal
+		testid="speech-error-modal"
 		onclose={() => speechModalStore.close()}
 		maxWidth="500px"
 	>
 		<div class="content">
 			<h2>{$_("errors.speech.modalTitle")}</h2>
-			
+
 			<div class="description">
 				<p>
 					{$_("errors.speech.modalDesc1")}
@@ -108,7 +109,9 @@
 		font-weight: 600;
 		font-size: 1rem;
 		cursor: pointer;
-		transition: transform 0.2s, filter 0.2s;
+		transition:
+			transform 0.2s,
+			filter 0.2s;
 	}
 
 	.btn-primary:hover {

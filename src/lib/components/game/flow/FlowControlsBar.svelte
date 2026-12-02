@@ -12,7 +12,7 @@
 	import type {
 		FlowDirection,
 		FlowDurationMinutes,
-	} from "$lib/services/flow/flowPackSchema";
+	} from "#lib/services/flow/flowPackSchema.ts";
 
 	interface Props {
 		remainingSeconds: number;

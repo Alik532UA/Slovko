@@ -45,14 +45,18 @@
 	 * Підпис кнопки, до якої людина повернеться у звичайному браузері (останній крок
 	 * інструкції для месенджера), — зі словника, а не копією в тексті кроку.
 	 */
-	const button = $derived(pwaStore.isMobile ? $_("pwa.install") : $_("pwa.install_desktop"));
+	const button = $derived(
+		pwaStore.isMobile ? $_("pwa.install") : $_("pwa.install_desktop"),
+	);
 </script>
 
 <BaseModal {onclose} testid="install-guide-modal">
 	<div class="content" data-testid="install-guide-panel">
 		<div class="header">
 			<h3 data-testid="install-guide-title">{$_(guide.title)}</h3>
-			<p class="subtitle" data-testid="install-guide-subtitle-text">{$_(guide.note)}</p>
+			<p class="subtitle" data-testid="install-guide-subtitle-text">
+				{$_(guide.note)}
+			</p>
 		</div>
 
 		<!--
@@ -64,13 +68,16 @@
 			{#each guide.steps as step, i (step.text)}
 				{@const Icon = STEP_ICONS[step.icon]}
 				<li class="step" data-testid={`install-guide-item-${i + 1}`}>
-					<span class="step-num" aria-hidden="true" data-testid={`install-guide-num-badge-${i + 1}`}
-						>{i + 1}</span
+					<span
+						class="step-num"
+						aria-hidden="true"
+						data-testid={`install-guide-num-badge-${i + 1}`}>{i + 1}</span
 					>
 					<span
 						class="step-icon"
 						class:edge-icon={step.icon === "installEdge"}
-						data-testid={`install-guide-step-icon-${i + 1}`}><Icon size={24} /></span
+						data-testid={`install-guide-step-icon-${i + 1}`}
+						><Icon size={24} /></span
 					>
 					<p class="step-text" data-testid={`install-guide-step-text-${i + 1}`}>
 						{$_(step.text, { values: { button } })}
@@ -86,7 +93,11 @@
 			</div>
 		{/if}
 
-		<button class="confirm-btn primary-action-btn" onclick={onclose} data-testid="install-guide-ok-btn">
+		<button
+			class="confirm-btn primary-action-btn"
+			onclick={onclose}
+			data-testid="install-guide-ok-btn"
+		>
 			{$_("common.ok")}
 		</button>
 	</div>

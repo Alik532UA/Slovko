@@ -23,7 +23,7 @@
 	let { onclose, initialTab }: Props = $props();
 
 	type TabType = "leaderboard" | "stats";
-	
+
 	// Порядок вкладок: Спочатку Лідерборд, потім Статистика
 	const availableTabs: TabType[] = ["leaderboard", "stats"];
 
@@ -55,7 +55,9 @@
 	const activeDaysCount = $derived(progressStore.value.activeDaysCount || 0);
 	const accuracy = $derived(progressStore.getAccuracy());
 	const bestStreak = $derived(progressStore.value.bestStreak || 0);
-	const bestCorrectStreak = $derived(progressStore.value.bestCorrectStreak || 0);
+	const bestCorrectStreak = $derived(
+		progressStore.value.bestCorrectStreak || 0,
+	);
 	const correctToday = $derived(progressStore.todayActivity.totalCorrect || 0);
 	const dailyAverage = $derived(progressStore.getDailyAverage());
 	const levelStats = $derived(progressStore.value.levelStats || {});
@@ -80,9 +82,7 @@
 	<div class="modal-internal-wrapper" use:smoothHeight={{ duration: 300 }}>
 		<div class="modal-content-measure">
 			{#if authStore.isGuest && activeTab === "leaderboard"}
-				<GuestWarning
-					text={$_("profile.leaderboardGuestMessage")}
-				>
+				<GuestWarning text={$_("profile.leaderboardGuestMessage")}>
 					{#snippet icon()}
 						<Trophy size={28} />
 					{/snippet}

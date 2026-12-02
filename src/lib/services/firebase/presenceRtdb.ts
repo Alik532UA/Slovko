@@ -10,7 +10,7 @@ import {
 	serverTimestamp,
 	set,
 	startAt,
-	type Unsubscribe
+	type Unsubscribe,
 } from "firebase/database";
 import { getRtdb } from "./config";
 
@@ -75,14 +75,17 @@ export interface DiscoveryRecord {
  */
 export async function announceOnline(uid: string): Promise<void> {
 	const status = ref(getRtdb(), `/status/${uid}`);
-	await onDisconnect(status).set({ state: "offline", lastChanged: serverTimestamp() });
+	await onDisconnect(status).set({
+		state: "offline",
+		lastChanged: serverTimestamp(),
+	});
 	await set(status, { state: "online", lastChanged: serverTimestamp() });
 }
 
 /** Підписка на статус однієї людини. Повертає відписку. */
 export function watchStatus(
 	uid: string,
-	onStatus: (status: StatusRecord) => void
+	onStatus: (status: StatusRecord) => void,
 ): Unsubscribe {
 	return onValue(ref(getRtdb(), `/status/${uid}`), (snapshot) => {
 		const data = snapshot.val() as StatusRecord | null;
@@ -101,13 +104,13 @@ export function watchStatus(
  */
 export function watchInbox(
 	uid: string,
-	onSignal: (key: string, signal: SignalRecord) => void
+	onSignal: (key: string, signal: SignalRecord) => void,
 ): Unsubscribe {
 	const inbox = query(
 		ref(getRtdb(), `/signals/${uid}`),
 		orderByChild("timestamp"),
 		startAt(Date.now() - SIGNAL_LOOKBACK_MS),
-		limitToLast(SIGNAL_WINDOW)
+		limitToLast(SIGNAL_WINDOW),
 	);
 	return onChildAdded(inbox, (snapshot) => {
 		const signal = snapshot.val() as SignalRecord | null;
@@ -132,21 +135,25 @@ export function dropSignal(myUid: string, slot: string): Promise<void> {
 export function sendSignal(
 	targetUid: string,
 	fromUid: string,
-	payload: { type: SignalRecord["type"]; fromName: string; fromPhoto: string | null }
+	payload: {
+		type: SignalRecord["type"];
+		fromName: string;
+		fromPhoto: string | null;
+	},
 ): Promise<void> {
 	return set(ref(getRtdb(), `/signals/${targetUid}/${fromUid}`), {
 		type: payload.type,
 		fromUid,
 		fromName: payload.fromName,
 		fromPhoto: payload.fromPhoto,
-		timestamp: serverTimestamp()
+		timestamp: serverTimestamp(),
 	});
 }
 
 /** Показатися в режимі знайомств. Запис гасне сам разом із вкладкою. */
 export async function enterDiscovery(
 	uid: string,
-	profile: { displayName: string; photoURL: string | null }
+	profile: { displayName: string; photoURL: string | null },
 ): Promise<void> {
 	const entry = ref(getRtdb(), `/discovery/${uid}`);
 	await onDisconnect(entry).remove();
@@ -168,12 +175,12 @@ export async function leaveDiscovery(uid: string): Promise<void> {
  */
 export function watchDiscovery(
 	myUid: string | null,
-	onList: (users: DiscoveryRecord[]) => void
+	onList: (users: DiscoveryRecord[]) => void,
 ): Unsubscribe {
 	const list = query(
 		ref(getRtdb(), "discovery"),
 		orderByChild("timestamp"),
-		limitToLast(DISCOVERY_WINDOW)
+		limitToLast(DISCOVERY_WINDOW),
 	);
 	return onValue(list, (snapshot) => {
 		const users: DiscoveryRecord[] = [];
@@ -184,7 +191,7 @@ export function watchDiscovery(
 				uid: child.key as string,
 				displayName: value.displayName,
 				photoURL: value.photoURL,
-				timestamp: value.timestamp
+				timestamp: value.timestamp,
 			});
 		});
 		// Найновіші першими: `limitToLast` віддає хвіст у прямому порядку.

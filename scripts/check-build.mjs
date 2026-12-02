@@ -628,7 +628,12 @@ function robotsRuleMatches(rule, path) {
 /** Чи забороняє група обхід адреси: перемагає довше правило, за рівної довжини — `Allow`. */
 function robotsGroupBlocks(group, path) {
 	const longest = (rules) =>
-		Math.max(-1, ...rules.filter((rule) => robotsRuleMatches(rule, path)).map((rule) => rule.length));
+		Math.max(
+			-1,
+			...rules
+				.filter((rule) => robotsRuleMatches(rule, path))
+				.map((rule) => rule.length),
+		);
 	return longest(group.disallow) > longest(group.allow);
 }
 

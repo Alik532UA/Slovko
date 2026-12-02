@@ -1,8 +1,8 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
 	import { AlertTriangle, Check, Copy, RotateCcw } from "lucide-svelte";
-	import { settingsStore } from "$lib/controllers/SettingsStore.svelte";
-	import { versionStore } from "$lib/controllers/VersionStore.svelte";
+	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
+	import { versionStore } from "#lib/controllers/VersionStore.svelte.ts";
 	import { logService } from "../../services/logService.svelte";
 	import type { Snippet } from "svelte";
 
@@ -55,7 +55,11 @@
 			reportFallback = null;
 			setTimeout(() => (reportCopied = false), 2000);
 		} catch (clipboardError) {
-			logService.warn("game", "Clipboard unavailable for error report:", clipboardError);
+			logService.warn(
+				"game",
+				"Clipboard unavailable for error report:",
+				clipboardError,
+			);
 			reportFallback = text;
 		}
 	}
@@ -81,7 +85,8 @@
 				{/if}
 
 				<p class="error-msg" class:compact-msg={compact}>
-					{(error as { message?: string })?.message || $_("errors.page.unexpected")}
+					{(error as { message?: string })?.message ||
+						$_("errors.page.unexpected")}
 				</p>
 
 				<div class="actions" class:compact-actions={compact}>
@@ -105,8 +110,11 @@
 
 				{#if reportFallback}
 					<p class="copy-failed">{$_("startup.copyFailed")}</p>
-					<textarea class="copy-fallback" data-testid="error-boundary-report-text" readonly rows="6"
-						>{reportFallback}</textarea
+					<textarea
+						class="copy-fallback"
+						data-testid="error-boundary-report-text"
+						readonly
+						rows="6">{reportFallback}</textarea
 					>
 				{/if}
 			</div>

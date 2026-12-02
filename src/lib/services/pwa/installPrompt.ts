@@ -53,7 +53,9 @@ export async function promptInstall(): Promise<InstallOutcome> {
 		logService.info("ui", "PWA: install prompt answered", { outcome });
 		return outcome;
 	} catch (error) {
-		logService.warn("ui", "PWA: install prompt failed", { reason: String(error) });
+		logService.warn("ui", "PWA: install prompt failed", {
+			reason: String(error),
+		});
 		return "unavailable";
 	}
 }

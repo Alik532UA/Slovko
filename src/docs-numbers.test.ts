@@ -29,7 +29,11 @@ const gate = readFileSync(join(ROOT, "scripts/check-rules.mjs"), "utf-8");
  * Рахуються самі випадки, а не рядки з «allowed»: коментарі в тому файлі
  * ці слова теж містять.
  */
-const cases = [...gate.matchAll(/^\s*\{\s*name:\s*['"][^'"]+['"],\s*allowed:\s*(true|false)/gm)];
+const cases = [
+	...gate.matchAll(
+		/^\s*\{\s*name:\s*['"][^'"]+['"],\s*allowed:\s*(true|false)/gm,
+	),
+];
 const allowed = cases.filter((m) => m[1] === "true").length;
 const denied = cases.filter((m) => m[1] === "false").length;
 const total = cases.length;
@@ -66,7 +70,9 @@ describe("числа в документації (AI-AGENT-PITFALLS-v8 § 5.5)",
 			for (const m of text.matchAll(/(\d+)\s+випадк\w*/g)) {
 				claims.push({ what: m[0], said: Number(m[1]), real: total });
 			}
-			for (const m of text.matchAll(/(\d+)\s+перевір\w*(?::| правил| доступу| над емулятором)/g)) {
+			for (const m of text.matchAll(
+				/(\d+)\s+перевір\w*(?::| правил| доступу| над емулятором)/g,
+			)) {
 				claims.push({ what: m[0], said: Number(m[1]), real: total });
 			}
 			for (const m of text.matchAll(/(\d+)\s+дозволено/g)) {
@@ -118,7 +124,12 @@ describe("числа в документації (AI-AGENT-PITFALLS-v8 § 5.5)",
  * Зворотний експеримент: змінити будь-яку константу нижче, не чіпаючи
  * документів, — перевірка мусить назвати саме її.
  */
-const CEILINGS: { what: string; from: string; pattern: RegExp; inDoc: RegExp }[] = [
+const CEILINGS: {
+	what: string;
+	from: string;
+	pattern: RegExp;
+	inDoc: RegExp;
+}[] = [
 	{
 		what: "бюджет КОДУ в критичному шляху",
 		from: "scripts/check-bundle.mjs",
@@ -165,22 +176,30 @@ const CEILING_DOCS = ["PROJECT-CONTEXT.md", ".github/workflows/deploy.yml"];
 describe("стелі гейтів у документації", () => {
 	const real = new Map<string, number>();
 	for (const c of CEILINGS) {
-		real.set(c.what, Number(c.pattern.exec(readFileSync(join(ROOT, c.from), "utf-8"))?.[1]));
+		real.set(
+			c.what,
+			Number(c.pattern.exec(readFileSync(join(ROOT, c.from), "utf-8"))?.[1]),
+		);
 	}
 
 	it("перевірка жива: кожну стелю прочитано з її гейта", () => {
-		const unread = CEILINGS.filter((c) => !Number.isFinite(real.get(c.what))).map(
-			(c) => `${c.what} — форма запису в ${c.from} змінилася`,
-		);
+		const unread = CEILINGS.filter(
+			(c) => !Number.isFinite(real.get(c.what)),
+		).map((c) => `${c.what} — форма запису в ${c.from} змінилася`);
 		expect(unread, unread.join("\n")).toEqual([]);
 	});
 
 	it("перевірка жива: кожну стелю справді згадано хоч в одному документі", () => {
 		// Без цього переписаний рядок таблиці зробив би гейт мовчазно зеленим:
 		// нема збігу — нема й розбіжності.
-		const text = CEILING_DOCS.map((d) => readFileSync(join(ROOT, d), "utf-8")).join("\n");
-		const missing = CEILINGS.filter((c) => ![...text.matchAll(c.inDoc)].length).map(
-			(c) => `${c.what} — жоден документ не називає це число, і перевіряти нічого`,
+		const text = CEILING_DOCS.map((d) =>
+			readFileSync(join(ROOT, d), "utf-8"),
+		).join("\n");
+		const missing = CEILINGS.filter(
+			(c) => ![...text.matchAll(c.inDoc)].length,
+		).map(
+			(c) =>
+				`${c.what} — жоден документ не називає це число, і перевіряти нічого`,
 		);
 		expect(missing, missing.join("\n")).toEqual([]);
 	});
@@ -193,11 +212,16 @@ describe("стелі гейтів у документації", () => {
 				for (const m of text.matchAll(c.inDoc)) {
 					const said = Number(m[1]);
 					if (said !== real.get(c.what)) {
-						wrong.push(`«${m[0].trim()}» — ${c.what}: у ${c.from} стоїть ${real.get(c.what)}`);
+						wrong.push(
+							`«${m[0].trim()}» — ${c.what}: у ${c.from} стоїть ${real.get(c.what)}`,
+						);
 					}
 				}
 			}
-			expect(wrong, `стеля в документі розійшлася з гейтом:\n${wrong.join("\n")}`).toEqual([]);
+			expect(
+				wrong,
+				`стеля в документі розійшлася з гейтом:\n${wrong.join("\n")}`,
+			).toEqual([]);
 		});
 	}
 });

@@ -140,36 +140,38 @@ smoke-тести можна писати проти живого сайту бе
 # Приклади правильного коду (Svelte 5 Runes)
 
 ## 1. Стейт Контролер (`.svelte.ts`)
+
 ```typescript
 export class CounterController {
-  count = $state(0);
-  
-  increment() {
-    this.count += 1;
-  }
+	count = $state(0);
+
+	increment() {
+		this.count += 1;
+	}
 }
 export const counter = new CounterController();
 ```
 
 ## 2. Svelte Компонент (`.svelte`)
+
 ```svelte
 <script lang="ts">
-  import { counter } from './counter.svelte.ts';
-  import { Settings } from 'lucide-svelte';
-  import { logService } from '$lib/services/logService';
+	import { counter } from "./counter.svelte.ts";
+	import { Settings } from "lucide-svelte";
+	import { logService } from "#lib/services/logService";
 
-  // Props в Svelte 5
-  let { title }: { title: string } = $props();
+	// Props в Svelte 5
+	let { title }: { title: string } = $props();
 
-  function handleClick() {
-    counter.increment();
-    logService.info('Counter clicked');
-  }
+	function handleClick() {
+		counter.increment();
+		logService.info("Counter clicked");
+	}
 </script>
 
 <button onclick={handleClick}>
-  <Settings size={16} />
-  {title}: {counter.count}
+	<Settings size={16} />
+	{title}: {counter.count}
 </button>
 ```
 
@@ -203,16 +205,16 @@ Firebase лежить у бандлі, тож адресу бази знає к�
 
 # Локальні пастки
 
-| Пастка | Що саме |
-|---|---|
-| `base` тут **завжди** `/Slovko` | `svelte.config.js` не робить винятку для dev (на відміну від MindStep). Тобто `npm run dev` віддає застосунок за `/Slovko/`, а не за коренем |
-| Шляхи в e2e — **релятивні** | `baseURL` у `playwright.config.ts` містить `base`, тож `page.goto('')` і `page.goto('?modal=levels')`. Провідний слеш відкидає базовий шлях цілком, і тест піде на адресу, якої немає |
-| Порт dev-сервера — **5197** | конфігурація `slovko-dev` у `.claude/launch.json` кореневої теки `GitHub`. Playwright бере власний **5273** зі `--strictPort` |
-| e2e-крок у CI потребує змінних Firebase | `config.ts` викликає `getDatabase(app)` **на імпорті**, і без `databaseURL` це виняток. Коли блок `env:` стояв лише під `Build`, dev-сервер під Playwright віддавав `500` на всіх дев'яти станах, а падіння виглядало як зламаний `data-testid`. Не прибирай `env:` з кроку `E2E` |
-| Фасад сховища є, і він обов'язковий | `src/lib/services/storage/storageProvider.ts`. Прямий `localStorage`/`sessionStorage` валить lint (`no-restricted-globals` + `no-restricted-properties`). Два винятки в коді — читання легасі-ключа без префікса, обидва з `eslint-disable` і причиною |
-| Інлайн-скрипти в `app.html` — **нижче** `%sveltekit.head%` | вище мета-політика їх не покриває, і хеші зі `svelte.config.js` стають декоративними. Тримає інваріант `src/csp-inline-scripts.test.ts` |
-| `<title>` і `description` — **власність `app.html`** | вони лежать там статично, бо головна йде з `ssr = false` і зі `svelte:head` у пререндер не потрапляє нічого. `<svelte:head>` ДОПИСУЄ, а не заміщує, тож другий `<title>` зі сторінки не замінює перший, а стає мертвою розміткою: діє той, що вище за `%sveltekit.head%`. Для прихованих маршрутів статичний знімає `hooks.server.ts` — там же, де знімається `canonical`. Двох власників одного мета-тега ловить `npm run check:build` |
-| Хук перед комітом піднімає версію | у коміт самі додаються `package.json`, `package-lock.json` і `static/app-version.json` — це `scripts/bump-version.js`, а не сміття |
+| Пастка                                                     | Що саме                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base` тут **завжди** `/Slovko`                            | `svelte.config.js` не робить винятку для dev (на відміну від MindStep). Тобто `npm run dev` віддає застосунок за `/Slovko/`, а не за коренем                                                                                                                                                                                                                                                                                            |
+| Шляхи в e2e — **релятивні**                                | `baseURL` у `playwright.config.ts` містить `base`, тож `page.goto('')` і `page.goto('?modal=levels')`. Провідний слеш відкидає базовий шлях цілком, і тест піде на адресу, якої немає                                                                                                                                                                                                                                                   |
+| Порт dev-сервера — **5197**                                | конфігурація `slovko-dev` у `.claude/launch.json` кореневої теки `GitHub`. Playwright бере власний **5273** зі `--strictPort`                                                                                                                                                                                                                                                                                                           |
+| e2e-крок у CI потребує змінних Firebase                    | `config.ts` викликає `getDatabase(app)` **на імпорті**, і без `databaseURL` це виняток. Коли блок `env:` стояв лише під `Build`, dev-сервер під Playwright віддавав `500` на всіх дев'яти станах, а падіння виглядало як зламаний `data-testid`. Не прибирай `env:` з кроку `E2E`                                                                                                                                                       |
+| Фасад сховища є, і він обов'язковий                        | `src/lib/services/storage/storageProvider.ts`. Прямий `localStorage`/`sessionStorage` валить lint (`no-restricted-globals` + `no-restricted-properties`). Два винятки в коді — читання легасі-ключа без префікса, обидва з `eslint-disable` і причиною                                                                                                                                                                                  |
+| Інлайн-скрипти в `app.html` — **нижче** `%sveltekit.head%` | вище мета-політика їх не покриває, і хеші зі `svelte.config.js` стають декоративними. Тримає інваріант `src/csp-inline-scripts.test.ts`                                                                                                                                                                                                                                                                                                 |
+| `<title>` і `description` — **власність `app.html`**       | вони лежать там статично, бо головна йде з `ssr = false` і зі `svelte:head` у пререндер не потрапляє нічого. `<svelte:head>` ДОПИСУЄ, а не заміщує, тож другий `<title>` зі сторінки не замінює перший, а стає мертвою розміткою: діє той, що вище за `%sveltekit.head%`. Для прихованих маршрутів статичний знімає `hooks.server.ts` — там же, де знімається `canonical`. Двох власників одного мета-тега ловить `npm run check:build` |
+| Хук перед комітом піднімає версію                          | у коміт самі додаються `package.json`, `package-lock.json` і `static/app-version.json` — це `scripts/bump-version.js`, а не сміття                                                                                                                                                                                                                                                                                                      |
 
 # Команди перевірки
 

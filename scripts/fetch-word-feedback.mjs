@@ -9,25 +9,41 @@
  *
  * Без зовнішніх npm-залежностей — використовує стандартні модулі Node.js та REST API.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import {
+	existsSync,
+	readdirSync,
+	readFileSync,
+	writeFileSync,
+	mkdirSync,
+} from "node:fs";
 import { resolve, dirname } from "node:path";
 import { createSign } from "node:crypto";
 
-const REGISTRY_PATH = resolve(".private/notes/feedback/word_error/registry.json");
-const OUTPUT_MD_PATH = resolve(".private/notes/feedback/word_error/pending_review.md");
+const REGISTRY_PATH = resolve(
+	".private/notes/feedback/word_error/registry.json",
+);
+const OUTPUT_MD_PATH = resolve(
+	".private/notes/feedback/word_error/pending_review.md",
+);
 const PRIVATE_DIR = resolve(".private");
 
 // 1. Пошук ключа сервісного акаунта
 function findKeyFile() {
-	if (process.env.GOOGLE_APPLICATION_CREDENTIALS && existsSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)) {
+	if (
+		process.env.GOOGLE_APPLICATION_CREDENTIALS &&
+		existsSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)
+	) {
 		return process.env.GOOGLE_APPLICATION_CREDENTIALS;
 	}
 
 	if (existsSync(PRIVATE_DIR)) {
 		const files = readdirSync(PRIVATE_DIR);
-		const match = files.find((f) => f.includes("firebase-adminsdk") && f.endsWith(".json"));
+		const match = files.find(
+			(f) => f.includes("firebase-adminsdk") && f.endsWith(".json"),
+		);
 		if (match) return resolve(PRIVATE_DIR, match);
-		if (files.includes("serviceAccountKey.json")) return resolve(PRIVATE_DIR, "serviceAccountKey.json");
+		if (files.includes("serviceAccountKey.json"))
+			return resolve(PRIVATE_DIR, "serviceAccountKey.json");
 	}
 
 	return null;
@@ -35,8 +51,12 @@ function findKeyFile() {
 
 const keyPath = findKeyFile();
 if (!keyPath) {
-	console.error("\x1b[31m[Помилка] Не знайдено ключ сервісного акаунта Firebase.\x1b[0m");
-	console.error("Покладіть json-ключ у .private/ (наприклад .private/serviceAccountKey.json)");
+	console.error(
+		"\x1b[31m[Помилка] Не знайдено ключ сервісного акаунта Firebase.\x1b[0m",
+	);
+	console.error(
+		"Покладіть json-ключ у .private/ (наприклад .private/serviceAccountKey.json)",
+	);
 	process.exit(1);
 }
 
@@ -44,7 +64,11 @@ const key = JSON.parse(readFileSync(keyPath, "utf8"));
 const PROJECT_ID = key.project_id || "slovko-alik532";
 
 const base64url = (s) =>
-	Buffer.from(s).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+	Buffer.from(s)
+		.toString("base64")
+		.replace(/\+/g, "-")
+		.replace(/\//g, "_")
+		.replace(/=+$/, "");
 
 // 2. Отримання OAuth2 токена доступу
 async function getAccessToken() {
@@ -75,7 +99,9 @@ async function getAccessToken() {
 
 	const body = await res.json();
 	if (!res.ok) {
-		throw new Error(`Помилка аутентифікації OAuth: ${res.status} ${JSON.stringify(body)}`);
+		throw new Error(
+			`Помилка аутентифікації OAuth: ${res.status} ${JSON.stringify(body)}`,
+		);
 	}
 	return body.access_token;
 }
@@ -106,7 +132,12 @@ function decodeValue(val) {
 
 function decodeDoc(doc) {
 	const id = doc.name.split("/").pop();
-	const data = { id, _fullPath: doc.name, createTime: doc.createTime, updateTime: doc.updateTime };
+	const data = {
+		id,
+		_fullPath: doc.name,
+		createTime: doc.createTime,
+		updateTime: doc.updateTime,
+	};
 	if (doc.fields) {
 		for (const [k, v] of Object.entries(doc.fields)) {
 			data[k] = decodeValue(v);
@@ -134,7 +165,9 @@ async function fetchCollection(token, collectionPath) {
 		if (res.status === 404) return [];
 		const data = await res.json();
 		if (!res.ok) {
-			throw new Error(`Firestore API error [${collectionPath}]: ${res.status} ${JSON.stringify(data)}`);
+			throw new Error(
+				`Firestore API error [${collectionPath}]: ${res.status} ${JSON.stringify(data)}`,
+			);
 		}
 
 		if (data.documents) {
@@ -207,8 +240,10 @@ total_items: ${items.length}
 	const body = items
 		.map((item, index) => {
 			const lang = item.context?.language || {};
-			const level = item.context?.currentLevel || item.context?.level || "не вказано";
-			const topic = item.context?.currentTopic || item.context?.topic || "не вказано";
+			const level =
+				item.context?.currentLevel || item.context?.level || "не вказано";
+			const topic =
+				item.context?.currentTopic || item.context?.topic || "не вказано";
 			const mode = item.context?.mode || "topics";
 			const ts = item.timestamp || item.createTime || "";
 
@@ -250,7 +285,9 @@ async function main() {
 			}
 		}
 		saveRegistry(registry);
-		console.log(`\x1b[32mПозначено ${count} тікетів як resolved у реєстрі.\x1b[0m`);
+		console.log(
+			`\x1b[32mПозначено ${count} тікетів як resolved у реєстрі.\x1b[0m`,
+		);
 		return;
 	}
 
@@ -281,7 +318,9 @@ async function main() {
 		return;
 	}
 
-	console.log(`\x1b[36m[Feedback] Отримання токена для проєкту ${PROJECT_ID}...\x1b[0m`);
+	console.log(
+		`\x1b[36m[Feedback] Отримання токена для проєкту ${PROJECT_ID}...\x1b[0m`,
+	);
 	const token = await getAccessToken();
 
 	console.log("[Feedback] Завантаження документів із Firestore...");
@@ -310,7 +349,10 @@ async function main() {
 	for (const doc of allDocs) {
 		const id = doc.id;
 		const wordKey = doc.wordKey || "";
-		const isCustom = wordKey.startsWith("custom:") || wordKey.includes("custom-") || doc.context?.mode === "playlists";
+		const isCustom =
+			wordKey.startsWith("custom:") ||
+			wordKey.includes("custom-") ||
+			doc.context?.mode === "playlists";
 
 		if (!registry[id]) {
 			if (isCustom) {
@@ -319,7 +361,8 @@ async function main() {
 					id,
 					wordKey,
 					status: "ignored",
-					reason: "Користувацький плейліст (власне слово користувача, не базовий словник)",
+					reason:
+						"Користувацький плейліст (власне слово користувача, не базовий словник)",
 					timestamp: doc.timestamp || doc.createTime,
 					processedAt: new Date().toISOString(),
 				};
@@ -344,7 +387,12 @@ async function main() {
 		}
 
 		// Якщо користувач попросив синхронізувати статус із базою
-		if (syncRemote && registry[id]?.status && registry[id].status !== "new" && doc.status !== registry[id].status) {
+		if (
+			syncRemote &&
+			registry[id]?.status &&
+			registry[id].status !== "new" &&
+			doc.status !== registry[id].status
+		) {
 			try {
 				await updateRemoteStatus(token, doc._fullPath, registry[id].status);
 				console.log(`  [Remote Sync] Оновлено ${id} -> ${registry[id].status}`);
@@ -359,17 +407,23 @@ async function main() {
 	console.log("\n\x1b[32m[Підсумок]:\x1b[0m");
 	console.log(`  - Усього завантажено: ${allDocs.length}`);
 	console.log(`  - Раніше опрацьовано (пропущено): ${alreadyProcessedCount}`);
-	console.log(`  - Автоматично проігноровано (кастомні плейлісти): ${autoIgnoredCount}`);
+	console.log(
+		`  - Автоматично проігноровано (кастомні плейлісти): ${autoIgnoredCount}`,
+	);
 	console.log(`  - Нових для перевірки (pending): ${newPendingCount}`);
 	console.log(`  - Усього очікують рев'ю зараз: ${pendingDocs.length}`);
 
 	if (pendingDocs.length > 0) {
 		const mdContent = formatReportForAI(pendingDocs);
 		writeFileSync(OUTPUT_MD_PATH, mdContent, "utf8");
-		console.log(`\n\x1b[33m[Готово] Звіт для AI збережено у:\x1b[0m\n  ${OUTPUT_MD_PATH}`);
+		console.log(
+			`\n\x1b[33m[Готово] Звіт для AI збережено у:\x1b[0m\n  ${OUTPUT_MD_PATH}`,
+		);
 		console.log("\nВи можете передати цей файл на аналіз моделі!");
 	} else {
-		console.log("\n\x1b[32mНемає нових відгуків, які потребують перевірки!\x1b[0m");
+		console.log(
+			"\n\x1b[32mНемає нових відгуків, які потребують перевірки!\x1b[0m",
+		);
 	}
 }
 

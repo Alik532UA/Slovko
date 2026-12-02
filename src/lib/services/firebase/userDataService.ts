@@ -105,13 +105,20 @@ export async function fetchHistoryPage(
 	uid: string,
 ): Promise<Array<{ id: string; data: DocumentData }>> {
 	const snapshot = await getDocs(
-		query(collection(usersCollection(), uid, "history"), orderBy("__name__", "desc"), limit(HISTORY_PAGE)),
+		query(
+			collection(usersCollection(), uid, "history"),
+			orderBy("__name__", "desc"),
+			limit(HISTORY_PAGE),
+		),
 	);
 	return snapshot.docs.map((entry) => ({ id: entry.id, data: entry.data() }));
 }
 
 /** Активність за один день. */
-export async function fetchHistoryDay(uid: string, date: string): Promise<DocumentData | null> {
+export async function fetchHistoryDay(
+	uid: string,
+	date: string,
+): Promise<DocumentData | null> {
 	const snapshot = await getDoc(doc(usersCollection(), uid, "history", date));
 	return snapshot.exists() ? snapshot.data() : null;
 }
@@ -122,5 +129,7 @@ export async function saveHistoryDay(
 	date: string,
 	data: DocumentData,
 ): Promise<void> {
-	await setDoc(doc(usersCollection(), uid, "history", date), data, { merge: true });
+	await setDoc(doc(usersCollection(), uid, "history", date), data, {
+		merge: true,
+	});
 }

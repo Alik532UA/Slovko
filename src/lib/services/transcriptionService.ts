@@ -4,7 +4,7 @@
  * Сервіс-фасад для генерації транскрипції.
  */
 
-import type { Language } from "$lib/types/index";
+import type { Language } from "#lib/types/index.ts";
 import { generateUkIPA, transliterateUkToLatin } from "./transcription/uk";
 import { generateCrhIPA } from "./transcription/crh";
 import { generateNlIPA } from "./transcription/nl";
@@ -18,14 +18,14 @@ import { convertIPAToTarget } from "./phoneticsService";
  * Використовується як fallback, якщо IPA не знайдено.
  */
 export function generateTranscription(
-        text: string,
-        sourceLang: Language,
-        targetLang: Language,
+	text: string,
+	sourceLang: Language,
+	targetLang: Language,
 ): string | undefined {
-        if (sourceLang === "uk" && isLatin(targetLang)) {
-                return transliterateUkToLatin(text);
-        }
-        return undefined;
+	if (sourceLang === "uk" && isLatin(targetLang)) {
+		return transliterateUkToLatin(text);
+	}
+	return undefined;
 }
 
 /**
@@ -34,34 +34,38 @@ export function generateTranscription(
  * Крок 2: IPA -> Символи мови інтерфейсу
  */
 export function generateRulesIPA(
-        text: string,
-        lang: Language,
-        uiLang: Language = "uk",
+	text: string,
+	lang: Language,
+	uiLang: Language = "uk",
 ): string | undefined {
-        try {
-                // Виключення: Англійська завжди показує свою транскрипцію (зберігається в JSON)
-                if (lang === "en") return undefined;
+	try {
+		// Виключення: Англійська завжди показує свою транскрипцію (зберігається в JSON)
+		if (lang === "en") return undefined;
 
-                let ipa: string | undefined;
+		let ipa: string | undefined;
 
-                // Крок 1: Генеруємо універсальний IPA
-                if (lang === "crh") ipa = generateCrhIPA(text);
-                else if (lang === "nl") ipa = generateNlIPA(text);
-                else if (lang === "uk") ipa = generateUkIPA(text);
-                else if (lang === "de") ipa = generateDeIPA(text);
-                else if (lang === "el") ipa = generateElIPA(text);
-                else if (lang === "pl") ipa = generatePlIPA(text);
+		// Крок 1: Генеруємо універсальний IPA
+		if (lang === "crh") ipa = generateCrhIPA(text);
+		else if (lang === "nl") ipa = generateNlIPA(text);
+		else if (lang === "uk") ipa = generateUkIPA(text);
+		else if (lang === "de") ipa = generateDeIPA(text);
+		else if (lang === "el") ipa = generateElIPA(text);
+		else if (lang === "pl") ipa = generatePlIPA(text);
 
-                if (!ipa) return undefined;
+		if (!ipa) return undefined;
 
-                // Крок 2: Мапимо IPA на символи мови інтерфейсу (Народна транскрипція)
-                return convertIPAToTarget(ipa, uiLang);
-        } catch (e) {
-                logService.warn("debug", `IPA Generation failed for ${lang} (UI: ${uiLang}):`, e);
-                return undefined;
-        }
+		// Крок 2: Мапимо IPA на символи мови інтерфейсу (Народна транскрипція)
+		return convertIPAToTarget(ipa, uiLang);
+	} catch (e) {
+		logService.warn(
+			"debug",
+			`IPA Generation failed for ${lang} (UI: ${uiLang}):`,
+			e,
+		);
+		return undefined;
+	}
 }
 
 function isLatin(lang: Language): boolean {
-        return ["en", "nl", "de", "crh", "pl"].includes(lang);
+	return ["en", "nl", "de", "crh", "pl"].includes(lang);
 }
