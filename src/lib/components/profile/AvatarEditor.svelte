@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { User, Check, X } from "lucide-svelte";
+	import { User, Check, X } from "@lucide/svelte";
 	import {
 		Cat,
 		Dog,
@@ -15,7 +15,7 @@
 		Heart,
 		Zap,
 		Target,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import { logService } from "../../services/logService.svelte";
 	import { THEME_COLORS } from "../../config/colors";
 	import { untrack } from "svelte";

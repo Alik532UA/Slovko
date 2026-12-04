@@ -1,7 +1,7 @@
 <!-- src/lib/components/auth/AuthForm.svelte -->
 <script lang="ts">
 	import PasswordInput from "#lib/components/ui/PasswordInput.svelte";
-	import { AlertTriangle, Info, Mail } from "lucide-svelte";
+	import { AlertTriangle, Info, Mail } from "@lucide/svelte";
 	import { _ } from "svelte-i18n";
 
 	interface Props {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { Edit2, Check, X } from "lucide-svelte";
+	import { Edit2, Check, X } from "@lucide/svelte";
 	import { authStore } from "../../controllers/AuthStore.svelte";
 	import { friendsStore } from "../../controllers/FriendsStore.svelte";
 	import { logService } from "../../services/logService.svelte";

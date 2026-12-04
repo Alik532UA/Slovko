@@ -121,7 +121,7 @@ function hasExpression(body: string): boolean {
 
 const RENDERS_SNIPPET = /\{@render\b/;
 
-/** Значок: компонент `lucide-svelte`, вбудований `<svg>` або зображення. */
+/** Значок: компонент `@lucide/svelte`, вбудований `<svg>` або зображення. */
 const HAS_ICON = /<[A-Z][\w.]*[\s/>]|<svg\b|<img\b/;
 
 /** Доступне ім'я, задане атрибутом самої кнопки. */

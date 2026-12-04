@@ -8,7 +8,7 @@
 	 * (BETA-CHECKLIST-v8 § 6.2). Тому при відмові звіт з'являється текстом у
 	 * полі поруч.
 	 */
-	import { ClipboardCopy, RotateCcw } from "lucide-svelte";
+	import { ClipboardCopy, RotateCcw } from "@lucide/svelte";
 	import { betaChecklistStore } from "#lib/controllers/BetaChecklistStore.svelte.ts";
 	import { logService } from "#lib/services/logService.svelte.ts";
 

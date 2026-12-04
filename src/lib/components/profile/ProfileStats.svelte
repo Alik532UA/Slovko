@@ -10,7 +10,7 @@
 		CheckCircle,
 		TrendingUp,
 		Percent,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import { speakText } from "#lib/services/speechService.ts";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
 	import type { LevelStats } from "#lib/data/schemas.ts";

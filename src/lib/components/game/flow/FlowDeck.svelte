@@ -2,7 +2,7 @@
 	import { untrack } from "svelte";
 	import { _ } from "svelte-i18n";
 	import { fade } from "svelte/transition";
-	import { Info } from "lucide-svelte";
+	import { Info } from "@lucide/svelte";
 	import { flowSessionStore } from "#lib/controllers/FlowSessionStore.svelte.ts";
 	import { navigationState } from "#lib/controllers/NavigationState.svelte.ts";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";

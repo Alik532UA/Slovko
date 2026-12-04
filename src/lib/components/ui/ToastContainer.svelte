@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { notificationStore } from "#lib/controllers/NotificationStore.svelte.ts";
 	import { logService } from "#lib/services/logService.svelte.ts";
-	import { X, ClipboardCopy } from "lucide-svelte";
+	import { X, ClipboardCopy } from "@lucide/svelte";
 	import { fade, fly } from "svelte/transition";
 	import { _ } from "svelte-i18n";
 

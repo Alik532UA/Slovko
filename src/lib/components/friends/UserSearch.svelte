@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { Search, Loader, Clipboard, Radio } from "lucide-svelte";
+	import { Search, Loader, Clipboard, Radio } from "@lucide/svelte";
 	import {
 		FriendsService,
 		type UserProfile,

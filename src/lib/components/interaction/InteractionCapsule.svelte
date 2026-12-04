@@ -3,7 +3,7 @@
 	import { _ } from "svelte-i18n";
 	import UserAvatar from "../friends/UserAvatar.svelte";
 	import { slide, scale } from "svelte/transition";
-	import { Hand, Check, TrendingUp, Trophy } from "lucide-svelte";
+	import { Hand, Check, TrendingUp, Trophy } from "@lucide/svelte";
 	import { dev } from "$app/env";
 	import { onMount } from "svelte";
 	import { getPluralForm } from "#lib/utils/pluralize.ts";

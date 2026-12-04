@@ -8,14 +8,14 @@
 		Settings2,
 		Trash2,
 		Upload,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
 	import { notificationStore } from "#lib/controllers/NotificationStore.svelte.ts";
 	import PlaylistModal from "../PlaylistModal.svelte";
 	import { activateOnKey } from "#lib/services/keyboard.ts";
 	import { PLAYLIST_ICONS_MAP, type AppIconId } from "#lib/config/icons.ts";
 	import type { PlaylistId } from "#lib/types/index.ts";
-	import { Check, Minus } from "lucide-svelte";
+	import { Check, Minus } from "@lucide/svelte";
 
 	interface Props {
 		selectedIds?: string[];

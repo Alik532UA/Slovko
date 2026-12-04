@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { Send, AlertTriangle, CheckCircle2 } from "lucide-svelte";
+	import { Send, AlertTriangle, CheckCircle2 } from "@lucide/svelte";
 	import { FeedbackService } from "#lib/services/firebase/FeedbackService.ts";
 	import { notificationStore } from "#lib/controllers/NotificationStore.svelte.ts";
 	import { errorToMessageKey } from "#lib/errors/index.ts";

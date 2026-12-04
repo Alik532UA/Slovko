@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Lock, Eye, EyeOff, AlertCircle } from "lucide-svelte";
+	import { Lock, Eye, EyeOff, AlertCircle } from "@lucide/svelte";
 	import type { HTMLInputAttributes } from "svelte/elements";
 	import { _ } from "svelte-i18n";
 

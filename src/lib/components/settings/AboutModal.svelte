@@ -8,13 +8,10 @@
 	import { hardReset } from "#lib/services/resetService.ts";
 	import { pwaStore } from "#lib/controllers/PwaStore.svelte.ts";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
-	import {
-		Download,
-		Instagram,
-		Facebook,
-		Linkedin,
-		Keyboard,
-	} from "lucide-svelte";
+	import { Download, Keyboard } from "@lucide/svelte";
+	import InstagramIcon from "../ui/icons/InstagramIcon.svelte";
+	import FacebookIcon from "../ui/icons/FacebookIcon.svelte";
+	import LinkedinIcon from "../ui/icons/LinkedinIcon.svelte";
 	import ThreadsIcon from "../ui/icons/ThreadsIcon.svelte";
 	import FeedbackModal from "./FeedbackModal.svelte";
 	import InstallGuide from "../pwa/InstallGuide.svelte";
@@ -49,7 +46,7 @@
 					title="Instagram"
 					data-testid="about-social-link-instagram"
 				>
-					<Instagram size={22} />
+					<InstagramIcon size={22} />
 				</a>
 				<a
 					href="https://www.facebook.com/slovko.learn"
@@ -59,7 +56,7 @@
 					title="Facebook"
 					data-testid="about-social-link-facebook"
 				>
-					<Facebook size={22} />
+					<FacebookIcon size={22} />
 				</a>
 				<a
 					href="https://www.linkedin.com/company/slovko/"
@@ -69,7 +66,7 @@
 					title="LinkedIn"
 					data-testid="about-social-link-linkedin"
 				>
-					<Linkedin size={22} />
+					<LinkedinIcon size={22} />
 				</a>
 				<a
 					href="https://www.threads.com/@slovko.learn"

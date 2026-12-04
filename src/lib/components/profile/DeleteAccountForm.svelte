@@ -15,7 +15,7 @@
 	 * `deleteUser` відмовляє з `auth/requires-recent-login`.
 	 */
 	import { _ } from "svelte-i18n";
-	import { TriangleAlert } from "lucide-svelte";
+	import { TriangleAlert } from "@lucide/svelte";
 	import PasswordInput from "../ui/PasswordInput.svelte";
 	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
 	import { errorToMessageKey } from "#lib/errors/index.ts";

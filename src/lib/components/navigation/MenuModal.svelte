@@ -17,7 +17,7 @@
 		BarChart3,
 		TriangleAlert,
 		Layers,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import { SyncService } from "#lib/services/firebase/SyncService.svelte.ts";
 	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
 

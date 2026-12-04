@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { AlertTriangle, Check, Copy, RotateCcw } from "lucide-svelte";
+	import { AlertTriangle, Check, Copy, RotateCcw } from "@lucide/svelte";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
 	import { versionStore } from "#lib/controllers/VersionStore.svelte.ts";
 	import { logService } from "../../services/logService.svelte";

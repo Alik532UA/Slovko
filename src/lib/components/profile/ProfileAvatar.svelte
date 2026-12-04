@@ -18,7 +18,7 @@
 		Heart,
 		Zap,
 		Target,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import { authStore } from "../../controllers/AuthStore.svelte";
 	import BaseTooltip from "../ui/BaseTooltip.svelte";
 

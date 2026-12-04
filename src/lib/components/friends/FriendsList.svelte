@@ -4,7 +4,7 @@
 		FriendsService,
 		type FollowRecord,
 	} from "#lib/services/firebase/FriendsService.ts";
-	import { Users, Loader2, Settings } from "lucide-svelte";
+	import { Users, Loader2, Settings } from "@lucide/svelte";
 	import { logService } from "#lib/services/logService.svelte.ts";
 	import { friendsStore } from "#lib/controllers/FriendsStore.svelte.ts";
 	import ErrorBoundary from "../ui/ErrorBoundary.svelte";

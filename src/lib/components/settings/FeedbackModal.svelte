@@ -8,7 +8,7 @@
 		Lightbulb,
 		UserRound,
 		ArrowLeft,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import { fade, slide } from "svelte/transition";
 	import {
 		FeedbackService,

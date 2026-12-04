@@ -14,7 +14,7 @@
 		GraduationCap,
 		Menu,
 		TriangleAlert,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import MenuModal from "../navigation/MenuModal.svelte";
 	import { fade } from "svelte/transition";
 	import { untrack } from "svelte";

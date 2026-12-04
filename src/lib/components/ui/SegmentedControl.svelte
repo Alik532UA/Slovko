@@ -4,12 +4,12 @@
 	 * Дизайн уніфіковано з картками статистики та лідерборду
 	 */
 	import { _ } from "svelte-i18n";
-	import type { ComponentType, SvelteComponent } from "svelte";
+	import type { LucideIcon } from "@lucide/svelte";
 
 	interface Option {
 		id: string;
 		label?: string;
-		icon?: ComponentType<SvelteComponent>;
+		icon?: LucideIcon;
 		testId?: string;
 		disabled?: boolean;
 		title?: string;

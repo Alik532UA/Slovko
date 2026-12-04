@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-	import { Hand, UserPlus, UserCheck, Loader2 } from "lucide-svelte";
+	import { Hand, UserPlus, UserCheck, Loader2 } from "@lucide/svelte";
 	import { PresenceService } from "#lib/services/firebase/PresenceService.svelte.ts";
 	import { FriendsService } from "#lib/services/firebase/FriendsService.ts";
 	import { friendsStore } from "#lib/controllers/FriendsStore.svelte.ts";

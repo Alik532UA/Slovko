@@ -8,7 +8,7 @@
 		Play,
 		Volume2,
 		VolumeX,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import type {
 		FlowDirection,
 		FlowDurationMinutes,

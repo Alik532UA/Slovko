@@ -14,7 +14,7 @@
 		Heart,
 		Zap,
 		Target,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import { _ } from "svelte-i18n";
 	import { PresenceService } from "#lib/services/firebase/PresenceService.svelte.ts";
 	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";

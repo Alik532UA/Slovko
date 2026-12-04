@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { RefreshCw, ShieldCheck, AlertTriangle } from "lucide-svelte";
+	import { RefreshCw, ShieldCheck, AlertTriangle } from "@lucide/svelte";
 	import { applyUpdate, skipUpdate } from "#lib/services/versionService.ts";
 	import { versionStore } from "#lib/controllers/VersionStore.svelte.ts";
 	import { logService } from "#lib/services/logService.svelte.ts";

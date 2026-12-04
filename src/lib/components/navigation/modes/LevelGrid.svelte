@@ -2,7 +2,7 @@
 	import { _ } from "svelte-i18n";
 	import { ALL_LEVELS } from "#lib/types/index.ts";
 	import { APP_ICONS } from "#lib/config/icons.ts";
-	import { Check, Plus, Minus } from "lucide-svelte";
+	import { Check, Plus, Minus } from "@lucide/svelte";
 
 	interface Props {
 		mode: "levels" | "phrases";

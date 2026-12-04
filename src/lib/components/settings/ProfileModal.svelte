@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { LayoutGrid, Users, TriangleAlert } from "lucide-svelte";
+	import { LayoutGrid, Users, TriangleAlert } from "@lucide/svelte";
 	import { logService } from "../../services/logService.svelte";
 	import { authStore } from "../../controllers/AuthStore.svelte";
 	import { AuthService } from "../../services/firebase/AuthService";

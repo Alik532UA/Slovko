@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { _ } from "svelte-i18n";
 	import { fade } from "svelte/transition";
-	import { Bookmark, Check, EyeOff, RotateCcw, Volume2 } from "lucide-svelte";
+	import { Bookmark, Check, EyeOff, RotateCcw, Volume2 } from "@lucide/svelte";
 	import { speakText } from "#lib/services/speechService.ts";
 	import { LANGUAGE_NAMES } from "#lib/types/index.ts";
 	import type { FlowCardInstance } from "#lib/services/flow/flowPackSchema.ts";

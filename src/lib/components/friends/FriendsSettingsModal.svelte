@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { logService } from "#lib/services/logService.svelte.ts";
-	import { Save, Shield } from "lucide-svelte";
+	import { Save, Shield } from "@lucide/svelte";
 	import { _ } from "svelte-i18n";
 	import { FriendsService } from "#lib/services/firebase/FriendsService.ts";
 	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";

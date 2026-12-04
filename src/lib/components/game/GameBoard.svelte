@@ -13,7 +13,7 @@
 	import { fade } from "svelte/transition";
 	import { cubicOut, quadInOut } from "svelte/easing";
 	import { _ } from "svelte-i18n";
-	import { AlertTriangle } from "lucide-svelte";
+	import { AlertTriangle } from "@lucide/svelte";
 	import { logService } from "#lib/services/logService.svelte.ts";
 	import type { ActiveCard, WordPair } from "#lib/types/index.ts";
 	import type { GameData } from "#lib/services/gameDataService.ts";

@@ -14,7 +14,7 @@
 		Calendar,
 		ChevronDown,
 		ChevronUp,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import {
 		FriendsService,
 		LEADERBOARD_THRESHOLDS,

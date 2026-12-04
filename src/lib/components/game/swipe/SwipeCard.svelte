@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
 	import { speakText } from "#lib/services/speechService.ts";
-	import { Speech } from "lucide-svelte";
+	import { Speech } from "@lucide/svelte";
 
 	interface SwipeItem {
 		id: string;

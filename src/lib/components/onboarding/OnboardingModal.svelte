@@ -15,7 +15,7 @@
 		Heart,
 		GraduationCap,
 		Lightbulb,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import BaseModal from "#lib/components/ui/BaseModal.svelte";
 	import { pwaStore } from "#lib/controllers/PwaStore.svelte.ts";
 	import InstallGuide from "../pwa/InstallGuide.svelte";

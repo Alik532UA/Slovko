@@ -2,7 +2,7 @@
 	import { _ } from "svelte-i18n";
 	import { ALL_TOPICS } from "#lib/types/index.ts";
 	import { APP_ICONS, type AppIconId } from "#lib/config/icons.ts";
-	import { Check } from "lucide-svelte";
+	import { Check } from "@lucide/svelte";
 
 	interface Props {
 		selectedIds: string[];

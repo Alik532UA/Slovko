@@ -10,7 +10,7 @@
 	 * (PROJECT-STRUCTURE-v8 § 4.3).
 	 */
 	import { _ } from "svelte-i18n";
-	import { Key } from "lucide-svelte";
+	import { Key } from "@lucide/svelte";
 	import PasswordInput from "../ui/PasswordInput.svelte";
 	import { authStore } from "#lib/controllers/AuthStore.svelte.ts";
 	import { errorToMessageKey } from "#lib/errors/index.ts";

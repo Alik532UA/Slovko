@@ -9,7 +9,7 @@
 	import { onMount } from "svelte";
 	import { _, isLoading, locale } from "svelte-i18n";
 	import { dictionaryReady } from "#lib/i18n/dictionaryReady.ts";
-	import { AlertTriangle, Check, Copy, RotateCcw } from "lucide-svelte";
+	import { AlertTriangle, Check, Copy, RotateCcw } from "@lucide/svelte";
 
 	let logsCopied = $state(false);
 	let logs = $state("");

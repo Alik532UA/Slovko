@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 	import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
 	import { _ } from "svelte-i18n";
-	import { Heart, Bookmark, Volume2, AlertTriangle, X } from "lucide-svelte";
+	import { Heart, Bookmark, Volume2, AlertTriangle, X } from "@lucide/svelte";
 	import { speakText } from "#lib/services/speechService.ts";
 	import { scale, fade } from "svelte/transition";
 	import { PLAYLIST_ICONS_MAP, type AppIconId } from "#lib/config/icons.ts";

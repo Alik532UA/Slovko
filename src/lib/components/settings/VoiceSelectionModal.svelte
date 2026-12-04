@@ -5,7 +5,7 @@
 	 * Now uses BaseModal for consistent modern design.
 	 */
 	import { _ } from "svelte-i18n";
-	import { Check } from "lucide-svelte";
+	import { Check } from "@lucide/svelte";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
 	import { logService } from "#lib/services/logService.svelte.ts";
 	import type { Language } from "#lib/types/index.ts";

@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { Key, LogOut, Trash2 } from "lucide-svelte";
+	import { Key, LogOut, Trash2 } from "@lucide/svelte";
 
 	interface Props {
 		onchangePassword: () => void;

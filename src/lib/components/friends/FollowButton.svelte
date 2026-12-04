@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { UserPlus, UserCheck, Loader2, Users } from "lucide-svelte";
+	import { UserPlus, UserCheck, Loader2, Users } from "@lucide/svelte";
 	import { FriendsService } from "#lib/services/firebase/FriendsService.ts";
 	import { logService } from "#lib/services/logService.svelte.ts";
 	import { friendsStore } from "#lib/controllers/FriendsStore.svelte.ts";

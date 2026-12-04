@@ -12,7 +12,7 @@
 		Share,
 		Smartphone,
 		SquarePlus,
-	} from "lucide-svelte";
+	} from "@lucide/svelte";
 	import BaseModal from "../ui/BaseModal.svelte";
 	import { pwaStore } from "../../controllers/PwaStore.svelte";
 	import { GUIDES, type StepIcon } from "../../services/pwa/installGuide";

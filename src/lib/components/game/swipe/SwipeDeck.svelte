@@ -8,7 +8,7 @@
 	import { playlistStore } from "#lib/controllers/PlaylistStore.svelte.ts";
 	import type { GameData } from "#lib/services/gameDataService.ts";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
-	import { AlertTriangle, ArrowDown, ArrowUp } from "lucide-svelte";
+	import { AlertTriangle, ArrowDown, ArrowUp } from "@lucide/svelte";
 	import SwipeCard from "./SwipeCard.svelte";
 
 	let { gameData }: { gameData?: GameData } = $props();

@@ -6,7 +6,7 @@
 	 * орієнтир розміру (PROJECT-STRUCTURE-v8 § 7), і саме тут проходить межа
 	 * відповідальності — сторінка розкладає вкладки й рівні, пункт малює себе.
 	 */
-	import { Check, HelpCircle, SkipForward, X } from "lucide-svelte";
+	import { Check, HelpCircle, SkipForward, X } from "@lucide/svelte";
 	import type { BetaCheck, Vote } from "#lib/data/beta/types.ts";
 	import { betaChecklistStore } from "#lib/controllers/BetaChecklistStore.svelte.ts";
 

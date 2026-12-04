@@ -2,7 +2,7 @@
 	/**
 	 * ErrorFallback — Component to show when a boundary catches an error.
 	 */
-	import { RefreshCw, AlertTriangle } from "lucide-svelte";
+	import { RefreshCw, AlertTriangle } from "@lucide/svelte";
 
 	let { error, reset }: { error: unknown; reset: () => void } = $props();
 

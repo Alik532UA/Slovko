@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { Clock, RotateCcw, SlidersHorizontal, Trophy } from "lucide-svelte";
+	import { Clock, RotateCcw, SlidersHorizontal, Trophy } from "@lucide/svelte";
 	import type { FlowSessionStats } from "#lib/controllers/FlowSessionStore.svelte.ts";
 
 	interface Props {

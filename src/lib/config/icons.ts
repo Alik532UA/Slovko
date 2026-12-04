@@ -85,7 +85,7 @@ import {
 	Snail,
 	Turtle,
 	Bug,
-} from "lucide-svelte";
+} from "@lucide/svelte";
 
 /**
  * Single source of truth for icons in the app.

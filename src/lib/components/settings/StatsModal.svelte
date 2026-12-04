@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
 	import { _ } from "svelte-i18n";
-	import { Target, Trophy } from "lucide-svelte";
+	import { Target, Trophy } from "@lucide/svelte";
 	import { navigationState } from "../../controllers/NavigationState.svelte";
 	import { page } from "$app/state";
 	import { authStore } from "../../controllers/AuthStore.svelte";

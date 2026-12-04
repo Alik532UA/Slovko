@@ -3,7 +3,7 @@
 	 * BottomBar — Нижня панель навігації
 	 * ← (рівень/тема) →
 	 */
-	import { ChevronLeft, ChevronRight } from "lucide-svelte";
+	import { ChevronLeft, ChevronRight } from "@lucide/svelte";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
 	import { goto } from "$app/navigation";
 	import { _ } from "svelte-i18n";

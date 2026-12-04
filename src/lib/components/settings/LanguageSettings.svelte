@@ -4,7 +4,7 @@
 	 * Красиве вікно з прапорами
 	 */
 	import { _ } from "svelte-i18n";
-	import { Speech, Captions, Settings } from "lucide-svelte";
+	import { Speech, Captions, Settings } from "@lucide/svelte";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
 	import { logService } from "#lib/services/logService.svelte.ts";
 	import VoiceSelectionModal from "./VoiceSelectionModal.svelte";
