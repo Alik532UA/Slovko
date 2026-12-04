@@ -7,6 +7,8 @@ import { SyncService } from "../services/firebase/SyncService.svelte";
 import { settingsStore } from "./SettingsStore.svelte";
 import { logService } from "../services/logService.svelte";
 import { localStorageProvider } from "../services/storage/storageProvider";
+import { STORAGE_ENV, STORAGE_PREFIX } from "../services/storagePrefix";
+import { migrateLegacyPlaylists } from "../utils/storageMigration";
 import type { WordPair, PlaylistId, CustomWord, WordKey } from "../types";
 import {
 	PlaylistStateSchema,
@@ -15,7 +17,6 @@ import {
 } from "../data/schemas";
 
 const STORAGE_KEY = "playlists_v2"; // Increment version for new structure
-const LEGACY_STORAGE_KEY = "playlists";
 const MISTAKE_REMOVAL_THRESHOLD = 3;
 
 export interface MistakeEntry {
@@ -78,57 +79,17 @@ function createPlaylistStore() {
 				return PlaylistStateSchema.parse(validated);
 			}
 
-			// Fallback to legacy and migrate.
-			//
-			// Голий `localStorage`, а не фасад, і це не недогляд: `LEGACY_STORAGE_KEY`
-			// дорівнює `"playlists"` БЕЗ префікса — ключ третього покоління, старший
-			// за саму конвенцію `slovko_`. Фасад читає `slovko_playlists`, тобто інший
-			// ключ, і легасі-дані лишилися б недосяжними. STORAGE-NAMESPACE-v8 Крок 4
-			// дозволяє читати неперфіксовані ключі саме в міграції.
-			//
-			// БОРГ: правильний дім для цього — `utils/storageMigration.ts`, де вже
-			// живе мапа старих ключів. Не перенесено, бо там міграція одноразова
-			// (guard на `__migrated_v1`), і додавання запису змінило б поведінку для
-			// тих, хто вже мігрував.
-			// eslint-disable-next-line no-restricted-globals
-			const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-			if (legacy) {
-				const oldData = JSON.parse(legacy);
-				// Migrate and then validate to ensure structure
-				return PlaylistStateSchema.parse(migrateFromLegacy(oldData));
+			const migrated =
+				STORAGE_ENV === "prod"
+					? migrateLegacyPlaylists(STORAGE_KEY, DEFAULT_STATE)
+					: null;
+			if (migrated) {
+				return migrated;
 			}
 		} catch (e) {
 			logService.error("debug", "Failed to load playlists", e);
 		}
 		return DEFAULT_STATE;
-	}
-
-	function migrateFromLegacy(oldData: Record<string, unknown>): PlaylistState {
-		const newState = structuredClone(DEFAULT_STATE);
-
-		if (Array.isArray(oldData.favorites)) {
-			newState.systemPlaylists.favorites.words = oldData.favorites.map(
-				(p: { id: string }) => p.id,
-			);
-		}
-		if (Array.isArray(oldData.extra)) {
-			newState.systemPlaylists.extra.words = oldData.extra.map(
-				(p: { id: string }) => p.id,
-			);
-		}
-		if (Array.isArray(oldData.mistakes)) {
-			newState.systemPlaylists.mistakes.words = oldData.mistakes.map(
-				(m: { pair: { id: string } }) => m.pair.id,
-			);
-
-			oldData.mistakes.forEach(
-				(m: { pair: { id: string }; correctStreak: number }) => {
-					newState.mistakeMetadata[m.pair.id] = m.correctStreak;
-				},
-			);
-		}
-
-		return newState;
 	}
 
 	function saveState() {
@@ -141,7 +102,7 @@ function createPlaylistStore() {
 
 	if (browser) {
 		window.addEventListener("storage", (e: StorageEvent) => {
-			if (e.key === "slovko_" + STORAGE_KEY && e.newValue) {
+			if (e.key === STORAGE_PREFIX + STORAGE_KEY && e.newValue) {
 				const result = PlaylistStateSchema.safeParse(JSON.parse(e.newValue));
 				if (result.success) {
 					state = result.data;

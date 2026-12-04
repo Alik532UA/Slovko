@@ -1,4 +1,5 @@
 import { resolve } from "$app/paths";
+import { CACHE_PREFIX } from "../pwa/cache";
 
 /**
  * Межа «своє / чуже» на СПІЛЬНОМУ origin (STORAGE-NAMESPACE § 1,
@@ -35,11 +36,10 @@ import { resolve } from "$app/paths";
  */
 
 /**
- * Абсолютний префікс scope цього застосунку: `https://host/Slovko/`.
+ * Абсолютний scope цього застосунку: `https://host/Slovko/`.
  *
- * Порівнювати доводиться АДРЕСАМИ, а не рядками: `registration.scope` завжди
- * абсолютний, а `base` — шлях (`/Slovko`), тож пряме `startsWith(base)` не
- * збіглося б ніколи й фільтр тихо відкинув би все, включно зі своїм.
+ * Рівність scope важлива: production `/Slovko/` є префіксом dev
+ * `/Slovko/dev/`, але це різні середовища.
  */
 function ownScopePrefix(): string {
 	return new URL(resolve("/"), window.location.origin).href;
@@ -50,9 +50,7 @@ function ownRegistrations<T extends { scope: string }>(
 	registrations: readonly T[],
 ): T[] {
 	const prefix = ownScopePrefix();
-	return registrations.filter((registration) =>
-		registration.scope.startsWith(prefix),
-	);
+	return registrations.filter((registration) => registration.scope === prefix);
 }
 
 /**
@@ -79,19 +77,17 @@ export async function unregisterOwnServiceWorkers(): Promise<number> {
 /**
  * Префікс кешів, які застосунок називає САМ (`service-worker.js`).
  *
- * Дефіс, а не підкреслення: у сховища префікс `slovko_`, і це різні простори
+ * Дефіс, а не підкреслення: у сховища префікс `slovko[-<env>]_`, і це різні простори
  * імен. Зводити їх в одну константу не можна — перейменування кеша й
  * перейменування ключів сховища це різні події з різною ціною.
  */
-const OWN_CACHE_PREFIX = "slovko-";
-
 /**
  * Імена кешів цього застосунку — за ДВОМА ознаками, і друга не зайва.
  *
  * Кеші на спільному origin бувають двох родів, і фільтр лише за власним
  * префіксом бачить рівно один із них:
  *
- *   1. ті, які застосунок називає сам — `slovko-cache-<version>`;
+ *   1. ті, які застосунок називає сам — `slovko-<env>-cache-<version>`;
  *   2. ті, які називає workbox, — `workbox-precache-v2-<scope>`, де `<scope>`
  *      це `registration.scope`, тобто `https://host/Slovko/`. Власного
  *      префікса в такому імені НЕМАЄ ЖОДНОГО.
@@ -125,5 +121,5 @@ export function ownCacheNames(names: readonly string[]): string[] {
  * було скрізь.
  */
 export function isOwnCacheName(name: string, scope: string): boolean {
-	return name.startsWith(OWN_CACHE_PREFIX) || name.includes(scope);
+	return name.startsWith(CACHE_PREFIX) || name.endsWith(scope);
 }

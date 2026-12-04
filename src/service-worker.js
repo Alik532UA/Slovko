@@ -2,7 +2,8 @@
 import { assets, immutable, prerendered } from "$app/manifest";
 import { version } from "$app/env";
 import { resolve } from "$app/paths";
-import { createWorker } from "#lib/pwa/cache.ts";
+import { createWorker, isWithinAppScope } from "#lib/pwa/cache.ts";
+import { STORAGE_ENV } from "#lib/services/storagePrefix.ts";
 
 /**
  * SERVICE WORKER SLOVKO — обгортка подій браузера над `lib/pwa/cache.ts`.
@@ -20,7 +21,10 @@ const files = assets.map((f) => `${BASE}/${f.path}`);
 const prerenderedPaths = prerendered.map((f) => `${BASE}/${f.path}`);
 
 function isOwnUrl(url) {
-	return url.origin === self.location.origin && url.pathname.startsWith(SCOPE);
+	return (
+		url.origin === self.location.origin &&
+		isWithinAppScope(url.pathname, SCOPE, STORAGE_ENV)
+	);
 }
 
 const worker = createWorker(

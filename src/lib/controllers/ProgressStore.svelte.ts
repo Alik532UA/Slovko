@@ -7,6 +7,7 @@ import { SyncService } from "../services/firebase/SyncService.svelte";
 import { streakService } from "../services/streakService";
 import { logService } from "../services/logService.svelte";
 import { localStorageProvider } from "../services/storage/storageProvider";
+import { STORAGE_PREFIX } from "../services/storagePrefix";
 import { localEventsStore } from "./LocalEventsStore.svelte";
 import { isMagicGap } from "../utils/gapSequence";
 import { leaderboardSyncService } from "../services/leaderboardSyncService";
@@ -34,16 +35,15 @@ class ProgressStoreClass {
 	constructor() {
 		if (browser) {
 			window.addEventListener("storage", (e) => {
-				if (e.key === "slovko_" + STORAGE_KEY && e.newValue) {
+				if (e.key === STORAGE_PREFIX + STORAGE_KEY && e.newValue) {
 					const parsed = JSON.parse(e.newValue);
 					const result = ProgressStateSchema.safeParse(parsed);
 					if (result.success) {
 						this._progress = result.data;
 					}
 				}
-				if (e.key === "slovko_" + ACTIVITY_STORAGE_KEY && e.newValue) {
-					const parsed = JSON.parse(e.newValue);
-					const result = DailyActivitySchema.safeParse(parsed);
+				if (e.key === STORAGE_PREFIX + ACTIVITY_STORAGE_KEY && e.newValue) {
+					const result = DailyActivitySchema.safeParse(JSON.parse(e.newValue));
 					if (result.success) {
 						this._dailyActivity = result.data;
 					}

@@ -10,10 +10,33 @@
  * незмінені між версіями), статика (`static/`) — Stale-While-Revalidate.
  * Файли версії та краулінгу не кешуються ніколи (`NEVER_CACHED`).
  */
+import {
+	STORAGE_ENV,
+	type StorageEnvironment,
+} from "../services/storagePrefix";
 
-export const CACHE_PREFIX = "slovko-cache-";
+export function getCachePrefix(env: StorageEnvironment): string {
+	return `slovko-${env}-cache-`;
+}
+
+export const CACHE_PREFIX = getCachePrefix(STORAGE_ENV);
 
 export const cacheName = (version: string) => `${CACHE_PREFIX}${version}`;
+
+export function isWithinAppScope(
+	pathname: string,
+	scope: string,
+	env: StorageEnvironment,
+): boolean {
+	if (!pathname.startsWith(scope)) return false;
+	if (env === "dev") return true;
+
+	const nestedDevelopmentPath = `${scope}dev`;
+	return (
+		pathname !== nestedDevelopmentPath &&
+		!pathname.startsWith(`${nestedDevelopmentPath}/`)
+	);
+}
 
 /** Службові файли, які мають іти повз кеш напряму на сервер. */
 const NEVER_CACHED = [

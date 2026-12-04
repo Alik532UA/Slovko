@@ -6,6 +6,7 @@
 import { browser } from "$app/env";
 import { SyncService } from "../services/firebase/SyncService.svelte";
 import { localStorageProvider } from "../services/storage/storageProvider";
+import { STORAGE_PREFIX } from "../services/storagePrefix";
 import { logService } from "../services/logService.svelte";
 import {
 	ALL_LEVELS,
@@ -105,7 +106,7 @@ function createSettingsStore() {
 
 	if (browser) {
 		window.addEventListener("storage", (e) => {
-			if (e.key === "slovko_" + STORAGE_KEY && e.newValue) {
+			if (e.key === STORAGE_PREFIX + STORAGE_KEY && e.newValue) {
 				const parsed = JSON.parse(e.newValue);
 				const result = AppSettingsSchema.safeParse(parsed);
 				if (result.success) {

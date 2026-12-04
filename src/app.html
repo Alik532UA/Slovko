@@ -88,7 +88,30 @@
 		<script>
 			(function () {
 				try {
-					var PREFIX = "slovko_";
+					var prefixMeta = document.querySelector(
+						'meta[name="storage-prefix"]',
+					);
+					var isDevPath = /^\/Slovko\/dev(?:\/|$)/.test(
+						window.location.pathname,
+					);
+					var isLocalHost = /^(localhost|127\.0\.0\.1)$/.test(
+						window.location.hostname,
+					);
+					var isDev = prefixMeta
+						? prefixMeta.content === "slovko-dev_"
+						: isDevPath || isLocalHost;
+					var PREFIX = isDev ? "slovko-dev_" : "slovko_";
+					var CACHE_PREFIX = isDev
+						? "slovko-dev-cache-"
+						: "slovko-prod-cache-";
+					document.documentElement.setAttribute(
+						"data-storage-prefix",
+						PREFIX,
+					);
+					document.documentElement.setAttribute(
+						"data-cache-prefix",
+						CACHE_PREFIX,
+					);
 					var stored = localStorage.getItem(PREFIX + "settings");
 					var theme = null;
 					if (stored) {
@@ -224,12 +247,16 @@
 									if ("caches" in window) {
 										return caches.keys().then(function (keys) {
 											// Дві ознаки «свого» кеша: власний префікс імені
-											// й наш `scope` усередині імені — друге для тих,
+											// й наш `scope` наприкінці імені — друге для тих,
 											// які називає бібліотека воркера, а не ми.
+											var cachePrefix =
+												document.documentElement.getAttribute(
+													"data-cache-prefix",
+												) || "slovko-prod-cache-";
 											var ours = keys.filter(function (k) {
 												return (
-													k.indexOf("slovko-") === 0 ||
-													(ownScope && k.indexOf(ownScope) !== -1)
+													k.indexOf(cachePrefix) === 0 ||
+													(ownScope && k.slice(-ownScope.length) === ownScope)
 												);
 											});
 											return Promise.all(
@@ -295,7 +322,9 @@
 
 					// Try to get localStorage info
 					try {
-						var PREFIX = "slovko_";
+						var PREFIX =
+							document.documentElement.getAttribute("data-storage-prefix") ||
+							"slovko_";
 						var cacheVer =
 							localStorage.getItem(PREFIX + "app_cache_version") || "none";
 						lines.push("");
@@ -359,7 +388,9 @@
 					if (
 						msg.indexOf("Failed to fetch dynamically imported module") !== -1
 					) {
-						var PREFIX = "slovko_";
+						var PREFIX =
+							document.documentElement.getAttribute("data-storage-prefix") ||
+							"slovko_";
 						var lastReload = sessionStorage.getItem(
 							PREFIX + "last_chunk_reload",
 						);

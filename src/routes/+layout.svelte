@@ -32,6 +32,8 @@
 	import { acceptsShortcut } from "#lib/services/keyboard.ts";
 	import type { AppTheme } from "#lib/types/index.ts";
 	import { migrateStorageKeys } from "#lib/utils/storageMigration.ts";
+	import { STORAGE_PREFIX } from "#lib/services/storagePrefix.ts";
+	import { CACHE_PREFIX } from "#lib/pwa/cache.ts";
 	import SpeechErrorModal from "#lib/components/ui/SpeechErrorModal.svelte";
 
 	import "../app.css";
@@ -561,6 +563,8 @@
 <svelte:window onkeydown={handleShortcut} />
 
 <svelte:head>
+	<meta name="storage-prefix" content={STORAGE_PREFIX} />
+	<meta name="cache-prefix" content={CACHE_PREFIX} />
 	{#if isHidden}
 		<!--
 			Політика прихованих маршрутів живе в одному модулі

@@ -1,6 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { CACHE_PREFIX, cacheName, createWorker, type Release, type WorkerRequest } from "./cache";
+import {
+	CACHE_PREFIX,
+	cacheName,
+	createWorker,
+	getCachePrefix,
+	isWithinAppScope,
+	type Release,
+	type WorkerRequest,
+} from "./cache";
 
 const ORIGIN = "https://alik532ua.github.io";
 const BASE = "/Slovko";
@@ -158,7 +166,7 @@ describe("Slovko service worker cache", () => {
 		expect(await cur.match(`${BASE}/_app/immutable/assets/0.B.css`)).toBeUndefined();
 	});
 
-	it("activate видаляє лише кеші slovko-cache- попередніх версій", async () => {
+	it("activate видаляє лише кеші середовища поточної збірки", async () => {
 		const { worker, caches } = setup();
 		await caches.open(`${CACHE_PREFIX}1`);
 		await caches.open(`${CACHE_PREFIX}2`);
@@ -169,5 +177,26 @@ describe("Slovko service worker cache", () => {
 		expect(await caches.has(`${CACHE_PREFIX}1`)).toBe(false);
 		expect(await caches.has(`${CACHE_PREFIX}2`)).toBe(true);
 		expect(await caches.has("vetcrewgames_sw_1")).toBe(true);
+	});
+
+	it("cache prefixes for prod and dev do not overlap", () => {
+		const production = getCachePrefix("prod");
+		const development = getCachePrefix("dev");
+
+		expect(production).toBe("slovko-prod-cache-");
+		expect(development).toBe("slovko-dev-cache-");
+		expect(development.startsWith(production)).toBe(false);
+		expect(CACHE_PREFIX).toMatch(/^slovko-(prod|dev)-cache-$/);
+	});
+
+	it("production worker does not claim the nested development base path", () => {
+		expect(isWithinAppScope("/Slovko/", "/Slovko/", "prod")).toBe(true);
+		expect(isWithinAppScope("/Slovko/round/", "/Slovko/", "prod")).toBe(true);
+		expect(isWithinAppScope("/Slovko/dev", "/Slovko/", "prod")).toBe(false);
+		expect(isWithinAppScope("/Slovko/dev/game/", "/Slovko/", "prod")).toBe(
+			false,
+		);
+		expect(isWithinAppScope("/Slovko/dev/", "/Slovko/dev/", "dev")).toBe(true);
+		expect(isWithinAppScope("/MindStep/", "/Slovko/", "prod")).toBe(false);
 	});
 });

@@ -20,6 +20,9 @@
 | Порт dev-сервера                       | 5197 (`slovko-dev` у `.claude/launch.json` кореня GitHub)                                                                                                          |
 | Спільний origin з іншими застосунками? | **так**                                                                                                                                                            |
 | PROJECT_PREFIX                         | `slovko_`                                                                                                                                                          |
+| Storage environment                    | dev server: `DEV`; dev deploy: `VITE_ENV=dev`; production: `prod` (default)                                                                                       |
+| Cache namespace                        | `slovko-prod-cache-` / `slovko-dev-cache-`                                                                                                                         |
+| Legacy migration                       | старі спільні ключі копіюються лише в prod; dev не читає їх                                                                                                      |
 | Dual deploy                            | так — `deploy.yml` і `deploy-dev.yml`                                                                                                                              |
 | Бекенд                                 | Firebase: Firestore + Realtime Database                                                                                                                            |
 | Файли правил доступу                   | `firestore.rules`, `database.rules.json`, прив'язані через `firebase.json`                                                                                         |

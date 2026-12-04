@@ -15,6 +15,8 @@ import { join } from "node:path";
 vi.mock("$app/paths", () => ({ base: "/Slovko" }));
 
 import { isOwnCacheName } from "#lib/services/ownScope.ts";
+import { cacheName, getCachePrefix } from "#lib/pwa/cache.ts";
+import { STORAGE_ENV } from "#lib/services/storagePrefix.ts";
 
 /**
  * НА СПІЛЬНОМУ ORIGIN «СТЕРТИ ВСЕ» ОЗНАЧАЄ «СТЕРТИ ЧУЖЕ»
@@ -245,7 +247,11 @@ describe("екран падіння прибирає лише своє", () => {
 		expect(
 			crash.code,
 			"фільтр за власним префіксом зник — кнопка стирала б чужі кеші",
-		).toMatch(/indexOf\(['"]slovko-['"]\)/);
+		).toMatch(/indexOf\(cachePrefix\)\s*===\s*0/);
+		expect(crash.code).toMatch(/data-cache-prefix/);
+		expect(crash.code).toMatch(/meta\[name="storage-prefix"\]/);
+		expect(crash.code).toMatch(/isDevPath/);
+		expect(crash.code).toMatch(/localhost/);
 		expect(
 			crash.code,
 			"фільтр за власним scope зник — кеші, які називає бібліотека воркера, " +
@@ -263,14 +269,45 @@ describe("екран падіння прибирає лише своє", () => {
  * `ownCacheNames` у сусідньому `MindStep`: він шукав власний префікс, якого в
  * іменах кешів того застосунку немає жодного.
  *
- * Тут перший рід імен свій (`slovko-cache-<version>`), тож перша ознака
+ * Тут перший рід імен свій (`slovko-<env>-cache-<version>`), тож перша ознака
  * збігається. Друга — ні, і перевірити її можна лише так.
  */
 describe("isOwnCacheName — на іменах, які справді трапляються", () => {
 	const SCOPE = "https://alik532ua.github.io/Slovko/";
 
 	it("бере кеш, який застосунок називає сам", () => {
-		expect(isOwnCacheName("slovko-cache-0.7.699", SCOPE)).toBe(true);
+		expect(isOwnCacheName(cacheName("0.7.699"), SCOPE)).toBe(true);
+		const otherEnvironment = STORAGE_ENV === "dev" ? "prod" : "dev";
+		expect(
+			isOwnCacheName(`${getCachePrefix(otherEnvironment)}0.7.699`, SCOPE),
+		).toBe(false);
+	});
+
+	it("не плутає вкладені production і dev scopes", () => {
+		const productionScope = "https://alik532ua.github.io/Slovko/";
+		const developmentScope = "https://alik532ua.github.io/Slovko/dev/";
+
+		expect(
+			isOwnCacheName(`workbox-precache-v2-${productionScope}`, productionScope),
+		).toBe(true);
+		expect(
+			isOwnCacheName(
+				`workbox-precache-v2-${developmentScope}`,
+				productionScope,
+			),
+		).toBe(false);
+		expect(
+			isOwnCacheName(
+				`workbox-precache-v2-${productionScope}`,
+				developmentScope,
+			),
+		).toBe(false);
+		expect(
+			isOwnCacheName(
+				`workbox-precache-v2-${developmentScope}`,
+				developmentScope,
+			),
+		).toBe(true);
 	});
 
 	it("бере кеш, названий бібліотекою воркера — за нашим scope", () => {

@@ -8,6 +8,7 @@ import {
 	sessionStorageProvider,
 	type StorageProvider,
 } from "./storageProvider";
+import { getStoragePrefix, STORAGE_PREFIX } from "../storagePrefix";
 
 /**
  * Фасад сховища — критичний сервіс, і доти в нього не було ЖОДНОГО тесту
@@ -102,8 +103,8 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 		provider.setJson("settings", { a: 1 });
 
 		expect([...data.keys()].sort()).toEqual([
-			"slovko_settings",
-			"slovko_theme",
+			STORAGE_PREFIX + "settings",
+			STORAGE_PREFIX + "theme",
 		]);
 		expect(
 			data.get("theme"),
@@ -123,7 +124,7 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 		expect(provider.getItem("theme")).toBe("dark");
 
 		provider.removeItem("theme");
-		expect(data.get("slovko_theme")).toBeUndefined();
+		expect(data.get(STORAGE_PREFIX + "theme")).toBeUndefined();
 		expect(data.get("theme"), "видалення зачепило чужий сирий ключ").toBe(
 			"light",
 		);
@@ -293,8 +294,17 @@ describe("префікс проєкту", () => {
 		] as const) {
 			const { data } = inBrowser(kind);
 			provider.setItem("theme", "dark");
-			expect([...data.keys()]).toEqual([`${PROJECT_PREFIX}theme`]);
+			expect([...data.keys()]).toEqual([`${STORAGE_PREFIX}theme`]);
 			vi.unstubAllGlobals();
 		}
+	});
+
+	it("production і dev мають неперекривні префікси", () => {
+		const production = getStoragePrefix("prod");
+		const development = getStoragePrefix("dev");
+
+		expect(production).toBe("slovko_");
+		expect(development).toBe("slovko-dev_");
+		expect(development.startsWith(production)).toBe(false);
 	});
 });
