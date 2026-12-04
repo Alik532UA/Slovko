@@ -57,10 +57,10 @@ export function GET() {
 		lang: "uk",
 		categories: ["education", "games"],
 		/*
-		 * `any`, а не `any maskable` — заміряно декодуванням PNG (числа й
-		 * причина в `PROJECT-CONTEXT.md`). Коротко: тло тут суцільне, але
-		 * логотип «IQ» виходить за поле безпеки (радіус вмісту 118.1 при 76.8
-		 * для 192 px), тож під круглою маскою хвіст «Q» обрізало б.
+		 * `icon-192.png` та `icon-512.png` заповнюють понад безпечні 80 %, тому
+		 * йдуть із `purpose: "any"`, а для адаптивних масок ОС додано окремий
+		 * `icon-maskable-512.png` із суцільним білим тлом і зменшеним логотипом у
+		 * межах safe zone.
 		 *
 		 * Адреси значків теж із `base`: відносні (`./icon-192.png`) тут
 		 * працювали б, бо маніфест лежить у корені застосунку, — але вони
@@ -79,6 +79,12 @@ export function GET() {
 				sizes: "512x512",
 				type: "image/png",
 				purpose: "any",
+			},
+			{
+				src: `${scope}icon-maskable-512.png`,
+				sizes: "512x512",
+				type: "image/png",
+				purpose: "maskable",
 			},
 		],
 	});
