@@ -164,10 +164,11 @@ describe("вкладка, відкрита до деплою (VER-OPEN-TAB-SURVI
 		).toHaveBeenCalledTimes(1);
 	});
 
-	it("текст рушія не має значення: Firefox і Safari кажуть інше", async () => {
+	it("текст рушія не має значення: Firefox, Safari і preload CSS", async () => {
 		for (const message of [
 			"error loading dynamically imported module",
 			"Importing a module script failed.",
+			"Unable to preload CSS for /Slovko/_app/immutable/assets/0.css",
 		]) {
 			const { reload } = stubBrowser();
 			await call(new Error(message));
@@ -177,6 +178,34 @@ describe("вкладка, відкрита до деплою (VER-OPEN-TAB-SURVI
 			).toHaveBeenCalledTimes(1);
 			vi.unstubAllGlobals();
 		}
+	});
+
+	it("коли відома адреса сторінки, перед reload оновлює HTML із cache: reload", async () => {
+		const reload = vi.fn();
+		const store = new Map<string, string>();
+		const fetchMock = vi.fn(async () => new Response("fresh"));
+		vi.stubGlobal("fetch", fetchMock);
+		vi.stubGlobal("window", {
+			location: { href: "https://example.com/Slovko/", reload },
+		});
+		vi.stubGlobal("sessionStorage", {
+			getItem: (k: string) => store.get(k) ?? null,
+			setItem: (k: string, v: string) => void store.set(k, v),
+			removeItem: (k: string) => void store.delete(k),
+			key: (i: number) => [...store.keys()][i] ?? null,
+			get length() {
+				return store.size;
+			},
+		});
+
+		await call(new Error("Unable to preload CSS for /Slovko/_app/immutable/assets/0.css"));
+		await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+		expect(url).toBe("https://example.com/Slovko/");
+		expect(init.cache).toBe("reload");
+		expect(init.signal).toBeDefined();
 	});
 
 	it("звичайна помилка сторінку не перезавантажує", async () => {

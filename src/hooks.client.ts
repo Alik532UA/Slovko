@@ -53,6 +53,7 @@ const STALE_CHUNK = [
 	"error loading dynamically imported module",
 	"importing a module script failed",
 	"failed to load module script",
+	"unable to preload css",
 ];
 
 function isStaleChunkError(error: unknown): boolean {
@@ -85,6 +86,18 @@ function reloadOncePerWindow(): boolean {
 	// від циклу немає, — тоді краще показати помилку, ніж крутити сторінку.
 	if (!sessionStorageProvider.setItem(CHUNK_RELOAD_KEY, String(Date.now()))) {
 		return false;
+	}
+
+	const href = window.location?.href;
+	if (href && typeof fetch === "function") {
+		void fetch(href, {
+			cache: "reload",
+			credentials: "same-origin",
+			signal: AbortSignal.timeout(4_000),
+		})
+			.catch(() => undefined)
+			.finally(() => window.location.reload());
+		return true;
 	}
 
 	window.location.reload();
