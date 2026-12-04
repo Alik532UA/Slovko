@@ -29,7 +29,10 @@ import { readFileSync } from "node:fs";
  * назвати саме його.
  */
 
-const SW = readFileSync("src/service-worker.js", "utf8");
+const SW =
+	readFileSync("src/service-worker.js", "utf8") +
+	"\n" +
+	readFileSync("src/lib/pwa/cache.ts", "utf8");
 const LAYOUT = readFileSync("src/routes/+layout.svelte", "utf8");
 const VERSION_SERVICE = readFileSync(
 	"src/lib/services/versionService.ts",

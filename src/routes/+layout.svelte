@@ -6,7 +6,7 @@
 	import { initializeI18n } from "#lib/i18n/init.ts";
 	import { dictionaryReady } from "#lib/i18n/dictionaryReady.ts";
 	import { _, isLoading, locale } from "svelte-i18n";
-	import { Check } from "lucide-svelte";
+	import { Check } from "@lucide/svelte";
 	import { checkForUpdates } from "#lib/services/versionService.ts";
 	import { versionStore } from "#lib/controllers/VersionStore.svelte.ts";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
@@ -272,6 +272,8 @@
 			checkForUpdates();
 		}, 300);
 
+		let swRegistration: ServiceWorkerRegistration | undefined;
+
 		const init = async () => {
 			logService.log("version", "Initializing i18n...");
 			await initializeI18n();
@@ -279,45 +281,28 @@
 			ready = true;
 
 			if (!dev && "serviceWorker" in navigator) {
-				let isInitialInstall = false;
 				const registration = await navigator.serviceWorker.register(
 					`${resolve("/")}service-worker.js`,
+					{ updateViaCache: "none" },
 				);
-
+				swRegistration = registration;
 				// Якщо controller null при реєстрації, це перше завантаження (або після unregistered)
-				if (!navigator.serviceWorker.controller) {
-					isInitialInstall = true;
-				}
+				const isInitialInstall = !navigator.serviceWorker.controller;
 
 				// Слухаємо оновлення Service Worker
 				registration.addEventListener("updatefound", () => {
 					const newWorker = registration.installing;
-					if (newWorker) {
-						newWorker.addEventListener("statechange", () => {
-							if (
-								newWorker.state === "installed" &&
-								navigator.serviceWorker.controller &&
-								!isInitialInstall
-							) {
-								logService.log(
-									"version",
-									"New Service Worker found and installed. Triggering banner.",
-								);
-								// Запобігаємо показу однакових версій
-								if (
-									versionStore.serverVersion &&
-									versionStore.currentVersion === versionStore.serverVersion
-								) {
-									logService.log(
-										"version",
-										"Current version matches server, ignoring SW update event.",
-									);
-								} else {
-									versionStore.setUpdate(true);
-								}
-							}
-						});
-					}
+					if (!newWorker) return;
+					newWorker.addEventListener("statechange", () => {
+						if (newWorker.state !== "installed" || !navigator.serviceWorker.controller || isInitialInstall) return;
+						logService.log("version", "New Service Worker found and installed. Triggering banner.");
+						// Запобігаємо показу однакових версій
+						if (versionStore.serverVersion && versionStore.currentVersion === versionStore.serverVersion) {
+							logService.log("version", "Current version matches server, ignoring SW update event.");
+						} else {
+							versionStore.setUpdate(true);
+						}
+					});
 				});
 			} else if (dev && "serviceWorker" in navigator) {
 				/*
@@ -377,6 +362,7 @@
 			if (document.visibilityState === "visible") {
 				logService.log("version", "App visible again, checking for updates...");
 				checkForUpdates();
+				swRegistration?.update().catch(() => undefined);
 			}
 		};
 		window.addEventListener("visibilitychange", handleVisibilityChange);
