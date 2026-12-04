@@ -23,30 +23,29 @@ const UNPREFIXED_MIGRATION: Record<string, string> = {
  * Мігрує дані зі старих ключів (wordApp_* та без префіксів) на нові (slovko_*)
  */
 export function migrateStorageKeys() {
-	if (typeof window === "undefined" || localStorage.getItem(MIGRATION_KEY))
-		return;
+	if (typeof window === "undefined") return;
 
-	const allMigrations = { ...WORD_APP_MIGRATION, ...UNPREFIXED_MIGRATION };
-	let migratedCount = 0;
+	try {
+		if (localStorage.getItem(MIGRATION_KEY)) return;
+		const allMigrations = { ...WORD_APP_MIGRATION, ...UNPREFIXED_MIGRATION };
+		let migratedCount = 0;
 
-	for (const [oldKey, newKey] of Object.entries(allMigrations)) {
-		const oldValue = localStorage.getItem(oldKey);
-		if (oldValue !== null) {
-			// Копіюємо дані в новий ключ, якщо він ще не зайнятий
-			if (localStorage.getItem(newKey) === null) {
+		for (const [oldKey, newKey] of Object.entries(allMigrations)) {
+			const oldValue = localStorage.getItem(oldKey);
+			if (oldValue !== null && localStorage.getItem(newKey) === null) {
 				localStorage.setItem(newKey, oldValue);
 				migratedCount++;
 			}
-			// Видаляємо старий ключ
-			localStorage.removeItem(oldKey);
 		}
-	}
 
-	localStorage.setItem(MIGRATION_KEY, "true");
-	if (migratedCount > 0) {
-		logService.log(
-			"debug",
-			`[Storage Migration] Migrated ${migratedCount} keys to 'slovko_' prefix.`,
-		);
+		localStorage.setItem(MIGRATION_KEY, "true");
+		if (migratedCount > 0) {
+			logService.log(
+				"debug",
+				`[Storage Migration] Migrated ${migratedCount} keys to 'slovko_' prefix.`,
+			);
+		}
+	} catch {
+		// Leave the marker unset so a later startup can retry.
 	}
 }

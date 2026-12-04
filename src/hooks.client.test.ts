@@ -32,8 +32,7 @@ const event = { url: new URL("https://example.com/Slovko/") } as never;
 function stubBrowser() {
 	const reload = vi.fn();
 	const store = new Map<string, string>();
-	vi.stubGlobal("window", { location: { reload } });
-	vi.stubGlobal("sessionStorage", {
+	const sessionStorage = {
 		getItem: (k: string) => store.get(k) ?? null,
 		setItem: (k: string, v: string) => void store.set(k, v),
 		removeItem: (k: string) => void store.delete(k),
@@ -41,7 +40,9 @@ function stubBrowser() {
 		get length() {
 			return store.size;
 		},
-	});
+	};
+	vi.stubGlobal("window", { location: { reload }, sessionStorage });
+	vi.stubGlobal("sessionStorage", sessionStorage);
 	return { reload, store };
 }
 
@@ -185,10 +186,7 @@ describe("вкладка, відкрита до деплою (VER-OPEN-TAB-SURVI
 		const store = new Map<string, string>();
 		const fetchMock = vi.fn(async () => new Response("fresh"));
 		vi.stubGlobal("fetch", fetchMock);
-		vi.stubGlobal("window", {
-			location: { href: "https://example.com/Slovko/", reload },
-		});
-		vi.stubGlobal("sessionStorage", {
+		const sessionStorage = {
 			getItem: (k: string) => store.get(k) ?? null,
 			setItem: (k: string, v: string) => void store.set(k, v),
 			removeItem: (k: string) => void store.delete(k),
@@ -196,7 +194,12 @@ describe("вкладка, відкрита до деплою (VER-OPEN-TAB-SURVI
 			get length() {
 				return store.size;
 			},
+		};
+		vi.stubGlobal("window", {
+			location: { href: "https://example.com/Slovko/", reload },
+			sessionStorage,
 		});
+		vi.stubGlobal("sessionStorage", sessionStorage);
 
 		await call(new Error("Unable to preload CSS for /Slovko/_app/immutable/assets/0.css"));
 		await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));

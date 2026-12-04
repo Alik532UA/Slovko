@@ -208,6 +208,23 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 		expect(provider.getJson("ніколи-не-записаний")).toBeNull();
 	});
 
+	it("заблоковане сховище та серіалізація не кидають", () => {
+		vi.stubGlobal("window", {
+			get [kind]() {
+				throw new DOMException("denied", "SecurityError");
+			},
+		});
+		const provider = make();
+		expect(provider.getItem("k")).toBeNull();
+		expect(provider.setItem("k", "v")).toBe(false);
+		expect(() => provider.removeItem("k")).not.toThrow();
+		expect(() => provider.clear()).not.toThrow();
+		const cyclic: { self?: unknown } = {};
+		cyclic.self = cyclic;
+		expect(provider.setJson("k", cyclic)).toBe(false);
+		expect(provider.setJson("k", undefined)).toBe(false);
+	});
+
 	/**
 	 * Поведінка без браузера. Пререндер виконує модулі в Node, і сховища там
 	 * немає взагалі — звернення до нього кидає `ReferenceError` і валить збірку

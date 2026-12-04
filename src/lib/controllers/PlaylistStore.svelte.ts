@@ -104,7 +104,7 @@ function createPlaylistStore() {
 	}
 
 	function migrateFromLegacy(oldData: Record<string, unknown>): PlaylistState {
-		const newState = { ...DEFAULT_STATE };
+		const newState = structuredClone(DEFAULT_STATE);
 
 		if (Array.isArray(oldData.favorites)) {
 			newState.systemPlaylists.favorites.words = oldData.favorites.map(
@@ -521,12 +521,9 @@ function createPlaylistStore() {
 				systemPlaylists: { ...DEFAULT_SYSTEM_PLAYLISTS },
 			};
 			if (browser) {
-				localStorageProvider.removeItem(STORAGE_KEY);
-				// Той самий неперфіксований легасі-ключ, що й у `loadState()` — фасад
-				// до нього не дістає за побудовою. Без цього рядка `reset()` лишав би
-				// старі дані, і наступне завантаження підняло б їх назад.
-				// eslint-disable-next-line no-restricted-globals
-				localStorage.removeItem(LEGACY_STORAGE_KEY);
+				// An empty prefixed state prevents legacy reimport without deleting
+				// the unowned shared-origin key.
+				localStorageProvider.setJson(STORAGE_KEY, state);
 			}
 		},
 
