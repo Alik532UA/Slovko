@@ -1,24 +1,28 @@
 import { PlaylistStateSchema, type PlaylistState } from "../data/schemas";
 import { logService } from "../services/logService.svelte";
-import { localStorageProvider } from "../services/storage/storageProvider";
-import { STORAGE_ENV, STORAGE_PREFIX } from "../services/storagePrefix";
-const MIGRATION_KEY = STORAGE_PREFIX + "__migrated_v1";
+import {
+	copyLegacyLocalStorageKeys,
+	localStorageProvider,
+	readLegacyLocalStorageItem,
+} from "../services/storage/storageProvider";
+import { STORAGE_ENV } from "../services/storagePrefix";
+const MIGRATION_KEY = "__migrated_v1";
 
 // Міграція wordApp_ → поточне середовище.
 const WORD_APP_MIGRATION: Record<string, string> = {
-	wordApp_interfaceLanguage: STORAGE_PREFIX + "interfaceLanguage",
-	wordApp_settings: STORAGE_PREFIX + "settings",
-	wordApp_progress: STORAGE_PREFIX + "progress",
-	wordApp_daily_activity: STORAGE_PREFIX + "daily_activity",
-	wordApp_playlists_v2: STORAGE_PREFIX + "playlists_v2",
-	wordApp_playlists: STORAGE_PREFIX + "playlists",
+	wordApp_interfaceLanguage: "interfaceLanguage",
+	wordApp_settings: "settings",
+	wordApp_progress: "progress",
+	wordApp_daily_activity: "daily_activity",
+	wordApp_playlists_v2: "playlists_v2",
+	wordApp_playlists: "playlists",
 };
 
 // Міграція ключів без префіксу → поточне середовище.
 const UNPREFIXED_MIGRATION: Record<string, string> = {
-	app_cache_version: STORAGE_PREFIX + "app_cache_version",
-	app_update_refused_version: STORAGE_PREFIX + "app_update_refused_version",
-	app_update_refused_at: STORAGE_PREFIX + "app_update_refused_at",
+	app_cache_version: "app_cache_version",
+	app_update_refused_version: "app_update_refused_version",
+	app_update_refused_at: "app_update_refused_at",
 };
 
 /**
@@ -27,32 +31,20 @@ const UNPREFIXED_MIGRATION: Record<string, string> = {
 export function migrateStorageKeys() {
 	if (typeof window === "undefined" || STORAGE_ENV !== "prod") return;
 
-	try {
-		if (localStorage.getItem(MIGRATION_KEY)) return;
-		const allMigrations = { ...WORD_APP_MIGRATION, ...UNPREFIXED_MIGRATION };
-		let migratedCount = 0;
-
-		for (const [oldKey, newKey] of Object.entries(allMigrations)) {
-			const oldValue = localStorage.getItem(oldKey);
-			if (oldValue !== null && localStorage.getItem(newKey) === null) {
-				localStorage.setItem(newKey, oldValue);
-				migratedCount++;
-			}
-		}
-
-		localStorage.setItem(MIGRATION_KEY, "true");
-		if (migratedCount > 0) {
-			logService.log(
-				"debug",
-				`[Storage Migration] Copied ${migratedCount} keys to '${STORAGE_PREFIX}' namespace.`,
-			);
-		}
-	} catch (error) {
-		// Leave the marker unset so a later startup can retry.
+	const result = copyLegacyLocalStorageKeys(MIGRATION_KEY, {
+		...WORD_APP_MIGRATION,
+		...UNPREFIXED_MIGRATION,
+	});
+	if (result.status === "failed") {
 		logService.error(
 			"debug",
 			"[Storage Migration] Failed to copy legacy keys",
-			error,
+			result.error,
+		);
+	} else if (result.status === "copied" && result.count > 0) {
+		logService.log(
+			"debug",
+			`[Storage Migration] Copied ${result.count} keys to the current namespace.`,
 		);
 	}
 }
@@ -64,11 +56,19 @@ export function migrateStorageKeys() {
 export function readLegacyPlaylists(): Record<string, unknown> | null {
 	if (typeof window === "undefined") return null;
 
-	try {
-		const raw = localStorage.getItem("playlists");
-		if (raw === null) return null;
+	const read = readLegacyLocalStorageItem("playlists");
+	if (!read.ok) {
+		logService.error(
+			"debug",
+			"[Storage Migration] Failed to read legacy playlists",
+			read.error,
+		);
+		return null;
+	}
+	if (read.value === null) return null;
 
-		const parsed: unknown = JSON.parse(raw);
+	try {
+		const parsed: unknown = JSON.parse(read.value);
 		if (
 			parsed === null ||
 			typeof parsed !== "object" ||

@@ -261,6 +261,15 @@ describe.each(IMPLEMENTATIONS)("$name", ({ kind, make }) => {
 	});
 });
 
+describe("межа міграції", () => {
+	it("читає legacy Web Storage лише storage provider", () => {
+		const migration = readFileSync("src/lib/utils/storageMigration.ts", "utf8");
+		expect(migration).not.toMatch(
+			/\b(?:window\.)?(?:localStorage|sessionStorage)\s*(?:\.|\[)/,
+		);
+	});
+});
+
 /**
  * Префікс — не деталь реалізації, а запис у реєстрі спільного origin. Розбіжність
  * між кодом і реєстром означає, що документ описує чужу ізоляцію: наступний

@@ -248,10 +248,8 @@ describe("екран падіння прибирає лише своє", () => {
 			crash.code,
 			"фільтр за власним префіксом зник — кнопка стирала б чужі кеші",
 		).toMatch(/indexOf\(cachePrefix\)\s*===\s*0/);
-		expect(crash.code).toMatch(/data-cache-prefix/);
-		expect(crash.code).toMatch(/meta\[name="storage-prefix"\]/);
-		expect(crash.code).toMatch(/isDevPath/);
-		expect(crash.code).toMatch(/localhost/);
+		expect(crash.code).toMatch(/meta\[name="cache-prefix"\]/);
+		expect(crash.code).not.toMatch(/data-storage-prefix/);
 		expect(
 			crash.code,
 			"фільтр за власним scope зник — кеші, які називає бібліотека воркера, " +

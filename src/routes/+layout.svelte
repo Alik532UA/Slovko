@@ -34,6 +34,8 @@
 	import { migrateStorageKeys } from "#lib/utils/storageMigration.ts";
 	import { STORAGE_PREFIX } from "#lib/services/storagePrefix.ts";
 	import { CACHE_PREFIX } from "#lib/pwa/cache.ts";
+	import * as themeConfig from "#lib/config/themeFirstFrame.ts";
+	import * as layoutSettings from "#lib/services/layoutSettings.ts";
 	import SpeechErrorModal from "#lib/components/ui/SpeechErrorModal.svelte";
 
 	import "../app.css";
@@ -170,6 +172,7 @@
 		window.addEventListener("error", onWindowError);
 
 		migrateStorageKeys();
+		layoutSettings.updateStorageDiagnostics(settingsStore.value);
 		logService.log("version", "Root layout onMount started");
 
 		// Signal to the global error diagnostics that Svelte has mounted
@@ -296,11 +299,25 @@
 					const newWorker = registration.installing;
 					if (!newWorker) return;
 					newWorker.addEventListener("statechange", () => {
-						if (newWorker.state !== "installed" || !navigator.serviceWorker.controller || isInitialInstall) return;
-						logService.log("version", "New Service Worker found and installed. Triggering banner.");
+						if (
+							newWorker.state !== "installed" ||
+							!navigator.serviceWorker.controller ||
+							isInitialInstall
+						)
+							return;
+						logService.log(
+							"version",
+							"New Service Worker found and installed. Triggering banner.",
+						);
 						// Запобігаємо показу однакових версій
-						if (versionStore.serverVersion && versionStore.currentVersion === versionStore.serverVersion) {
-							logService.log("version", "Current version matches server, ignoring SW update event.");
+						if (
+							versionStore.serverVersion &&
+							versionStore.currentVersion === versionStore.serverVersion
+						) {
+							logService.log(
+								"version",
+								"Current version matches server, ignoring SW update event.",
+							);
 						} else {
 							versionStore.setUpdate(true);
 						}
@@ -370,16 +387,12 @@
 		window.addEventListener("visibilitychange", handleVisibilityChange);
 		window.addEventListener("focus", handleVisibilityChange);
 
-		// OS theme sync
 		const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-		const handleThemeChange = (e: MediaQueryListEvent) => {
-			// Синхронізація лише якщо користувач на базових темах
-			const current = settingsStore.value.theme;
-			if (current === "dark-gray" || current === "light-gray") {
-				settingsStore.setTheme(e.matches ? "dark-gray" : "light-gray");
-			}
-		};
-		mediaQuery.addEventListener("change", handleThemeChange);
+		const stopThemeSync = layoutSettings.listenToSystemTheme(
+			mediaQuery,
+			() => settingsStore.value.theme,
+			(theme) => settingsStore.setTheme(theme),
+		);
 
 		return () => {
 			clearTimeout(startupWatchdog);
@@ -390,7 +403,7 @@
 			window.removeEventListener("click", handleGlobalClick);
 			window.removeEventListener("visibilitychange", handleVisibilityChange);
 			window.removeEventListener("focus", handleVisibilityChange);
-			mediaQuery.removeEventListener("change", handleThemeChange);
+			stopThemeSync();
 			if (handleFirstTouch)
 				window.removeEventListener("touchstart", handleFirstTouch);
 			if (handleFirstClick)
@@ -413,19 +426,7 @@
 	});
 
 	$effect(() => {
-		const { theme, bgType, bgBlur, interfaceLanguage } = settingsStore.value;
-		document.documentElement.setAttribute("data-theme", theme);
-		document.documentElement.setAttribute("data-bg-type", bgType);
-		document.documentElement.setAttribute("data-bg-blur", bgBlur);
-		document.documentElement.lang = interfaceLanguage;
-
-		const isDark = theme === "dark-gray" || theme === "orange";
-		const meta = document.querySelector('meta[name="color-scheme"]');
-		if (meta) {
-			// Те саме, що в скрипті першого кадру: `only light` — відмова від
-			// Auto Dark Theme на Android (UI-UX-v9 `UIUX-ONLY-LIGHT`).
-			meta.setAttribute("content", isDark ? "dark" : "only light");
-		}
+		layoutSettings.applyLayoutSettings(settingsStore.value);
 	});
 
 	// Відстеження зміни сторінок
@@ -563,7 +564,10 @@
 <svelte:window onkeydown={handleShortcut} />
 
 <svelte:head>
-	<meta name="storage-prefix" content={STORAGE_PREFIX} />
+	<meta
+		name="theme-first-frame"
+		content={themeConfig.themeFirstFrame(STORAGE_PREFIX)}
+	/>
 	<meta name="cache-prefix" content={CACHE_PREFIX} />
 	{#if isHidden}
 		<!--
@@ -698,8 +702,7 @@
 						data-testid="startup-diagnostics-text"
 						readonly
 						rows="6"
-						value={diagnosticsFallback}
-					></textarea>
+						value={diagnosticsFallback}></textarea>
 				{/if}
 			</div>
 		{/if}

@@ -34,7 +34,7 @@ describe("legacy storage migration", () => {
 			getItem: (key: string) => data.get(key) ?? null,
 			setItem: (key: string, value: string) => data.set(key, value),
 		};
-		vi.stubGlobal("window", {});
+		vi.stubGlobal("window", { localStorage: store });
 		vi.stubGlobal("localStorage", store);
 		migrateStorageKeys();
 		expect(data.get(STORAGE_PREFIX + "app_cache_version")).toBe("old");
@@ -57,7 +57,7 @@ describe("legacy storage migration", () => {
 				data.set(key, value);
 			},
 		};
-		vi.stubGlobal("window", {});
+		vi.stubGlobal("window", { localStorage: store });
 		vi.stubGlobal("localStorage", store);
 		expect(() => migrateStorageKeys()).not.toThrow();
 		expect(data.has(STORAGE_PREFIX + "__migrated_v1")).toBe(false);
@@ -73,11 +73,12 @@ describe("legacy storage migration", () => {
 			["wordApp_settings", "production"],
 			["playlists", JSON.stringify({ favorites: [] })],
 		]);
-		vi.stubGlobal("window", {});
-		vi.stubGlobal("localStorage", {
+		const store = {
 			getItem: (key: string) => data.get(key) ?? null,
 			setItem: (key: string, value: string) => data.set(key, value),
-		});
+		};
+		vi.stubGlobal("window", { localStorage: store });
+		vi.stubGlobal("localStorage", store);
 
 		migrateStorageKeys();
 		expect(data.has(STORAGE_PREFIX + "settings")).toBe(false);
@@ -93,7 +94,7 @@ describe("legacy storage migration", () => {
 			getItem: (key: string) => data.get(key) ?? null,
 			setItem: (key: string, value: string) => data.set(key, value),
 		};
-		vi.stubGlobal("window", {});
+		vi.stubGlobal("window", { localStorage: store });
 		vi.stubGlobal("localStorage", store);
 
 		expect(readLegacyPlaylists()).toEqual({ favorites: [] });
@@ -103,10 +104,11 @@ describe("legacy storage migration", () => {
 	it("rejects malformed or non-object legacy playlists", async () => {
 		const { readLegacyPlaylists } = await loadMigration("prod");
 		const data = new Map([["playlists", "[]"]]);
-		vi.stubGlobal("window", {});
-		vi.stubGlobal("localStorage", {
+		const store = {
 			getItem: (key: string) => data.get(key) ?? null,
-		});
+		};
+		vi.stubGlobal("window", { localStorage: store });
+		vi.stubGlobal("localStorage", store);
 
 		expect(readLegacyPlaylists()).toBeNull();
 	});

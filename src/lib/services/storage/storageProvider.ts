@@ -9,6 +9,54 @@ export interface StorageProvider {
 	clear(): void;
 }
 
+export type LegacyReadResult =
+	{ ok: true; value: string | null } | { ok: false; error: unknown };
+
+export type LegacyCopyResult =
+	| { status: "copied"; count: number }
+	| { status: "already-migrated" | "unavailable"; count: 0 }
+	| { status: "failed"; count: number; error: unknown };
+
+/** Read an explicitly named unprefixed key; migration callers must never delete it. */
+export function readLegacyLocalStorageItem(key: string): LegacyReadResult {
+	if (typeof window === "undefined") return { ok: true, value: null };
+	try {
+		return { ok: true, value: window.localStorage.getItem(key) };
+	} catch (error) {
+		return { ok: false, error };
+	}
+}
+
+/** Copy only explicitly named legacy keys; retain every source on the shared origin. */
+export function copyLegacyLocalStorageKeys(
+	markerKey: string,
+	mappings: Readonly<Record<string, string>>,
+): LegacyCopyResult {
+	if (typeof window === "undefined") return { status: "unavailable", count: 0 };
+	let count = 0;
+	try {
+		const store = window.localStorage;
+		const marker = STORAGE_PREFIX + markerKey;
+		if (store.getItem(marker) !== null) {
+			return { status: "already-migrated", count: 0 };
+		}
+
+		for (const [legacyKey, key] of Object.entries(mappings)) {
+			const value = store.getItem(legacyKey);
+			const prefixedKey = STORAGE_PREFIX + key;
+			if (value !== null && store.getItem(prefixedKey) === null) {
+				store.setItem(prefixedKey, value);
+				count++;
+			}
+		}
+
+		store.setItem(marker, "true");
+		return { status: "copied", count };
+	} catch (error) {
+		return { status: "failed", count, error };
+	}
+}
+
 class BrowserStorageProvider implements StorageProvider {
 	constructor(
 		private readonly area: "localStorage" | "sessionStorage",

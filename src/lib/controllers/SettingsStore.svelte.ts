@@ -8,6 +8,7 @@ import { SyncService } from "../services/firebase/SyncService.svelte";
 import { localStorageProvider } from "../services/storage/storageProvider";
 import { STORAGE_PREFIX } from "../services/storagePrefix";
 import { logService } from "../services/logService.svelte";
+import { themeColorScheme } from "../config/themeFirstFrame";
 import {
 	ALL_LEVELS,
 	type Language,
@@ -165,8 +166,7 @@ function createSettingsStore() {
 			const shown = theme ?? settings.theme;
 			document.documentElement.setAttribute("data-theme", shown);
 			const meta = document.querySelector('meta[name="color-scheme"]');
-			const темна = shown === "dark-gray" || shown === "orange";
-			if (meta) meta.setAttribute("content", темна ? "dark" : "only light");
+			if (meta) meta.setAttribute("content", themeColorScheme(shown));
 		},
 
 		/** Internal update for SyncService to avoid infinite loops */
