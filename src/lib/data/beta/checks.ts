@@ -77,6 +77,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: "Натисніть кнопку режиму навчання й проведіть карткою вгору. Картка мусить полетіти вгору, а на її місці з'явитися наступна.",
 					en: "Tap the learning mode button and swipe a card up. The card must fly up and the next one must take its place.",
 				},
+				steps: {
+					uk: [
+						"На ігровому екрані у верхній панелі статистики натисніть кнопку режиму карток (навчання).",
+						"Проведіть по центру картки вгору пальцем або мишею й переконайтеся, що картка злетіла вгору та змінилася наступною.",
+					],
+					en: [
+						"On the game screen tap the learning-mode button on the top stats bar.",
+						"Swipe a card upward and verify it animates off and the next card appears.",
+					],
+				},
 				coverage: "manual",
 				testid: "learning-mode-btn",
 			},
@@ -96,6 +106,18 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: "Відкрийте вибір режиму, оберіть «Потік» та почніть тренування; натисніть кнопку показу відповіді й перевірте, що з'являються переклад, озвучення та кнопки «Повторити» й «Знаю».",
 					en: "Open the mode picker, choose Flow and start a session; tap the show answer button and verify that the translation, speech and Repeat / Know buttons appear.",
+				},
+				steps: {
+					uk: [
+						"На нижній панелі відкрийте вибір режиму та запустіть режим «Потік».",
+						"На картці речення натисніть кнопку показу відповіді.",
+						"Перевірте появу перекладу, озвучення й кнопок «Повторити» та «Знаю».",
+					],
+					en: [
+						"Open the mode picker from the bottom bar and start «Flow» mode.",
+						"Tap the reveal-answer button on the sentence card.",
+						"Verify the translation, speech playback, and Repeat / Know buttons appear.",
+					],
 				},
 				coverage: "manual",
 				testid: "flow-reveal-btn",
@@ -145,6 +167,18 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: "Позначте два рівні одночасно й почніть навчання. У грі мусять траплятися слова з обох рівнів.",
 					en: "Select two levels at once and start learning. Words from both levels must show up in the game.",
+				},
+				steps: {
+					uk: [
+						"Натисніть кнопку вибору рівня у нижній панелі.",
+						"Позначте два рівні (наприклад, A1 та A2) й натисніть кнопку початку навчання.",
+						"Зіграйте кілька пар і переконайтеся, що трапляються слова з обох рівнів.",
+					],
+					en: [
+						"Tap the level selector in the bottom bar.",
+						"Select two levels (e.g. A1 and A2) and press Start learning.",
+						"Play several cards and verify words come from both selected levels.",
+					],
 				},
 				coverage: "manual",
 				testid: "level-topic-learn-btn",
@@ -224,6 +258,18 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: "Натисніть кнопку транскрипції для правого стовпця. Під кожним словом праворуч мусить з'явитися запис вимови у квадратних дужках.",
 					en: "Tap the transcription button for the right column. A bracketed pronunciation must appear under every word on the right.",
 				},
+				steps: {
+					uk: [
+						"Відкрийте меню та перейдіть у розділ «Мови».",
+						"У блоці мов карток увімкніть перемикач транскрипції біля правого стовпця і поверніться до гри.",
+						"Перевірте наявність транскрипції у квадратних дужках під словами правого стовпця.",
+					],
+					en: [
+						"Open Menu and select «Languages».",
+						"Enable the transcription toggle next to the right column card language and return to the board.",
+						"Verify bracketed phonetic transcriptions appear under every word in the right column.",
+					],
+				},
 				coverage: "manual",
 				testid: "transcription-right-btn",
 			},
@@ -251,6 +297,18 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: "На комп'ютері наведіть курсор на картку теми, якою ЗАРАЗ не користуєтесь, і НЕ натискайте. Сторінка мусить показати цю тему цілком, а щойно курсор піде — повернутися до попередньої. Самі картки мусять бути пофарбовані кожна під СВОЮ тему, а не всі під поточну.",
 					en: "On a desktop, hover the card of a theme you are NOT using and do NOT click. The page must show that theme in full and return to the previous one as soon as the pointer leaves. The cards themselves must each be coloured in THEIR OWN theme, not all in the current one.",
+				},
+				steps: {
+					uk: [
+						"Відкрийте «Меню» -> «Оформлення» (Теми) на комп'ютері.",
+						"Перевірте, що кожна картка теми пофарбована у власну палітру.",
+						"Наведіть курсор на неактивну картку без кліку й відведіть його назад, перевіряючи передперегляд і повернення.",
+					],
+					en: [
+						"Open Menu -> «Themes» on a desktop.",
+						"Verify each theme card renders in its own palette.",
+						"Hover an inactive theme card without clicking and move away to confirm live preview and restoration.",
+					],
 				},
 				coverage: "manual",
 				testid: "theme-card-*",
@@ -475,6 +533,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 					uk: "Натисніть пункт зміни пароля в профілі. Мусить відкритися форма з трьома полями: поточний пароль, новий і його підтвердження.",
 					en: "Tap the change password item in the profile. A form with three fields must open: current password, new one and its confirmation.",
 				},
+				steps: {
+					uk: [
+						"Відкрийте «Меню» -> «Акаунт» (Профіль), увійшовши в обліковий запис.",
+						"Натисніть пункт зміни пароля й перевірте наявність трьох полів (поточний, новий, підтвердження).",
+					],
+					en: [
+						"Open Menu -> «Account» (Profile) while signed in.",
+						"Tap Change password and confirm three fields open (current, new, confirm).",
+					],
+				},
 				coverage: "manual",
 				testid: "profile-change-password-btn",
 			},
@@ -484,6 +552,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: "У формі зміни пароля введіть різні значення в поле нового пароля й у поле підтвердження. Пароль НЕ мусить змінитися, а під формою мусить з'явитися пояснення.",
 					en: "In the change password form, type different values into the new password and the confirmation field. The password must NOT change, and an explanation must appear under the form.",
+				},
+				steps: {
+					uk: [
+						"У відкритій формі зміни пароля введіть поточний пароль, а у поля нового пароля й підтвердження — різні рядки.",
+						"Натисніть кнопку збереження й переконайтеся, що під формою з'явилася помилка, а пароль не змінився.",
+					],
+					en: [
+						"In the change-password form type the current password and two different values for new and confirm.",
+						"Submit the form and confirm an error hint appears while the password stays unchanged.",
+					],
 				},
 				coverage: "manual",
 				testid: "change-password-submit-btn",
@@ -563,6 +641,16 @@ export const BETA_TABS: readonly BetaTab[] = [
 				text: {
 					uk: "Знайдіть людину за поштою в полі пошуку й натисніть кнопку підписки. Лічильник підписок мусить збільшитися одразу.",
 					en: "Find a person by email in the search field and tap follow. The following counter must go up at once.",
+				},
+				steps: {
+					uk: [
+						"Відкрийте «Меню» -> «Люди» та перейдіть у пошук користувачів.",
+						"Введіть точну адресу електронної пошти іншого акаунта й натисніть кнопку підписки — лічильник підписок має збільшитися одразу.",
+					],
+					en: [
+						"Open Menu -> «People» and focus the user search input.",
+						"Enter another player's exact email and tap Follow to verify the following counter increments right away.",
+					],
 				},
 				coverage: "manual",
 				testid: "search-users-input",

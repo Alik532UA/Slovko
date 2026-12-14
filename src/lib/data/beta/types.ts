@@ -27,6 +27,11 @@ export interface Localized {
 	en: string;
 }
 
+export interface LocalizedSteps {
+	uk: readonly string[];
+	en: readonly string[];
+}
+
 /**
  * Чи може це перевірити машина.
  *
@@ -48,6 +53,7 @@ export interface BetaCheck {
 	id: string;
 	category: Localized;
 	text: Localized;
+	steps?: LocalizedSteps;
 	coverage: Coverage;
 	/** Обов'язковий для `covered`, заборонений для решти. Шлях від кореня. */
 	test?: string;

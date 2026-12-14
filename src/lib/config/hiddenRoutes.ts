@@ -16,8 +16,10 @@
  * зробити з неї секрет.
  */
 
+import hiddenRoutesJson from "#lib/i18n/hidden-routes.json";
+
 /** Сегменти без слешів по краях: `beta-test-checklists`, не `/beta-…/`. */
-export const HIDDEN_ROUTES: readonly string[] = ["beta-test-checklists"];
+export const HIDDEN_ROUTES: readonly string[] = Object.values(hiddenRoutesJson);
 
 /** Чи належить шлях (`/Slovko/beta-test-checklists/`) прихованому маршруту. */
 export function isHiddenRoute(pathname: string): boolean {

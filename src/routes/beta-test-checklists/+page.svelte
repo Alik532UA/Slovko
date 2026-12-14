@@ -95,6 +95,13 @@
 			{betaChecklistStore.doneOnThisVersion} / {betaChecklistStore.total}
 			{lang === "uk" ? "позначено на цій збірці" : "marked on this build"}
 		</p>
+		{#if betaChecklistStore.staleCount > 0}
+			<p class="beta__meta" data-testid="beta-stale-count">
+				{lang === "uk"
+					? `З інших версій: ${betaChecklistStore.staleCount}`
+					: `From other builds: ${betaChecklistStore.staleCount}`}
+			</p>
+		{/if}
 		<button
 			class="beta__lang"
 			data-testid="beta-lang-btn"
@@ -159,6 +166,14 @@
 			</a>
 		{/each}
 	</p>
+
+	{#if groups.length === 0}
+		<p class="beta__meta" data-testid="beta-empty-text">
+			{lang === "uk"
+				? "Тут поки нічого — перевірок у цьому розділі ще немає."
+				: "Nothing here yet — there are no checks in this tab yet."}
+		</p>
+	{/if}
 
 	{#each groups as group, levelIndex (group.coverage)}
 		<!--

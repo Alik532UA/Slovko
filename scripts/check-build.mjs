@@ -18,6 +18,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { inflateSync } from "node:zlib";
 import { checkGeo, parseRobots } from "./check-geo.mjs";
 
 const BUILD = "build";
@@ -31,7 +32,10 @@ const BASE = process.env.BASE_PATH ?? "/Slovko";
  * звичайний Node без збірки, і `$lib` йому не резолвиться. Розбіжність двох
  * копій ловить `src/beta-checklist.test.ts`, який читає обидва файли.
  */
-const HIDDEN_ROUTES = ["beta-test-checklists"];
+const hiddenRoutesJson = JSON.parse(
+	readFileSync("src/lib/i18n/hidden-routes.json", "utf8"),
+);
+const HIDDEN_ROUTES = Object.values(hiddenRoutesJson);
 const isHidden = (where) => HIDDEN_ROUTES.some((r) => where.includes(`/${r}/`));
 
 /**
@@ -535,19 +539,74 @@ for (const file of files.filter((f) => /\.(html|js|json|css)$/.test(f))) {
 		}
 
 		/*
-		 * `maskable` — обіцянка з двох половин (суцільне тло плюс вміст у
-		 * центральних 80%), і перевірити її можна лише декодуванням PNG.
-		 * Гейта на геометрію тут немає, тож заявляти її не можна: значки цього
-		 * проєкту заміряно, і другу половину вони не виконують.
+		 * `maskable` — обіцянка з двох половин: суцільне непрозоре тло та
+		 * весь істотний вміст у центральному колі діаметром 80% сторони.
+		 * Перевіряється декодуванням PNG прямо тут.
 		 */
 		const maskable = (manifest.icons ?? []).filter((icon) =>
 			String(icon.purpose ?? "").includes("maskable"),
 		);
-		if (maskable.length > 0) {
-			fail(
-				"build/manifest.json: заявлено maskable, а перевірити геометрію значка " +
-					"нема чим. Заміри — у PROJECT-CONTEXT.md.",
-			);
+		for (const icon of maskable) {
+			const file = join(BUILD, String(icon.src).slice(BASE.length + 1));
+			if (!existsSync(file)) continue;
+			const buf = readFileSync(file);
+			const w = buf.readUInt32BE(16);
+			const h = buf.readUInt32BE(20);
+			const bd = buf[24];
+			const ct = buf[25];
+			if (w !== h || bd !== 8 || (ct !== 2 && ct !== 6)) {
+				fail(`build/manifest.json: maskable ${icon.src} має непідтримуваний формат (${w}x${h}, ct=${ct})`);
+				continue;
+			}
+			const idat = [];
+			for (let o = 8; o < buf.length;) {
+				const len = buf.readUInt32BE(o);
+				const tag = buf.subarray(o + 4, o + 8).toString();
+				if (tag === "IDAT") idat.push(buf.subarray(o + 8, o + 8 + len));
+				o += 12 + len;
+			}
+			const raw = inflateSync(Buffer.concat(idat));
+			const bpp = ct === 6 ? 4 : 3;
+			const stride = 1 + w * bpp;
+			const px = Buffer.alloc(w * h * bpp);
+			const paeth = (a, b, c) => {
+				const p = a + b - c;
+				const pa = Math.abs(p - a);
+				const pb = Math.abs(p - b);
+				const pc = Math.abs(p - c);
+				return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+			};
+			for (let y = 0; y < h; y++) {
+				const f = raw[y * stride];
+				for (let x = 0; x < w * bpp; x++) {
+					const v = raw[y * stride + 1 + x];
+					const a = x >= bpp ? px[y * w * bpp + x - bpp] : 0;
+					const b0 = y > 0 ? px[(y - 1) * w * bpp + x] : 0;
+					const c = x >= bpp && y > 0 ? px[(y - 1) * w * bpp + x - bpp] : 0;
+					const pred = f === 0 ? 0 : f === 1 ? a : f === 2 ? b0 : f === 3 ? (a + b0) >> 1 : paeth(a, b0, c);
+					px[y * w * bpp + x] = (v + pred) & 0xff;
+				}
+			}
+			const [bgR, bgG, bgB] = [px[0], px[1], px[2]];
+			let maxR = 0;
+			for (let y = 0; y < h; y++) {
+				for (let x = 0; x < w; x++) {
+					const i = (y * w + x) * bpp;
+					if (ct === 6 && px[i + 3] < 255) {
+						fail(`build/manifest.json: maskable ${icon.src} має прозорі пікселі`);
+						maxR = Infinity;
+						break;
+					}
+					if (Math.abs(px[i] - bgR) > 8 || Math.abs(px[i + 1] - bgG) > 8 || Math.abs(px[i + 2] - bgB) > 8) {
+						const d = Math.hypot(x - w / 2 + 0.5, y - h / 2 + 0.5);
+						if (d > maxR) maxR = d;
+					}
+				}
+				if (maxR === Infinity) break;
+			}
+			if (maxR !== Infinity && maxR > w * 0.4) {
+				fail(`build/manifest.json: вміст maskable ${icon.src} виходить за safe zone (r=${maxR.toFixed(1)} > ${(w * 0.4).toFixed(1)})`);
+			}
 		}
 	}
 }

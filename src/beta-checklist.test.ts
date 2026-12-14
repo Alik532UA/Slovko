@@ -315,6 +315,24 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 			(c) => c.id,
 		);
 		expect(curly, "апостроф мусить бути один і той самий").toEqual([]);
+
+		const stepBad: string[] = [];
+		for (const c of ALL_CHECKS) {
+			if (!c.steps) continue;
+			if (c.steps.uk.length === 0 || c.steps.uk.length !== c.steps.en.length) {
+				stepBad.push(`${c.id}: непарні або порожні кроки`);
+			}
+			for (const s of c.steps.uk) {
+				if (!s.trim() || /^\s*\d+[.)]/.test(s)) stepBad.push(`${c.id}.steps.uk`);
+				if (/[’ʼ`]/.test(s)) stepBad.push(`${c.id}.steps.uk апостроф`);
+			}
+			for (const s of c.steps.en) {
+				if (!s.trim() || /^\s*\d+[.)]/.test(s) || /[Ѐ-ӿ]/.test(s)) {
+					stepBad.push(`${c.id}.steps.en`);
+				}
+			}
+		}
+		expect(stepBad).toEqual([]);
 	});
 
 	it("порядок рівнів покриття саме manual → testable → covered (§ 3)", () => {
@@ -322,6 +340,14 @@ describe("чеклист бета-тестування (BETA-CHECKLIST-v8 § 5)"
 	});
 
 	it("сторінка чеклиста прихована в трьох місцях, і слаг лише ASCII (§ 4)", () => {
+		const hiddenSrc = readFileSync(join(ROOT, "src/lib/config/hiddenRoutes.ts"), "utf8");
+		expect(hiddenSrc).toContain("hidden-routes.json");
+		const hiddenJson = JSON.parse(
+			readFileSync(join(ROOT, "src/lib/i18n/hidden-routes.json"), "utf8"),
+		) as Record<string, string>;
+		for (const slug of Object.values(hiddenJson)) {
+			expect(HIDDEN_ROUTES).toContain(slug);
+		}
 		for (const route of HIDDEN_ROUTES) {
 			// Кириличний гомогліф дає адресу, яка виглядає правильною й не
 			// працює: у шляху вона percent-кодується, а в diff різниці не видно.

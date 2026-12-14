@@ -186,6 +186,11 @@ class BetaChecklistStore {
 		}).length;
 	}
 
+	/** Скільки позначок лишилося від інших версій. */
+	get staleCount(): number {
+		return ALL_CHECKS.filter((c) => this.isStale(c.id)).length;
+	}
+
 	get total(): number {
 		return ALL_CHECKS.length;
 	}

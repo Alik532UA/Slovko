@@ -63,6 +63,18 @@
 			{check.text[lang]}
 		</p>
 
+		{#if check.steps}
+			<ol
+				class="item__steps"
+				aria-label={lang === "uk" ? "Кроки перевірки" : "Verification steps"}
+				data-testid="beta-check-{tid}-list"
+			>
+				{#each check.steps[lang] as step, i (`${check.id}-step-${i}`)}
+					<li>{step}</li>
+				{/each}
+			</ol>
+		{/if}
+
 		{#if check.test}
 			<p class="item__aside">{check.test}</p>
 		{/if}
@@ -97,30 +109,31 @@
 
 <style>
 	.item {
+		color-scheme: light dark;
+		--vote-ok: light-dark(#15803d, #22c55e);
+		--vote-fail: light-dark(#b91c1c, #f87171);
+		--vote-unclear: light-dark(#92400e, #fbbf24);
+		--vote-skip: light-dark(#0369a1, #38bdf8);
 		display: grid;
 		grid-template-columns: 2rem 1fr;
 		gap: 0.75rem;
 		padding: 0.85rem;
-		border: 1px solid var(--border);
+		border: 2px solid var(--border);
 		border-radius: 14px;
 		background: var(--bg-primary);
 	}
 
 	.item.item--ok {
-		border-color: var(--toast-success, #22c55e);
-		border-width: 2px;
+		border-color: var(--vote-ok);
 	}
 	.item.item--fail {
-		border-color: var(--toast-error, #ef4444);
-		border-width: 2px;
+		border-color: var(--vote-fail);
 	}
 	.item.item--unclear {
-		border-color: var(--toast-warning, #eab308);
-		border-width: 2px;
+		border-color: var(--vote-unclear);
 	}
 	.item.item--skip {
-		border-color: #3b82f6;
-		border-width: 2px;
+		border-color: var(--vote-skip);
 	}
 
 	.item__num {
@@ -158,6 +171,17 @@
 		line-height: 1.5;
 	}
 
+	.item__steps {
+		margin: 0;
+		padding-left: 1.25rem;
+		font-size: 0.86rem;
+		line-height: 1.45;
+		color: var(--text-secondary);
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
 	.item__aside {
 		margin: 0;
 		font-size: 0.8rem;
@@ -177,10 +201,6 @@
 	 * `aria-pressed` каже те саме читалці.
 	 */
 	.vote {
-		--vote-ok: var(--toast-success, #22c55e);
-		--vote-fail: var(--toast-error, #ef4444);
-		--vote-unclear: var(--toast-warning, #eab308);
-		--vote-skip: #3b82f6;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
