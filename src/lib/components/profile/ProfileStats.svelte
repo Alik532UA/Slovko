@@ -298,7 +298,6 @@
 	.stat-card {
 		background: rgba(255, 255, 255, 0.03);
 		backdrop-filter: blur(16px);
-		-webkit-backdrop-filter: blur(16px);
 		padding: 0.8rem 1.25rem;
 		border-radius: 16px;
 		display: flex;

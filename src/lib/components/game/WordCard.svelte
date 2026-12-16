@@ -201,7 +201,6 @@
 
 		/* Початковий стан: без блюру (для чистого руху) */
 		backdrop-filter: blur(0px) saturate(100%);
-		-webkit-backdrop-filter: blur(0px) saturate(100%);
 
 		transition:
 			transform 0.15s ease,
@@ -215,7 +214,6 @@
 
 	.word-card.blurred {
 		backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-		-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
 	}
 
 	.word-text {

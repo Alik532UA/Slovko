@@ -250,7 +250,6 @@
 		text-decoration: none;
 		width: 100%;
 		backdrop-filter: blur(var(--glass-blur));
-		-webkit-backdrop-filter: blur(var(--glass-blur));
 	}
 
 	.menu-item:hover {

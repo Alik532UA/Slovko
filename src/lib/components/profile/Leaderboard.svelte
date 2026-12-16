@@ -468,7 +468,6 @@
 		align-items: center;
 		background: rgba(255, 255, 255, 0.03);
 		backdrop-filter: blur(16px);
-		-webkit-backdrop-filter: blur(16px);
 		padding: 0.85rem 1rem;
 		border-radius: 16px;
 		border: 1px solid rgba(255, 255, 255, 0.05);

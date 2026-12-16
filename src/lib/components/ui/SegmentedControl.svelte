@@ -118,7 +118,6 @@
 		/* Точна відповідність фону stat-card та leaderboard-item */
 		background: rgba(255, 255, 255, 0.03);
 		backdrop-filter: blur(16px);
-		-webkit-backdrop-filter: blur(16px);
 		padding: 5px;
 		border-radius: 20px;
 		position: relative;
