@@ -1,7 +1,7 @@
 {
 	"name": "slovko",
 	"private": true,
-	"version": "0.7.771",
+	"version": "0.7.772",
 	"type": "module",
 	"engines": {
 		"node": ">=24"
@@ -53,7 +53,7 @@
 		"eslint": "^10.16.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
-		"glob": "^13.0.0",
+		"glob": "^15.0.3",
 		"husky": "^9.1.7",
 		"js-yaml": "^5.5.1",
 		"prettier": "^3.10.2",
