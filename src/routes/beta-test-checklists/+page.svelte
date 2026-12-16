@@ -41,7 +41,13 @@
 
 	let lang = $state<"uk" | "en">("uk");
 
-	onMount(() => betaChecklistStore.load());
+	// Сторінка пререндерена: кнопки видно раніше, ніж вони щось роблять. Ознака
+	// готовності потрібна e2e, інакше перший клік на повільній машині губиться.
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+		return betaChecklistStore.load();
+	});
 
 	const activeTab = $derived(
 		BETA_TABS.find((t) => t.id === activeTabId) ?? BETA_TABS[0],
@@ -82,7 +88,7 @@
 	<title>Чеклист бета-тестування — Slovko</title>
 </svelte:head>
 
-<div class="beta" data-testid="beta-page-container">
+<div class="beta" data-testid="beta-page-container" data-hydrated={hydrated}>
 	<header class="beta__head">
 		<h1 data-testid="beta-title">
 			{lang === "uk" ? "Чеклист бета-тестування" : "Beta testing checklist"}

@@ -49,6 +49,11 @@ test.beforeEach(async ({ page }) => {
 	await expect(page.getByTestId("beta-page-container")).toBeVisible({
 		timeout: 20_000,
 	});
+	await expect(page.getByTestId("beta-page-container")).toHaveAttribute(
+		"data-hydrated",
+		"true",
+		{ timeout: 30_000 },
+	);
 });
 
 test("позначка переживає перезавантаження", async ({ page }) => {

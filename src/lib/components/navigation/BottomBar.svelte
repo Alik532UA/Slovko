@@ -199,7 +199,7 @@
 		<button
 			class="level-btn"
 			onclick={() => navigationState.openModal("levels")}
-			aria-label={$_("common.tooltips.selectLevel")}
+			aria-label={`${currentLabel} — ${$_("common.tooltips.selectLevel")}`}
 			aria-haspopup="dialog"
 			data-testid="level-topic-selector-btn"
 			title=""
