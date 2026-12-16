@@ -287,7 +287,7 @@
 		.auth-card {
 			max-width: 100%;
 			padding: 1.25rem;
-			border-radius: 0;
+			border-radius: 16px;
 		}
 	}
 
@@ -295,7 +295,7 @@
 		text-align: center;
 		margin: 0 0 0.25rem;
 		font-size: 1.35rem;
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--text-primary);
 	}
 

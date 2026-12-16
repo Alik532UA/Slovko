@@ -542,7 +542,7 @@
 	.flag-btn.selected {
 		border-color: var(--selected-border);
 		opacity: 1;
-		box-shadow: 0 0 16px rgba(58, 143, 214, 0.5);
+		box-shadow: none;
 		transform: scale(1.3);
 		z-index: 2;
 	}

@@ -202,12 +202,12 @@ ${logs}
 		font-size: 1.75rem;
 		margin-bottom: 0.5rem;
 		color: var(--text-primary);
-		font-weight: 800;
+		font-weight: 600;
 	}
 
 	.status {
 		color: var(--status-danger);
-		font-weight: bold;
+		font-weight: 600;
 		margin-bottom: 0.75rem;
 		font-size: 1.1rem;
 	}
@@ -235,7 +235,7 @@ ${logs}
 		padding: 1rem 1.5rem;
 		border-radius: 14px;
 		border: none;
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 		font-size: 1rem;
 		transition: var(--hover-transition);

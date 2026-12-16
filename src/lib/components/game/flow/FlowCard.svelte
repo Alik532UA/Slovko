@@ -197,7 +197,7 @@
 		color: var(--text-secondary);
 		border: 1px solid var(--border);
 		font-size: 0.72rem;
-		font-weight: 800;
+		font-weight: 600;
 		letter-spacing: 0.04em;
 	}
 	.icon-btn {
@@ -253,7 +253,7 @@
 	.prompt-text {
 		margin: 0.35rem 0 0;
 		font-size: clamp(1.25rem, 4.8cqi, 1.75rem);
-		font-weight: 700;
+		font-weight: 600;
 		line-height: 1.35;
 		text-wrap: balance;
 		color: var(--text-primary);
@@ -280,7 +280,7 @@
 		background: var(--accent-hover);
 		color: var(--text-on-accent);
 		font-size: 1rem;
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 		transition: var(--hover-transition);
 	}
@@ -315,7 +315,7 @@
 		padding: 0.9rem 0.75rem;
 		border-radius: 14px;
 		font-size: 0.95rem;
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 		transition: var(--hover-transition);
 	}

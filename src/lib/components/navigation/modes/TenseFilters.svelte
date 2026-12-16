@@ -115,8 +115,8 @@
 
 	.section-label {
 		font-size: 0.75rem;
-		font-weight: 800;
-		text-transform: uppercase;
+		font-weight: 600;
+		text-transform: none;
 		letter-spacing: 0.08em;
 	}
 
@@ -179,7 +179,7 @@
 
 	.card-label {
 		font-size: 0.85rem;
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--text-primary);
 		text-align: center;
 		line-height: 1.1;
@@ -187,7 +187,7 @@
 	}
 
 	.modern-form-card.selected .card-label {
-		font-weight: 800;
+		font-weight: 600;
 		color: white;
 	}
 

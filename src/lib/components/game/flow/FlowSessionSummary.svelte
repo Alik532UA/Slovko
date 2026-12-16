@@ -127,7 +127,7 @@
 	.summary-title {
 		margin: 0;
 		font-size: 1.35rem;
-		font-weight: 800;
+		font-weight: 600;
 		color: var(--text-primary);
 	}
 
@@ -171,7 +171,7 @@
 
 	.metric-value {
 		font-size: 1.35rem;
-		font-weight: 800;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		color: var(--text-primary);
 	}
@@ -190,7 +190,7 @@
 		padding: 0.85rem 0.75rem;
 		border-radius: 14px;
 		font-size: 0.92rem;
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 		transition: var(--hover-transition);
 	}

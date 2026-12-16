@@ -179,7 +179,7 @@
 	 */
 	.step-num {
 		font-size: 1.1rem;
-		font-weight: 800;
+		font-weight: 600;
 		color: var(--text-secondary);
 		width: 24px;
 		display: flex;

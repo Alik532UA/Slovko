@@ -107,12 +107,12 @@
 		align-items: center;
 		gap: 0.25rem;
 		font-size: 0.65rem;
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--status-success);
 		background: var(--status-success-bg);
 		padding: 0.15rem 0.4rem;
 		border-radius: 4px;
-		text-transform: uppercase;
+		text-transform: none;
 		letter-spacing: 0.02em;
 	}
 

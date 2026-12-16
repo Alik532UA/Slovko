@@ -313,7 +313,7 @@
 		flex: 1;
 		padding: 1rem;
 		border-radius: 16px;
-		font-weight: 700;
+		font-weight: 600;
 		font-size: 1rem;
 		cursor: pointer;
 		transition: var(--hover-transition);

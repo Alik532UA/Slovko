@@ -490,7 +490,7 @@
 	}
 
 	.rank-num {
-		font-weight: 800;
+		font-weight: 600;
 		color: var(--text-secondary);
 		font-size: 0.95rem;
 	}
@@ -509,8 +509,8 @@
 		font-size: 0.65rem;
 		padding: 0.15rem 0.45rem;
 		border-radius: 6px;
-		font-weight: 800;
-		text-transform: uppercase;
+		font-weight: 600;
+		text-transform: none;
 		letter-spacing: 0.02em;
 		flex-shrink: 0;
 	}
@@ -522,7 +522,7 @@
 	}
 
 	.score-val {
-		font-weight: 800;
+		font-weight: 600;
 		color: var(--text-primary);
 		font-size: 1rem;
 	}

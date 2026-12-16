@@ -158,7 +158,7 @@
 	h2 {
 		margin: 0;
 		font-size: 1.75rem;
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--text-primary);
 	}
 
@@ -185,8 +185,8 @@
 
 	.lang-label {
 		font-size: 0.65rem;
-		font-weight: 700;
-		text-transform: uppercase;
+		font-weight: 600;
+		text-transform: none;
 		letter-spacing: 0.05em;
 		color: var(--text-secondary);
 		opacity: 0.6;
@@ -212,7 +212,7 @@
 		font-size: 0.9rem;
 		font-weight: 600;
 		color: var(--text-secondary);
-		text-transform: uppercase;
+		text-transform: none;
 		letter-spacing: 0.05em;
 		padding-left: 0.5rem;
 	}

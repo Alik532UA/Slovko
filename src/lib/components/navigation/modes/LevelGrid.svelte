@@ -139,7 +139,7 @@
 
 	.item-title {
 		font-size: 1.1rem;
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--text-primary);
 		line-height: 1.25;
 	}
@@ -202,7 +202,7 @@
 	}
 
 	.count-badge {
-		font-weight: 700;
+		font-weight: 600;
 		font-size: 0.9rem;
 		color: var(--text-primary);
 		min-width: 1.5rem;

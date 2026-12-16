@@ -135,7 +135,7 @@
 
 	.item-title {
 		font-size: 0.95rem;
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--text-primary);
 		line-height: 1.2;
 	}
@@ -144,7 +144,7 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		color: var(--text-secondary);
-		text-transform: uppercase;
+		text-transform: none;
 		letter-spacing: 0.05em;
 	}
 </style>

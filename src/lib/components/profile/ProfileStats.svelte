@@ -361,7 +361,7 @@
 
 	.stat-card .value {
 		font-size: 1.3rem;
-		font-weight: 800;
+		font-weight: 600;
 		color: var(--text-primary);
 		line-height: 1.2;
 		display: flex;
@@ -425,7 +425,7 @@
 		padding: 0.85rem;
 		border-radius: 14px;
 		font-size: 0.9rem;
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 		transition: var(--hover-transition);
 		position: relative;

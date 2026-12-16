@@ -299,7 +299,7 @@
 
 	.word {
 		font-size: 2rem;
-		font-weight: 800;
+		font-weight: 600;
 		color: var(--text-primary);
 		margin-bottom: 0.5rem;
 		word-break: normal;

@@ -113,7 +113,7 @@
 
 	.item-title {
 		font-size: 1rem;
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--text-primary);
 		line-height: 1.25;
 		flex: 1;

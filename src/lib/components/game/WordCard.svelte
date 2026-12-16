@@ -263,7 +263,7 @@
 		background: rgba(var(--accent-rgb), 0.7);
 		border-color: var(--selected-border);
 		animation: selectedPulse 2s infinite ease-in-out;
-		box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.3);
+		box-shadow: none;
 	}
 
 	.word-card.dimmed {
@@ -276,11 +276,11 @@
 		0%,
 		100% {
 			transform: scale(1) translateZ(0);
-			box-shadow: 0 0 5px rgba(var(--accent-rgb), 0.2);
+			box-shadow: none;
 		}
 		50% {
 			transform: scale(1.02) translateZ(0);
-			box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.5);
+			box-shadow: none;
 		}
 	}
 
@@ -322,7 +322,7 @@
 		50% {
 			transform: scale(1.03);
 			background-color: rgba(233, 84, 32, 0.18);
-			box-shadow: 0 0 30px rgba(233, 84, 32, 0.45);
+			box-shadow: none;
 		}
 		100% {
 			transform: scale(1);

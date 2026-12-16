@@ -53,7 +53,7 @@
 	}
 	.badge {
 		font-size: 0.625rem;
-		font-weight: 700;
+		font-weight: 600;
 		padding: 1px 4px;
 		border-radius: 3px;
 		background: rgba(255, 255, 255, 0.15);

@@ -100,7 +100,7 @@
 		"confirmDelete": "Bu playlistni silmege isteysiñizmi?",
 		"importError": "İmport hatası. Fayl formatını teşkeriñiz.",
 		"importInvalidFormat": "Bu Slovko playlistine uşamay ya da formatı eskirdi.",
-		"importSuccess": "Playlist muvaffaqiyetli import etildi!",
+		"importSuccess": "Playlist muvaffaqiyetli import etildi",
 		"importFile": "Fayl",
 		"importClipboard": "Kopiyalanğan",
 		"clipboardError": "Kopiyalanğanından oquv hatası",
@@ -254,7 +254,7 @@
 	},
 	"about": {
 		"title": "Slovko aqqında",
-		"description": "Slovko tilleri ögrenüvni qolay ve meraqlı ete. Söz çiftlerini birleştirerek luğat terkibiñizni qolayca zenginleştiriñiz!",
+		"description": "Slovko tilleri ögrenüvni qolay ve meraqlı ete. Söz çiftlerini birleştirerek luğat terkibiñizni qolayca zenginleştiriñiz",
 		"support": "Leyhanı desteklemek",
 		"feedback": {
 			"title": "Keritesir",
@@ -267,7 +267,7 @@
 			"subjectPlaceholder": "Mevzu aqqında qısqaca...",
 			"messagePlaceholder": "Haber detalleri...",
 			"send": "Yollamaq",
-			"successTitle": "Sağ oluñız!",
+			"successTitle": "Sağ oluñız",
 			"successMsg": "Siziñ keritesiriñiz Slovko-nı daa yahşı yapmağa yardım eder."
 		},
 		"developer": "Yaratıcı",
@@ -331,7 +331,7 @@
 		"newPasswordPlaceholder": "Yañı parol",
 		"confirmPasswordPlaceholder": "Yañı parolni tasdıqlañız",
 		"updatePasswordBtn": "Parolni yañartmaq",
-		"passwordChangedSuccess": "Parol muvaffaqiyetli deñiştirildi!",
+		"passwordChangedSuccess": "Parol muvaffaqiyetli deñiştirildi",
 		"deleteWarning": "Diqqat! Bu areketni keri qaytarıp olamazsıñız.",
 		"deleteAccount": "Esapni silmek",
 		"confirmDelete": "Silüvni tasdıqlamaq",
@@ -371,7 +371,7 @@
 		"leaderboardGuestMessage": "Reytingde kösterilmek ve başqalarıman yarışmaq içün kirtiniñiz."
 	},
 	"updateNotification": {
-		"message": "Yañartuv bar!",
+		"message": "Yañartuv bar",
 		"button": "Tamamile yañartmaq (keşni temizlemek)",
 		"buttonSkip": "Eski keşni qaldırmaq ve devam etmek",
 		"warning": "Yaxşı çalışması içün programmanı yañartmaq kerek. Bu yerli sazlamalarnı sıfırlar. Eğer avtorizatsiya keçken olsañız — ilerlemeñiz ve pley-listleriñiz bulutta emniyetli saqlanır. Red etseñiz, hatalar ola bile.",
@@ -467,7 +467,7 @@
 	"leaderboard": {
 		"loading": "Top yüklenile...",
 		"noData": "Şimdilik malümat yoq",
-		"authWarning": "Rekordlarıñıznıñ top-listte kösterilmesi ve digerlernen yarışmaq içün kiriñiz!",
+		"authWarning": "Rekordlarıñıznıñ top-listte kösterilmesi ve digerlernen yarışmaq içün kiriñiz",
 		"limitHint": "Diger qullanıcılar sizi körmesi içün {required} {unit} qazanmalısıñız",
 		"unitDays": "kün devamında",
 		"unitCorrect": "doğru cevap",
@@ -479,9 +479,9 @@
 		"match": "Sutunlar",
 		"swipe": "Swayp",
 		"flow": "Flow",
-		"youFollowed": "Siz takip ettiñiz!",
-		"youWaved": "Siz el salladıñız!",
-		"wavingAtYou": "siğe el sallay!",
+		"youFollowed": "Siz takip ettiñiz",
+		"youWaved": "Siz el salladıñız",
+		"wavingAtYou": "siğe el sallay",
 		"followedYou": "sizni takip ete",
 		"onlineNow": "şimdi onlayn",
 		"wave": "El salla",

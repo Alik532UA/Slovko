@@ -332,7 +332,7 @@
 		color: var(--text-primary);
 		font-family: inherit;
 		font-size: 0.8rem;
-		font-weight: 700;
+		font-weight: 600;
 		text-align: center;
 	}
 

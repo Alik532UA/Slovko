@@ -209,7 +209,7 @@
 	.header h2 {
 		margin: 0;
 		font-size: 1.5rem;
-		font-weight: 800;
+		font-weight: 600;
 	}
 
 	.instruction {
@@ -272,10 +272,10 @@
 
 	.form-group label {
 		font-size: 0.85rem;
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--text-secondary);
 		margin-left: 0.25rem;
-		text-transform: uppercase;
+		text-transform: none;
 		letter-spacing: 0.05em;
 	}
 
@@ -312,7 +312,7 @@
 		border: none;
 		border-radius: 18px;
 		font-size: 1.1rem;
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 		display: flex;
 		align-items: center;

@@ -306,7 +306,7 @@
 	}
 
 	.nickname {
-		font-weight: 700;
+		font-weight: 600;
 		font-size: 0.85rem;
 		color: white;
 		white-space: nowrap;

@@ -280,7 +280,7 @@
 	/* Спеціальний стан тексту для активних елементів */
 	.segment-btn.active .label {
 		color: var(--text-primary);
-		font-weight: 700;
+		font-weight: 600;
 	}
 
 	.label {

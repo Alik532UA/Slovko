@@ -228,7 +228,7 @@
 		padding: 1rem;
 		border-radius: 12px;
 		font-size: 1.1rem;
-		font-weight: bold;
+		font-weight: 600;
 		border: none;
 		cursor: pointer;
 		color: white;

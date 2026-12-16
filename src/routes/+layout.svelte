@@ -738,7 +738,7 @@
 
 	.startup-title {
 		margin: 0 0 0.5rem;
-		font-weight: 700;
+		font-weight: 600;
 	}
 
 	.startup-hint {

@@ -155,7 +155,7 @@
 		padding: 4px 8px;
 		border-radius: 6px;
 		font-size: 0.7rem;
-		font-weight: bold;
+		font-weight: 600;
 		cursor: pointer;
 		display: flex;
 		align-items: center;

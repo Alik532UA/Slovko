@@ -269,7 +269,7 @@
 	}
 	.error-count {
 		font-size: 0.75rem;
-		font-weight: 800;
+		font-weight: 600;
 		line-height: 1;
 		padding: 2px 5px;
 		border-radius: 8px;

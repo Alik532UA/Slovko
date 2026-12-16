@@ -196,7 +196,7 @@
 	}
 
 	.word-title {
-		font-weight: 800;
+		font-weight: 600;
 		font-size: 1.1rem;
 		color: var(--accent);
 		text-align: center;
@@ -266,7 +266,7 @@
 		font-size: 0.75rem;
 		color: var(--text-secondary);
 		padding: 0.5rem 1rem 0.25rem;
-		text-transform: uppercase;
+		text-transform: none;
 		letter-spacing: 0.05em;
 	}
 

@@ -326,9 +326,9 @@
 		font-size: 0.75rem;
 		color: var(--text-secondary);
 		padding: 0.75rem 0.5rem 0.25rem;
-		text-transform: uppercase;
+		text-transform: none;
 		letter-spacing: 0.05em;
-		font-weight: 700;
+		font-weight: 600;
 		opacity: 0.8;
 	}
 

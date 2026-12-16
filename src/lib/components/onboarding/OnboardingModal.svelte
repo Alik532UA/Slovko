@@ -529,7 +529,7 @@
 		flex: 1;
 		padding: 1.1rem 0.2rem;
 		font-size: clamp(0.5rem, 3.6cqw, 1rem);
-		font-weight: 700;
+		font-weight: 600;
 		border-radius: 16px;
 		cursor: pointer;
 		transition: all 0.2s;
@@ -578,7 +578,7 @@
 		padding: 1.1rem;
 		border-radius: 18px;
 		font-size: 1.1rem;
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 		transition: all 0.2s;
 		box-shadow: 0 4px 15px var(--status-success-bg);
@@ -645,7 +645,7 @@
 		font-size: clamp(1.25rem, 5dvh, 2.2rem);
 		margin: 0;
 		color: var(--text-primary);
-		font-weight: 700;
+		font-weight: 600;
 		line-height: 1.1;
 		text-align: center;
 	}

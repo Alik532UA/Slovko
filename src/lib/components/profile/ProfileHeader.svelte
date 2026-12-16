@@ -229,7 +229,7 @@
 	}
 
 	.count-val {
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--text-primary);
 	}
 

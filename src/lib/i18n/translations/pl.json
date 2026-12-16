@@ -131,7 +131,7 @@
 		"confirmDelete": "Czy na pewno chcesz usunąć tę playlistę?",
 		"importError": "Błąd importu. Sprawdź format pliku.",
 		"importInvalidFormat": "To nie wygląda na playlistę Slovko lub format jest nieaktualny.",
-		"importSuccess": "Playlista została pomyślnie zaimportowana!",
+		"importSuccess": "Playlista została pomyślnie zaimportowana",
 		"importFile": "Plik",
 		"importClipboard": "Schowek",
 		"clipboardError": "Błąd odczytu ze schowka",
@@ -285,7 +285,7 @@
 	},
 	"about": {
 		"title": "O Slovko",
-		"description": "Slovko sprawia, że nauka języków jest łatwa i przyjemna. Po prostu łącz pary słów i wzbogacaj swoje słownictwo bez wysiłku!",
+		"description": "Slovko sprawia, że nauka języków jest łatwa i przyjemna. Po prostu łącz pary słów i wzbogacaj swoje słownictwo bez wysiłku",
 		"support": "Wesprzyj projekt",
 		"feedback": {
 			"title": "Informacja zwrotna",
@@ -298,7 +298,7 @@
 			"subjectPlaceholder": "Krótko o najważniejszym...",
 			"messagePlaceholder": "Szczegóły Twojej wiadomości...",
 			"send": "Wyślij",
-			"successTitle": "Dziękujemy!",
+			"successTitle": "Dziękujemy",
 			"successMsg": "Twoja opinia pomoże ulepszyć Slovko."
 		},
 		"developer": "Twórca",
@@ -362,7 +362,7 @@
 		"newPasswordPlaceholder": "Nowe hasło",
 		"confirmPasswordPlaceholder": "Potwierdź nowe hasło",
 		"updatePasswordBtn": "Zaktualizuj hasło",
-		"passwordChangedSuccess": "Hasło zostało pomyślnie zmienione!",
+		"passwordChangedSuccess": "Hasło zostało pomyślnie zmienione",
 		"deleteWarning": "Uwaga! Tej operacji nie można cofnąć.",
 		"deleteAccount": "Usuń konto",
 		"confirmDelete": "Potwierdź usunięcie",
@@ -399,10 +399,10 @@
 			"daysGenitive": "dni",
 			"inARow": "z rzędu"
 		},
-		"leaderboardGuestMessage": "Zaloguj się, aby pojawić się w rankingu i rywalizować z innymi!"
+		"leaderboardGuestMessage": "Zaloguj się, aby pojawić się w rankingu i rywalizować z innymi"
 	},
 	"updateNotification": {
-		"message": "Dostępna aktualizacja!",
+		"message": "Dostępna aktualizacja",
 		"button": "Zaktualizuj całkowicie (wyczyść cache)",
 		"buttonSkip": "Pozostaw stary cache i kontynuuj",
 		"warning": "Dla stabilnego działania zaleca się aktualizację wersji. Aktualizacja zresetuje ustawienia lokalne. Jeśli jesteś zalogowany — Twoje postępy i playlisty są bezpiecznie zapisane w chmurze. W przypadku odmowy mogą wystąpić błędy.",
@@ -498,7 +498,7 @@
 	"leaderboard": {
 		"loading": "Ładowanie rankingu...",
 		"noData": "Brak danych do wyświetlenia",
-		"authWarning": "Zaloguj się, aby Twoje rekordy pojawiły się w rankingu i rywalizuj z innymi!",
+		"authWarning": "Zaloguj się, aby Twoje rekordy pojawiły się w rankingu i rywalizuj z innymi",
 		"limitHint": "Aby inni gracze Cię zobaczyli, musisz zdobyć {required} {unit}",
 		"unitDays": "dni z rzędu",
 		"unitCorrect": "poprawnych odpowiedzi",
@@ -510,9 +510,9 @@
 		"match": "Kolumny",
 		"swipe": "Swipe",
 		"flow": "Flow",
-		"youFollowed": "Zacząłeś obserwować!",
-		"youWaved": "Pomachałeś!",
-		"wavingAtYou": "macha do Ciebie!",
+		"youFollowed": "Zacząłeś obserwować",
+		"youWaved": "Pomachałeś",
+		"wavingAtYou": "macha do Ciebie",
 		"followedYou": "zaczął Cię obserwować",
 		"onlineNow": "teraz online",
 		"wave": "Pomachaj",

@@ -100,7 +100,7 @@
 		"confirmDelete": "Weet je zeker dat je deze lijst wilt verwijderen?",
 		"importError": "Importeren mislukt. Controleer het bestandsformaat.",
 		"importInvalidFormat": "Dit lijkt niet op een Slovko-lijst of het formaat is verouderd.",
-		"importSuccess": "Afspeellijst succesvol geïmporteerd!",
+		"importSuccess": "Afspeellijst succesvol geïmporteerd",
 		"importFile": "Bestand",
 		"importClipboard": "Klembord",
 		"clipboardError": "Fout bij het lezen van het klembord",
@@ -254,7 +254,7 @@
 	},
 	"about": {
 		"title": "Over Slovko",
-		"description": "Slovko maakt talen leren makkelijk en leuk. Verbind woordparen en vergroot moeiteloos je woordenschat!",
+		"description": "Slovko maakt talen leren makkelijk en leuk. Verbind woordparen en vergroot moeiteloos je woordenschat",
 		"support": "Ondersteun het project",
 		"feedback": {
 			"title": "Feedback",
@@ -267,7 +267,7 @@
 			"subjectPlaceholder": "Beschrijf kort het onderwerp...",
 			"messagePlaceholder": "Geef meer details...",
 			"send": "Versturen",
-			"successTitle": "Bedankt!",
+			"successTitle": "Bedankt",
 			"successMsg": "Jouw feedback helpt om Slovko beter te maken."
 		},
 		"developer": "Ontwikkelaar",
@@ -331,7 +331,7 @@
 		"newPasswordPlaceholder": "Nieuw wachtwoord",
 		"confirmPasswordPlaceholder": "Bevestig nieuw wachtwoord",
 		"updatePasswordBtn": "Wachtwoord bijwerken",
-		"passwordChangedSuccess": "Wachtwoord succesvol gewijzigd!",
+		"passwordChangedSuccess": "Wachtwoord succesvol gewijzigd",
 		"deleteWarning": "Waarschuwing! Deze actie kan niet ongedaan worden gemaakt.",
 		"deleteAccount": "Account verwijderen",
 		"confirmDelete": "Verwijdering bevestigen",
@@ -368,10 +368,10 @@
 			"daysGenitive": "dagen",
 			"inARow": "op rij"
 		},
-		"leaderboardGuestMessage": "Log in om in de ranglijst te verschijnen und met anderen te concurreren!"
+		"leaderboardGuestMessage": "Log in om in de ranglijst te verschijnen und met anderen te concurreren"
 	},
 	"updateNotification": {
-		"message": "Update beschikbaar!",
+		"message": "Update beschikbaar",
 		"button": "Volledig bijwerken (cache wissen)",
 		"buttonSkip": "Oude cache behouden en doorgaan",
 		"warning": "Voor een stabiele werking wordt aanbevolen de versie bij te werken. Dit herstelt lokale instellingen. Als u bent ingelogd, worden uw voortgang en afspeellijsten veilig in de cloud opgeslagen. Overslaan kan fouten verooraken.",
@@ -467,7 +467,7 @@
 	"leaderboard": {
 		"loading": "Ranglijst laden...",
 		"noData": "Nog geen gegevens om weer te geven",
-		"authWarning": "Log in om in de ranglijst te verschijnen en met anderen te concurreren!",
+		"authWarning": "Log in om in de ranglijst te verschijnen en met anderen te concurreren",
 		"limitHint": "Om door andere gebruikers gezien te worden, moet je {required} {unit} verdienen",
 		"unitDays": "dagen op rij",
 		"unitCorrect": "correcte antwoorden",
@@ -479,9 +479,9 @@
 		"match": "Kolommen",
 		"swipe": "Swipe",
 		"flow": "Flow",
-		"youFollowed": "Je bent gaan volgen!",
-		"youWaved": "Je hebt gezwaaid!",
-		"wavingAtYou": "zwaait naar je!",
+		"youFollowed": "Je bent gaan volgen",
+		"youWaved": "Je hebt gezwaaid",
+		"wavingAtYou": "zwaait naar je",
 		"followedYou": "volgt jou nu",
 		"onlineNow": "is now online",
 		"wave": "Zwaaien",

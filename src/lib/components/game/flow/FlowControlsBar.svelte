@@ -196,7 +196,7 @@
 	}
 
 	.timer-value {
-		font-weight: 700;
+		font-weight: 600;
 		font-size: 0.95rem;
 		font-variant-numeric: tabular-nums;
 		padding: 0 0.25rem;
@@ -238,7 +238,7 @@
 
 	.session-count {
 		font-size: 0.8rem;
-		font-weight: 700;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		color: var(--text-secondary);
 		padding: 0 0.25rem;

@@ -206,7 +206,7 @@
 	}
 
 	.text {
-		font-weight: 800;
+		font-weight: 600;
 		font-size: 1.8rem;
 		color: var(--text-primary);
 		line-height: 1.1;
@@ -251,7 +251,7 @@
 	.update-btn {
 		padding: 1rem 2rem;
 		border-radius: 16px;
-		font-weight: 700;
+		font-weight: 600;
 		font-size: 1.1rem;
 		display: flex;
 		align-items: center;

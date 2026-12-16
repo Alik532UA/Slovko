@@ -100,7 +100,7 @@
 		"confirmDelete": "Sind Sie sicher, dass Sie diese Liste löschen möchten?",
 		"importError": "Import fehlgeschlagen. Bitte überprüfen Sie das Dateiformat.",
 		"importInvalidFormat": "Dies sieht nicht nach einer Slovko-Playlist aus oder das Format ist veraltet.",
-		"importSuccess": "Playlist erfolgreich importiert!",
+		"importSuccess": "Playlist erfolgreich importiert",
 		"importFile": "Datei",
 		"importClipboard": "Zwischenablage",
 		"clipboardError": "Fehler beim Lesen aus der Zwischenablage",
@@ -254,7 +254,7 @@
 	},
 	"about": {
 		"title": "Über Slovko",
-		"description": "Slovko macht das Sprachenlernen einfach und unterhaltsam. Verbinde einfach Wortpaare und erweitere mühelos deinen Wortschatz!",
+		"description": "Slovko macht das Sprachenlernen einfach und unterhaltsam. Verbinde einfach Wortpaare und erweitere mühelos deinen Wortschatz",
 		"support": "Projekt unterstützen",
 		"feedback": {
 			"title": "Feedback",
@@ -267,7 +267,7 @@
 			"subjectPlaceholder": "Kurze Beschreibung des Themas...",
 			"messagePlaceholder": "Geben Sie weitere Details an...",
 			"send": "Senden",
-			"successTitle": "Danke!",
+			"successTitle": "Danke",
 			"successMsg": "Ihr Feedback hilft uns, Slovko besser zu machen."
 		},
 		"developer": "Entwickler",
@@ -331,7 +331,7 @@
 		"newPasswordPlaceholder": "Neues Passwort",
 		"confirmPasswordPlaceholder": "Neues Passwort bestätigen",
 		"updatePasswordBtn": "Passwort aktualisieren",
-		"passwordChangedSuccess": "Passwort erfolgreich geändert!",
+		"passwordChangedSuccess": "Passwort erfolgreich geändert",
 		"deleteWarning": "Achtung! Diese Aktion kann nicht rückgängig gemacht werden.",
 		"deleteAccount": "Konto löschen",
 		"confirmDelete": "Löschen bestätigen",
@@ -368,10 +368,10 @@
 			"daysGenitive": "Tage",
 			"inARow": "hintereinander"
 		},
-		"leaderboardGuestMessage": "Melden Sie sich an, um in der Bestenliste zu erscheinen und sich mit anderen zu messen!"
+		"leaderboardGuestMessage": "Melden Sie sich an, um in der Bestenliste zu erscheinen und sich mit anderen zu messen"
 	},
 	"updateNotification": {
-		"message": "Update verfügbar!",
+		"message": "Update verfügbar",
 		"button": "Vollständig aktualisieren (Cache leeren)",
 		"buttonSkip": "Alten Cache behalten und fortfahren",
 		"warning": "Für einen stabilen Betrieb wird empfohlen, die Version zu aktualisieren. Dies setzt lokale Einstellungen zurück. Wenn Sie angemeldet sind, werden Ihr Fortschritt und Ihre Playlists sicher in der Cloud gespeichert. Ablehnung kann zu Fehlern führen.",
@@ -467,7 +467,7 @@
 	"leaderboard": {
 		"loading": "Bestenliste laden...",
 		"noData": "Noch keine Daten zum Anzeigen",
-		"authWarning": "Melden Sie sich an, um in der Bestenliste zu erscheinen und mit anderen zu konkurrieren!",
+		"authWarning": "Melden Sie sich an, um in der Bestenliste zu erscheinen und mit anderen zu konkurrieren",
 		"limitHint": "Damit andere Benutzer Sie sehen können, müssen Sie {required} {unit} erreichen",
 		"unitDays": "Tage in Folge",
 		"unitCorrect": "richtige Antworten",
@@ -479,9 +479,9 @@
 		"match": "Spalten",
 		"swipe": "Swipe",
 		"flow": "Flow",
-		"youFollowed": "Du bist gefolgt!",
-		"youWaved": "Du hast gewunken!",
-		"wavingAtYou": "winkt dir zu!",
+		"youFollowed": "Du bist gefolgt",
+		"youWaved": "Du hast gewunken",
+		"wavingAtYou": "winkt dir zu",
 		"followedYou": "folgt dir jetzt",
 		"onlineNow": "ist jetzt online",
 		"wave": "Winken",
