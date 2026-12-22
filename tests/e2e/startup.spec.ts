@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
@@ -9,16 +11,26 @@ import type { Page } from "@playwright/test";
  * нього справді не залежить. Третій випадок — зворотний: власник акаунта
  * мусить дочекатися хмарних даних, а не побачити себе гостем.
  */
+const CHUNKS = "build/_app/immutable/chunks";
+
 async function withoutFirebase(page: Page) {
+	// Імена беремо зі збірки: читати кожен чанк мережею означало б десятки
+	// зайвих запитів на тест, і сервер перегляду під ними відмовляв.
+	const sdk = readdirSync(CHUNKS).filter(
+		(name) =>
+			name.endsWith(".js") &&
+			readFileSync(join(CHUNKS, name), "utf8").includes("FirebaseError"),
+	);
+	expect(sdk.length, "у збірці немає чанків SDK").toBeGreaterThan(0);
+
 	let blocked = 0;
-	await page.route("**/immutable/chunks/*.js", async (route) => {
-		const response = await route.fetch();
-		const body = await response.text();
-		if (!body.includes("FirebaseError"))
-			return route.fulfill({ response, body });
-		blocked++;
-		return route.abort();
-	});
+	await page.route(
+		(url) => sdk.some((name) => url.pathname.endsWith(`/${name}`)),
+		(route) => {
+			blocked++;
+			return route.abort();
+		},
+	);
 	return () => blocked;
 }
 
@@ -27,9 +39,6 @@ const remember = (page: Page, items: Record<string, string>) =>
 		for (const [key, value] of Object.entries(entries))
 			localStorage.setItem(`slovko_${key}`, value);
 	}, items);
-
-// Чанки, що ще їдуть, коли тест скінчився, інакше валять увесь прогін.
-test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
 
 const SETTINGS = JSON.stringify({ hasCompletedOnboarding: true });
 

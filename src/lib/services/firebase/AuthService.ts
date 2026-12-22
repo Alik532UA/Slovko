@@ -53,6 +53,10 @@ export const AuthService = {
 	async loginAnonymously() {
 		try {
 			await loadFirebase();
+			// Сеанс відновлюється не миттєво. Анонімний вхід у цю мить ВИТІСНИВ БИ
+			// справжній акаунт, тож спершу дочікуємося, чи він є.
+			await auth().authStateReady();
+			if (auth().currentUser) return;
 			await signInAnonymously(auth());
 		} catch (error) {
 			logService.error("debug", "Firebase Anonymous Auth Error:", error);
