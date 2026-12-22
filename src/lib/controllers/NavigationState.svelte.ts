@@ -39,11 +39,12 @@ class NavigationState {
 	/**
 	 * Змінити поточний таб без закриття поточної модалки.
 	 * @param tabId Ідентифікатор вкладки
+	 * @returns Завершується, коли вкладка вже в `page.url`.
 	 */
-	setTab(tabId: string) {
+	setTab(tabId: string): Promise<void> {
 		const url = new URL(this.getUrl());
 		url.searchParams.set("tab", tabId);
-		goto(url, { reset: false });
+		return goto(url, { reset: false });
 	}
 
 	/**

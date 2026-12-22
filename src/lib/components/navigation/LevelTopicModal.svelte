@@ -124,19 +124,23 @@
 		selectedIds = [];
 	}
 
-	function setInteractionMode(mode: InteractionMode) {
-		settingsStore.setInteractionMode(mode);
-		if (mode !== "flow" && tenseQuantity === "many") {
-			tenseQuantity = "3";
-			settingsStore.setTenseQuantity("3");
-		}
+	async function setInteractionMode(mode: InteractionMode) {
+		// Вкладка — ПЕРШОЮ, і до кінця. Зміна режиму запускає синхронізацію
+		// Store → URL у `+page.svelte`, а та будує адресу з поточного `page.url`:
+		// якщо вкладка туди ще не дійшла, другий перехід стирає її, і в «Потоці»
+		// лишається вміст вкладки, якої там немає.
 		if (
 			mode === "swipe" &&
 			["phrases", "tenses", "playlists"].includes(activeTab)
 		) {
-			navigationState.setTab("levels");
+			await navigationState.setTab("levels");
 		} else if (mode === "flow" && ["levels", "topics"].includes(activeTab)) {
-			navigationState.setTab("tenses");
+			await navigationState.setTab("tenses");
+		}
+		settingsStore.setInteractionMode(mode);
+		if (mode !== "flow" && tenseQuantity === "many") {
+			tenseQuantity = "3";
+			settingsStore.setTenseQuantity("3");
 		}
 	}
 
