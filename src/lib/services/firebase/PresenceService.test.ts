@@ -34,7 +34,7 @@ vi.mock("./presenceRtdb", () => ({
 }));
 
 vi.mock("./config", () => ({
-	getAuthInstance: () => ({ currentUser: mockAuthUser }),
+	currentUser: () => mockAuthUser,
 }));
 
 vi.mock("../../services/logService.svelte", () => ({

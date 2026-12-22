@@ -75,6 +75,19 @@ function serializeUser(user: User | null): AuthState {
 const GUEST_NAME_KEY = "guestName";
 
 /**
+ * Ким скінчився попередній сеанс на цьому пристрої: `guest` або `account`.
+ *
+ * Гостю нема чого чекати з хмари, а відповідь «хто увійшов» приходить лише
+ * після ~200 КБ Firebase SDK. Без цієї позначки кожен гість дивився б на
+ * заставку, доки вони їдуть, — а без мережі не дочекався б ніколи.
+ *
+ * Це підказка, а не джерело правди: якщо вона помиляється і сеанс таки є,
+ * `isDataReady` стає хибним, щойно Firebase про нього скаже, і застосунок
+ * дочікується хмарних даних як завжди.
+ */
+const LAST_SESSION_KEY = "lastSession";
+
+/**
  * AuthStore - керування станом автентифікації.
  */
 class AuthStore {
@@ -83,6 +96,8 @@ class AuthStore {
 	private firebaseUser: User | null = null;
 	/** Ім'я, яке гість дав собі до будь-якого акаунта. */
 	private _guestName = $state<string | null>(null);
+	/** Сеансу, найімовірніше, немає — можна не чекати на Firebase. */
+	private expectsGuest = $state(false);
 
 	constructor() {
 		/*
@@ -103,6 +118,13 @@ class AuthStore {
 		// Гідрація — у конструкторі, запис — у мутаторі (SVELTE-CORE-v8 § 1.9).
 		this._guestName = localStorageProvider.getItem(GUEST_NAME_KEY);
 
+		const lastSession = localStorageProvider.getItem(LAST_SESSION_KEY);
+		// Позначки ще немає: чекаємо лише там, де застосунком уже користувалися.
+		this.expectsGuest =
+			lastSession === null
+				? localStorageProvider.getItem("settings") === null
+				: lastSession === "guest";
+
 		AuthService.init((user) => {
 			logService.log("debug", "[AuthStore] onAuthStateChanged:", {
 				uid: user?.uid,
@@ -120,9 +142,8 @@ class AuthStore {
 		return this._isInitialized;
 	}
 	get isDataReady() {
-		return (
-			this._isInitialized && (this._state.isGuest || SyncService.hasInitialData)
-		);
+		if (!this._isInitialized) return this.expectsGuest;
+		return this._state.isGuest || SyncService.hasInitialData;
 	}
 	get isAnonymous() {
 		return this._state.isAnonymous;
@@ -170,6 +191,10 @@ class AuthStore {
 		const oldUid = this._state.uid;
 
 		this.firebaseUser = user;
+		localStorageProvider.setItem(
+			LAST_SESSION_KEY,
+			user && !user.isAnonymous ? "account" : "guest",
+		);
 		void import("../services/firebase/FriendsService").then(
 			({ FriendsService }) => FriendsService.clearCache(),
 		);

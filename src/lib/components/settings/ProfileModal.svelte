@@ -33,11 +33,7 @@
 	// UI State
 	type TabType = "friends" | "account";
 	type LoginMethod =
-		| "auth"
-		| "forgot-password"
-		| "change-password"
-		| "delete-account"
-		| null;
+		"auth" | "forgot-password" | "change-password" | "delete-account" | null;
 	let loginMethod = $state<LoginMethod>(null);
 	let isEditingAvatar = $state(false);
 	let showFriendsSettings = $state(false);
@@ -60,10 +56,7 @@
 	// Friends state
 	let urlSubTab = $derived(
 		page.url.searchParams.get("subtab") as
-			| "following"
-			| "followers"
-			| "search"
-			| null,
+			"following" | "followers" | "search" | null,
 	);
 	let friendsSubTab = $derived(urlSubTab || "following");
 	let shouldRefreshFriends = $state(false);
@@ -157,6 +150,8 @@
 			const { sendPasswordResetEmail } = await import("firebase/auth");
 			const { getAuthInstance } =
 				await import("#lib/services/firebase/config.ts");
+			const { loadFirebase } = await import("#lib/services/firebase/sdk.ts");
+			await loadFirebase();
 			await sendPasswordResetEmail(getAuthInstance(), email);
 			reportResetSent();
 		} catch (e: unknown) {

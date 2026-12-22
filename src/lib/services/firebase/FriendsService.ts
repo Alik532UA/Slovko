@@ -7,6 +7,7 @@
  * /profiles/{uid}          - публічний профіль (displayName, photoURL, searchableEmailHash)
  */
 
+import type { Timestamp } from "firebase/firestore";
 import {
 	collection,
 	doc,
@@ -22,9 +23,8 @@ import {
 	writeBatch,
 	documentId,
 	deleteField,
-	type Timestamp,
-} from "firebase/firestore";
-import { getDb, getAuthInstance } from "./config";
+} from "./sdk";
+import { getDb, currentUser } from "./config";
 /*
  * Ліниві акцесори до Firebase.
  *
@@ -33,7 +33,6 @@ import { getDb, getAuthInstance } from "./config";
  * узагалі зібратися (CLOUD-DATABASE-v8 § 10.1).
  */
 const db = () => getDb();
-const auth = () => getAuthInstance();
 
 import { hashEmail } from "../../utils/emailHash";
 import { authStore } from "../../controllers/AuthStore.svelte";
@@ -116,7 +115,7 @@ export const FriendsService = {
 		knownProfile?: { displayName: string; photoURL: string | null },
 	): Promise<boolean> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return false;
 		const currentUid = user.uid;
 		if (currentUid === targetUid) return false;
@@ -202,7 +201,7 @@ export const FriendsService = {
 	 */
 	async unfollow(targetUid: string): Promise<boolean> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return false;
 		const currentUid = user.uid;
 
@@ -252,7 +251,7 @@ export const FriendsService = {
 	 * @param uid - UID користувача (за замовчуванням - поточний)
 	 */
 	async getFollowing(uid?: string): Promise<FollowRecord[]> {
-		const targetUid = uid || auth().currentUser?.uid;
+		const targetUid = uid || currentUser()?.uid;
 		if (!targetUid) return [];
 
 		try {
@@ -287,7 +286,7 @@ export const FriendsService = {
 	 */
 	async removeFollower(followerUid: string): Promise<boolean> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return false;
 		const currentUid = user.uid;
 
@@ -338,7 +337,7 @@ export const FriendsService = {
 	 */
 	async refreshContactData(targetUid: string): Promise<void> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return;
 		const currentUid = user.uid;
 
@@ -412,7 +411,7 @@ export const FriendsService = {
 	},
 
 	async getFollowers(uid?: string): Promise<FollowRecord[]> {
-		const targetUid = uid || auth().currentUser?.uid;
+		const targetUid = uid || currentUser()?.uid;
 		if (!targetUid) return [];
 
 		try {
@@ -446,7 +445,7 @@ export const FriendsService = {
 	 */
 	async getMutualFriends(): Promise<FollowRecord[]> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return [];
 		try {
 			const [following, followers] = await Promise.all([
@@ -468,7 +467,7 @@ export const FriendsService = {
 	 */
 	async isFollowing(targetUid: string): Promise<boolean> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return false;
 		try {
 			const followingRef = doc(
@@ -496,7 +495,7 @@ export const FriendsService = {
 		if (
 			!searchQuery ||
 			searchQuery.length < 2 ||
-			(!authStore.user?.uid && !auth().currentUser?.uid)
+			(!authStore.user?.uid && !currentUser()?.uid)
 		)
 			return [];
 
@@ -544,7 +543,7 @@ export const FriendsService = {
 			);
 
 			const nameSnapshot = await getDocs(nameQuery);
-			const currentUid = auth().currentUser?.uid;
+			const currentUid = currentUser()?.uid;
 
 			return nameSnapshot.docs
 				.map((doc) => ({ ...doc.data(), uid: doc.id }) as UserProfile)
@@ -561,7 +560,7 @@ export const FriendsService = {
 	 * Отримати кілька профілів за один запит (Batch Get)
 	 */
 	async getUserProfiles(uids: string[]): Promise<UserProfile[]> {
-		if (!uids.length || (!authStore.user?.uid && !auth().currentUser?.uid))
+		if (!uids.length || (!authStore.user?.uid && !currentUser()?.uid))
 			return [];
 
 		try {
@@ -595,7 +594,7 @@ export const FriendsService = {
 	 * Отримати публічний профіль користувача
 	 */
 	async getUserProfile(uid: string): Promise<UserProfile | null> {
-		if (!uid || (!authStore.user?.uid && !auth().currentUser?.uid)) return null;
+		if (!uid || (!authStore.user?.uid && !currentUser()?.uid)) return null;
 		try {
 			const profileRef = doc(db(), COLLECTIONS.PROFILES, uid);
 			const snapshot = await getDoc(profileRef);
@@ -616,7 +615,7 @@ export const FriendsService = {
 	 */
 	async updatePublicProfile(): Promise<void> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return;
 		try {
 			const profileRef = doc(db(), COLLECTIONS.PROFILES, user.uid);
@@ -681,7 +680,7 @@ export const FriendsService = {
 	async getCounts(
 		uid?: string,
 	): Promise<{ following: number; followers: number }> {
-		const targetUid = uid || auth().currentUser?.uid;
+		const targetUid = uid || currentUser()?.uid;
 		if (!targetUid) return { following: 0, followers: 0 };
 
 		try {
@@ -729,7 +728,7 @@ export const FriendsService = {
 		cefrLevel: string = "all",
 		limitCount: number = 20,
 	): Promise<LeaderboardEntry[]> {
-		const currentUid = authStore.user?.uid || auth().currentUser?.uid;
+		const currentUid = authStore.user?.uid || currentUser()?.uid;
 		if (!currentUid || authStore.isGuest) return [];
 
 		const cacheKey = `${currentUid}_${metric}_${cefrLevel}_${limitCount}`;
@@ -933,7 +932,7 @@ export const FriendsService = {
 	 */
 	async updatePrivacySettings(settings: UserPrivacySettings): Promise<boolean> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return false;
 		try {
 			const profileRef = doc(db(), COLLECTIONS.PROFILES, user.uid);

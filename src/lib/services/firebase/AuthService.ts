@@ -1,11 +1,13 @@
 ﻿import { logService } from "../../services/logService.svelte";
+import type { User } from "firebase/auth";
 import {
+	loadFirebase,
 	signInAnonymously,
 	signOut as fbSignOut,
 	onAuthStateChanged,
-	type User,
-} from "firebase/auth";
-import { getAuthInstance, getGoogleProvider } from "./config";
+	whenFirebaseLoaded,
+} from "./sdk";
+import { currentUser, getAuthInstance, getGoogleProvider } from "./config";
 import { AuthError, errorToMessageKey } from "#lib/errors/index.ts";
 /*
  * Ліниві акцесори до Firebase.
@@ -38,9 +40,11 @@ export const AuthService = {
 	 * Ініціалізація слухача стану користувача
 	 */
 	init(onUserChanged: (user: User | null) => void) {
-		return onAuthStateChanged(auth(), (user) => {
-			onUserChanged(user);
-		});
+		return whenFirebaseLoaded(() =>
+			onAuthStateChanged(auth(), (user) => {
+				onUserChanged(user);
+			}),
+		);
 	},
 
 	/**
@@ -48,6 +52,7 @@ export const AuthService = {
 	 */
 	async loginAnonymously() {
 		try {
+			await loadFirebase();
 			await signInAnonymously(auth());
 		} catch (error) {
 			logService.error("debug", "Firebase Anonymous Auth Error:", error);
@@ -76,6 +81,7 @@ export const AuthService = {
 		const { signInWithPopup, linkWithPopup } = await import("firebase/auth");
 
 		try {
+			await loadFirebase();
 			const user = auth().currentUser;
 
 			// 1. Якщо користувач не залогінений
@@ -128,6 +134,7 @@ export const AuthService = {
 		} = await import("firebase/auth");
 
 		try {
+			await loadFirebase();
 			if (!auth().currentUser) {
 				// Для гостя — створюємо новий акаунт
 				const result = await createUserWithEmailAndPassword(
@@ -158,6 +165,7 @@ export const AuthService = {
 		const { signInWithEmailAndPassword } = await import("firebase/auth");
 
 		try {
+			await loadFirebase();
 			const result = await signInWithEmailAndPassword(auth(), email, password);
 			return result.user;
 		} catch (error) {
@@ -170,6 +178,7 @@ export const AuthService = {
 	 */
 	async logout() {
 		try {
+			await loadFirebase();
 			await fbSignOut(auth());
 			// Після виходу onAuthStateChanged автоматично викличе loginAnonymously
 		} catch (error) {
@@ -185,7 +194,7 @@ export const AuthService = {
 		photoURL?: string,
 	): Promise<User | null> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return null;
 		const { updateProfile } = await import("firebase/auth");
 
@@ -211,7 +220,7 @@ export const AuthService = {
 	async changePassword(currentPassword: string, newPassword: string) {
 		// Захоплюємо один раз: інакше між перевіркою й використанням
 		// `currentUser` може стати `null`, і повторна автентифікація впаде.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user?.email) return;
 
 		const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } =
@@ -232,6 +241,7 @@ export const AuthService = {
 		const { sendPasswordResetEmail } = await import("firebase/auth");
 
 		try {
+			await loadFirebase();
 			await sendPasswordResetEmail(auth(), email);
 		} catch (error) {
 			throw asAuthError(error);
@@ -243,7 +253,7 @@ export const AuthService = {
 	 */
 	async deleteAccount(password?: string) {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return;
 		const {
 			EmailAuthProvider,

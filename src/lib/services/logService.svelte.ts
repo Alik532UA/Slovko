@@ -255,7 +255,7 @@ class LogService {
 	async logToRemote(action: string, details: Record<string, unknown>) {
 		try {
 			const sanitizedDetails = this.sanitizeDetails(details);
-			const { getDb, getAuthInstance } =
+			const { getDb, currentUser } =
 				await import("../services/firebase/config");
 			const { collection, addDoc, serverTimestamp } =
 				await import("firebase/firestore");
@@ -265,7 +265,7 @@ class LogService {
 			 * `system_logs`. Неавторизований журнал не пише взагалі: інакше
 			 * колекція перетворилася б на відкриту скриньку для будь-кого.
 			 */
-			const uid = getAuthInstance().currentUser?.uid;
+			const uid = currentUser()?.uid;
 			if (!uid) return;
 
 			await addDoc(collection(getDb(), "system_logs"), {

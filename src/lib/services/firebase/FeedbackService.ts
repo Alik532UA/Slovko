@@ -1,11 +1,6 @@
-﻿import {
-	serverTimestamp,
-	collection,
-	doc,
-	setDoc,
-	type FirestoreError,
-} from "firebase/firestore";
-import { getDb, getAuthInstance } from "./config";
+﻿import type { FirestoreError } from "firebase/firestore";
+import { loadFirebase, serverTimestamp, collection, doc, setDoc } from "./sdk";
+import { getDb, currentUser } from "./config";
 /*
  * Ліниві акцесори до Firebase.
  *
@@ -14,7 +9,6 @@ import { getDb, getAuthInstance } from "./config";
  * узагалі зібратися (CLOUD-DATABASE-v8 § 10.1).
  */
 const db = () => getDb();
-const auth = () => getAuthInstance();
 
 import { AuthService } from "./AuthService";
 import { versionStore } from "../../controllers/VersionStore.svelte";
@@ -42,16 +36,25 @@ export interface WordReportData {
 	targetTranslation: string;
 }
 
+/** Відгук пише й гість без сеансу, тож SDK тут міг ще не приїхати. */
+async function requireFirebase() {
+	try {
+		await loadFirebase();
+	} catch (error) {
+		throw new NetworkError(undefined, error);
+	}
+}
+
 /**
  * Забезпечує наявність авторизації та повертає дані користувача
  */
 async function ensureAuth() {
-	let user = auth().currentUser;
+	let user = currentUser();
 	if (!user) {
 		try {
 			await AuthService.loginAnonymously();
 			await new Promise((resolve) => setTimeout(resolve, 600));
-			user = auth().currentUser;
+			user = currentUser();
 		} catch {
 			logService.warn(
 				"debug",
@@ -64,6 +67,7 @@ async function ensureAuth() {
 
 export const FeedbackService = {
 	async submitFeedback(data: FeedbackData) {
+		await requireFirebase();
 		try {
 			const user = await ensureAuth();
 			const isAnonymous = !user || user.isAnonymous;
@@ -138,6 +142,7 @@ export const FeedbackService = {
 	},
 
 	async reportWordError(data: WordReportData) {
+		await requireFirebase();
 		try {
 			const user = await ensureAuth();
 			const isAnonymous = !user || user.isAnonymous;

@@ -1,4 +1,4 @@
-﻿import { getAuthInstance } from "../services/firebase/config";
+﻿import { currentUser } from "../services/firebase/config";
 import { watchFollows } from "../services/firebase/userDataService";
 /*
  * Ліниві акцесори до Firebase.
@@ -7,7 +7,6 @@ import { watchFollows } from "../services/firebase/userDataService";
  * будь-який тест, що транзитивно тягне файл, вимагав би бойових ключів, щоб
  * узагалі зібратися (CLOUD-DATABASE-v8 § 10.1).
  */
-const auth = () => getAuthInstance();
 
 import {
 	FriendsService,
@@ -217,7 +216,7 @@ class FriendsStoreClass {
 	 */
 	async refreshAll() {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return;
 		// Метод init тепер робить це автоматично через snapshot
 		if (this.unsubs.length === 0) {

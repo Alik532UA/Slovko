@@ -11,7 +11,7 @@
 // Імпорт ТИПУ, а не значення: він зникає при компіляції, тож мережі в модуль не
 // приносить — саме тому інваріант § 10.4 його й не рахує.
 import type { Unsubscribe } from "firebase/database";
-import { getAuthInstance } from "./config";
+import { currentUser } from "./config";
 
 /*
  * Лінивий акцесор до Auth.
@@ -24,7 +24,6 @@ import { getAuthInstance } from "./config";
  * `presenceRtdb.ts` — межа `.svelte.ts` більше не проходить крізь мережу
  * (§ 10.4). Вікно підписки на сигнали живе там само.
  */
-const auth = () => getAuthInstance();
 
 import { logService } from "../../services/logService.svelte";
 
@@ -250,8 +249,8 @@ class PresenceServiceClass {
 		senderProfile: { name: string; photoURL: string | null },
 		eventId?: string,
 	) {
-		const currentUser = auth().currentUser;
-		if (!currentUser || !targetUid || targetUid === currentUser.uid) {
+		const me = currentUser();
+		if (!me || !targetUid || targetUid === me.uid) {
 			logService.error(
 				"interaction",
 				"Cannot send wave: invalid sender or target",
@@ -273,12 +272,12 @@ class PresenceServiceClass {
 		this.lastSignalSentAt.set(targetUid, now);
 		logService.log(
 			"interaction",
-			`Sending wave to: ${targetUid} from: ${currentUser.uid}`,
+			`Sending wave to: ${targetUid} from: ${me.uid}`,
 		);
 
 		try {
 			if (eventId) this.updateInteractionState(eventId, "sent");
-			await sendSignal(targetUid, currentUser.uid, {
+			await sendSignal(targetUid, me.uid, {
 				type: "wave",
 				fromName: senderProfile.name,
 				fromPhoto: senderProfile.photoURL,
@@ -540,7 +539,7 @@ class PresenceServiceClass {
 	 * Сповіщення про досягнення денної цілі (власне)
 	 */
 	addDailyGoalNotification(streak: number) {
-		const user = auth().currentUser;
+		const user = currentUser();
 
 		this.addInteraction({
 			type: "daily_goal_reached",

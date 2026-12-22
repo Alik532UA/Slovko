@@ -1,7 +1,8 @@
-import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
-import { getDatabase, type Database } from "firebase/database";
+import type { FirebaseApp } from "firebase/app";
+import type { Auth, GoogleAuthProvider, User } from "firebase/auth";
+import type { Firestore } from "firebase/firestore";
+import type { Database } from "firebase/database";
+import { firebaseSdk, isFirebaseLoaded } from "./sdk";
 
 /**
  * Під'єднання до Firebase — ЛІНИВЕ.
@@ -60,26 +61,35 @@ export function getFirebaseApp(): FirebaseApp {
 	if (app) return app;
 	// `getApps()` — на випадок гарячого перезавантаження в dev: другий
 	// `initializeApp` із тим самим іменем кидає.
+	const { getApps, initializeApp } = firebaseSdk();
 	app = getApps()[0] ?? initializeApp(firebaseConfig);
 	return app;
 }
 
 export function getDb(): Firestore {
-	firestore ??= getFirestore(getFirebaseApp());
+	firestore ??= firebaseSdk().getFirestore(getFirebaseApp());
 	return firestore;
 }
 
 export function getAuthInstance(): Auth {
-	authInstance ??= getAuth(getFirebaseApp());
+	authInstance ??= firebaseSdk().getAuth(getFirebaseApp());
 	return authInstance;
 }
 
+/**
+ * Поточний користувач або `null`. До завантаження SDK — теж `null`: сеансу ще
+ * не відновлено, і саме так відповідав сам SDK у цю мить.
+ */
+export function currentUser(): User | null {
+	return isFirebaseLoaded() ? getAuthInstance().currentUser : null;
+}
+
 export function getRtdb(): Database {
-	database ??= getDatabase(getFirebaseApp());
+	database ??= firebaseSdk().getDatabase(getFirebaseApp());
 	return database;
 }
 
 export function getGoogleProvider(): GoogleAuthProvider {
-	provider ??= new GoogleAuthProvider();
+	provider ??= new (firebaseSdk().GoogleAuthProvider)();
 	return provider;
 }

@@ -1,3 +1,4 @@
+import type { DocumentData, Unsubscribe } from "firebase/firestore";
 import {
 	collection,
 	doc,
@@ -9,9 +10,7 @@ import {
 	query,
 	setDoc,
 	where,
-	type DocumentData,
-	type Unsubscribe,
-} from "firebase/firestore";
+} from "./sdk";
 import { getDb } from "./config";
 
 /**

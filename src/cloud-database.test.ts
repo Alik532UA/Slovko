@@ -333,7 +333,10 @@ describe("хмарна база", () => {
 			.filter((file) => {
 				const text = readFileSync(file, "utf8");
 				// Імпорт ТИПУ зникає при компіляції — це не мережа в модулі.
-				return /^\s*import\s+(?!type\b)[^;]*from\s+["']firebase\//m.test(text);
+				// `./sdk` — той самий SDK, лише завантажений відкладено.
+				return /^\s*import\s+(?!type\b)[^;]*from\s+["'](?:firebase\/|[^"']*\/sdk(?:\.ts)?["'])/m.test(
+					text,
+				);
 			});
 
 		const unexpected = offenders.filter((file) => !KNOWN_DEBT.includes(file));

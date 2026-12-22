@@ -11,7 +11,7 @@ import { authStore } from "../controllers/AuthStore.svelte";
  */
 const db = () => getDb();
 
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "../services/firebase/sdk";
 
 // Назви колекцій (використовуємо прямі значення, як і в інших сервісах)
 const COLLECTIONS = {

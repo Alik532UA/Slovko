@@ -1,17 +1,18 @@
+import type { Unsubscribe } from "firebase/database";
 import {
 	limitToLast,
 	onChildAdded,
 	onDisconnect,
 	onValue,
 	orderByChild,
-	query,
+	rtdbQuery as query,
 	ref,
 	remove,
-	serverTimestamp,
+	rtdbServerTimestamp as serverTimestamp,
 	set,
 	startAt,
-	type Unsubscribe,
-} from "firebase/database";
+	whenFirebaseLoaded,
+} from "./sdk";
 import { getRtdb } from "./config";
 
 /**
@@ -87,10 +88,13 @@ export function watchStatus(
 	uid: string,
 	onStatus: (status: StatusRecord) => void,
 ): Unsubscribe {
-	return onValue(ref(getRtdb(), `/status/${uid}`), (snapshot) => {
-		const data = snapshot.val() as StatusRecord | null;
-		if (data) onStatus(data);
-	});
+	// Статус просить аватар на будь-якому екрані, тобто й до завантаження SDK.
+	return whenFirebaseLoaded(() =>
+		onValue(ref(getRtdb(), `/status/${uid}`), (snapshot) => {
+			const data = snapshot.val() as StatusRecord | null;
+			if (data) onStatus(data);
+		}),
+	);
 }
 
 /**
@@ -177,24 +181,26 @@ export function watchDiscovery(
 	myUid: string | null,
 	onList: (users: DiscoveryRecord[]) => void,
 ): Unsubscribe {
-	const list = query(
-		ref(getRtdb(), "discovery"),
-		orderByChild("timestamp"),
-		limitToLast(DISCOVERY_WINDOW),
-	);
-	return onValue(list, (snapshot) => {
-		const users: DiscoveryRecord[] = [];
-		snapshot.forEach((child) => {
-			if (child.key === myUid) return;
-			const value = child.val() as Omit<DiscoveryRecord, "uid">;
-			users.push({
-				uid: child.key as string,
-				displayName: value.displayName,
-				photoURL: value.photoURL,
-				timestamp: value.timestamp,
+	return whenFirebaseLoaded(() => {
+		const list = query(
+			ref(getRtdb(), "discovery"),
+			orderByChild("timestamp"),
+			limitToLast(DISCOVERY_WINDOW),
+		);
+		return onValue(list, (snapshot) => {
+			const users: DiscoveryRecord[] = [];
+			snapshot.forEach((child) => {
+				if (child.key === myUid) return;
+				const value = child.val() as Omit<DiscoveryRecord, "uid">;
+				users.push({
+					uid: child.key as string,
+					displayName: value.displayName,
+					photoURL: value.photoURL,
+					timestamp: value.timestamp,
+				});
 			});
+			// Найновіші першими: `limitToLast` віддає хвіст у прямому порядку.
+			onList(users.reverse());
 		});
-		// Найновіші першими: `limitToLast` віддає хвіст у прямому порядку.
-		onList(users.reverse());
 	});
 }

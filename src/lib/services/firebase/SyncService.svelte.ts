@@ -1,4 +1,5 @@
-﻿import {
+﻿import type { Unsubscribe } from "firebase/firestore";
+import {
 	doc,
 	onSnapshot,
 	getDoc,
@@ -10,9 +11,8 @@
 	writeBatch,
 	updateDoc,
 	deleteField,
-	type Unsubscribe,
-} from "firebase/firestore";
-import { getDb, getAuthInstance } from "./config";
+} from "./sdk";
+import { getDb, currentUser } from "./config";
 import {
 	WORDS_SCHEMA_VERSION,
 	allShardIds,
@@ -35,7 +35,6 @@ import { errorToMessageKey } from "../../errors";
  * узагалі зібратися (CLOUD-DATABASE-v8 § 10.1).
  */
 const db = () => getDb();
-const auth = () => getAuthInstance();
 
 import { settingsStore } from "../../controllers/SettingsStore.svelte";
 import { progressStore } from "../../controllers/ProgressStore.svelte";
@@ -57,11 +56,7 @@ import {
 
 /** Стани синхронізації */
 export type SyncStatus =
-	| "idle"
-	| "syncing"
-	| "error"
-	| "up-to-date"
-	| "offline";
+	"idle" | "syncing" | "error" | "up-to-date" | "offline";
 
 const COLLECTIONS = {
 	USERS: "users",
@@ -494,7 +489,7 @@ class SyncServiceClass {
 
 	private handleSyncError(label: string, error: unknown, countFailure = false) {
 		const code = (error as { code?: string } | null)?.code;
-		if (code !== "permission-denied" || auth().currentUser) {
+		if (code !== "permission-denied" || currentUser()) {
 			logService.error("sync", label, error);
 		}
 		if (countFailure) this.consecutiveFailures++;
@@ -552,7 +547,7 @@ class SyncServiceClass {
 	}
 
 	async uploadAll(force = false) {
-		if (!auth().currentUser || !this.isOnline) return;
+		if (!currentUser() || !this.isOnline) return;
 
 		this.pendingUpload = true;
 		if (this.uploadTimeout) clearTimeout(this.uploadTimeout);
@@ -569,7 +564,7 @@ class SyncServiceClass {
 	private async performUpload() {
 		// Захоплюємо один раз: між перевіркою й записом лежить `await`, і за цей
 		// час `currentUser` може стати іншим — тоді дані поїхали б у чужий документ.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (
 			!user ||
 			this.isDownloading ||
@@ -776,7 +771,7 @@ class SyncServiceClass {
 			}
 
 			// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-			const user = auth().currentUser;
+			const user = currentUser();
 			if (!user) return;
 			await batch.commit();
 
@@ -804,7 +799,7 @@ class SyncServiceClass {
 
 	private handleCloudUpdate(cloudData: UserCloudData) {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return;
 		if (this.isUploading) {
 			this.pendingCloudUpdate = cloudData;
@@ -853,7 +848,7 @@ class SyncServiceClass {
 	}
 
 	async restorePoints(amount: number, reason: string) {
-		if (!auth().currentUser || amount <= 0) return;
+		if (!currentUser() || amount <= 0) return;
 		const current = progressStore.value;
 		const record = { amount, reason, timestamp: Date.now(), adminId: "system" };
 		progressStore._internalSet({
@@ -868,7 +863,7 @@ class SyncServiceClass {
 	}
 
 	private prepareProfileUpdate(progress: ProgressState) {
-		const user = auth().currentUser;
+		const user = currentUser();
 		const displayName =
 			user?.displayName || user?.email?.split("@")[0] || "User";
 		const update: Record<
@@ -918,7 +913,7 @@ class SyncServiceClass {
 		this.retryCount++;
 		this.retryTimeout = setTimeout(() => {
 			this.retryTimeout = null;
-			if (this.isOnline && auth().currentUser) this.performUpload();
+			if (this.isOnline && currentUser()) this.performUpload();
 		}, delay);
 	}
 

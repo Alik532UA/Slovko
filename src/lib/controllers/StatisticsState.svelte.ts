@@ -1,4 +1,4 @@
-﻿import { getAuthInstance } from "../services/firebase/config";
+﻿import { currentUser } from "../services/firebase/config";
 import {
 	fetchHistoryDay,
 	fetchHistoryPage,
@@ -11,7 +11,6 @@ import {
  * будь-який тест, що транзитивно тягне файл, вимагав би бойових ключів, щоб
  * узагалі зібратися (CLOUD-DATABASE-v8 § 10.1).
  */
-const auth = () => getAuthInstance();
 
 import { logService } from "../services/logService.svelte";
 import { progressStore } from "../controllers/ProgressStore.svelte";
@@ -39,7 +38,7 @@ class StatisticsStateClass {
 		endDate: string,
 	): Promise<DailyActivity[]> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return [];
 		const uid = user.uid;
 		this.isLoading = true;
@@ -93,7 +92,7 @@ class StatisticsStateClass {
 		if (this.historyCache[date]) return this.historyCache[date];
 
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return null;
 		const uid = user.uid;
 
@@ -121,7 +120,7 @@ class StatisticsStateClass {
 	 */
 	async recoverProgressFromHistory() {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return;
 		const uid = user.uid;
 		logService.warn("stats", "Starting progress recovery from history...");
@@ -196,7 +195,7 @@ class StatisticsStateClass {
 	 */
 	async recoverActiveDaysCount(): Promise<number> {
 		// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-		const user = auth().currentUser;
+		const user = currentUser();
 		if (!user) return 0;
 		const uid = user.uid;
 		logService.warn("stats", "Recovering active days count from history...");
