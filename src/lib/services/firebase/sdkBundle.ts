@@ -31,6 +31,7 @@ export {
 	query,
 	serverTimestamp,
 	setDoc,
+	startAfter,
 	updateDoc,
 	where,
 	writeBatch,

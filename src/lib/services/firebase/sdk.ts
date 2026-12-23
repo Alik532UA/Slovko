@@ -102,6 +102,7 @@ export const query = forward("query");
 export const serverTimestamp = forward("serverTimestamp");
 export const setDoc = forward("setDoc");
 export const updateDoc = forward("updateDoc");
+export const startAfter = forward("startAfter");
 export const where = forward("where");
 export const writeBatch = forward("writeBatch");
 

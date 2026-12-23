@@ -1,7 +1,8 @@
-﻿import { currentUser } from "../services/firebase/config";
+﻿import { localDayKey } from "../utils/dayKey";
+import { currentUser } from "../services/firebase/config";
 import {
 	fetchHistoryDay,
-	fetchHistoryPage,
+	fetchAllHistory,
 	fetchHistoryRange,
 } from "../services/firebase/userDataService";
 /*
@@ -126,14 +127,8 @@ class StatisticsStateClass {
 		logService.warn("stats", "Starting progress recovery from history...");
 
 		try {
-			const snapshot = {
-				docs: await fetchHistoryPage(uid),
-				empty: false,
-				size: 0,
-			};
-			snapshot.size = snapshot.docs.length;
-			snapshot.empty = snapshot.size === 0;
-			if (snapshot.empty) {
+			const days = await fetchAllHistory(uid);
+			if (days.length === 0) {
 				logService.log("stats", "No history found to recover from.");
 				return;
 			}
@@ -141,15 +136,15 @@ class StatisticsStateClass {
 			const recoveredLevelStats: Record<string, LevelStats> = {};
 			let totalCorrect = 0;
 			let totalAttempts = 0;
-			let maxDate = "";
+			let lastDay = { date: "", correct: 0 };
 
-			snapshot.docs.forEach((entry) => {
+			days.forEach((entry) => {
 				const data = entry.data as DailyActivity;
 				totalCorrect += data.totalCorrect || 0;
 				totalAttempts += data.totalAttempts || 0;
 
-				if (data.date > maxDate) {
-					maxDate = data.date;
+				if (data.totalCorrect > 0 && entry.id > lastDay.date) {
+					lastDay = { date: entry.id, correct: data.totalCorrect };
 				}
 
 				if (data.levelStats) {
@@ -174,7 +169,11 @@ class StatisticsStateClass {
 				...currentProgress,
 				totalCorrect: Math.max(currentProgress.totalCorrect, totalCorrect),
 				totalAttempts: Math.max(currentProgress.totalAttempts, totalAttempts),
-				lastCorrectDate: maxDate || currentProgress.lastCorrectDate,
+				// Дата й лічильник дня ходять парою, і новіше місцеве не чіпаємо.
+				...(lastDay.date > (currentProgress.lastCorrectDate || "") && {
+					lastCorrectDate: lastDay.date,
+					dailyCorrect: lastDay.correct,
+				}),
 				levelStats: this.mergeLevelStats(
 					currentProgress.levelStats,
 					recoveredLevelStats,
@@ -201,7 +200,7 @@ class StatisticsStateClass {
 		logService.warn("stats", "Recovering active days count from history...");
 
 		try {
-			const count = (await fetchHistoryPage(uid)).length;
+			const count = (await fetchAllHistory(uid)).length;
 
 			if (count > 0) {
 				const currentProgress = progressStore.value;
@@ -264,8 +263,8 @@ class StatisticsStateClass {
 		const start = new Date();
 		start.setDate(end.getDate() - days);
 
-		const startDateStr = start.toISOString().split("T")[0];
-		const endDateStr = end.toISOString().split("T")[0];
+		const startDateStr = localDayKey(start);
+		const endDateStr = localDayKey(end);
 
 		const history = await this.getHistoryByRange(startDateStr, endDateStr);
 

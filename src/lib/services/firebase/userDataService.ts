@@ -9,6 +9,7 @@ import {
 	orderBy,
 	query,
 	setDoc,
+	startAfter,
 	where,
 } from "./sdk";
 import { getDb } from "./config";
@@ -99,18 +100,29 @@ export async function fetchHistoryRange(
 	return snapshot.docs.map((entry) => ({ id: entry.id, data: entry.data() }));
 }
 
-/** Уся історія користувача — сторінкою. Використовується для підсумків. */
-export async function fetchHistoryPage(
+/**
+ * Уся історія користувача, від найдавнішого дня. Використовується для підсумків.
+ *
+ * Порядок саме за зростанням: спадний за ідентифікатором база відхиляє
+ * (`failed-precondition`), і відновлення не працювало жодного разу.
+ */
+export async function fetchAllHistory(
 	uid: string,
 ): Promise<Array<{ id: string; data: DocumentData }>> {
-	const snapshot = await getDocs(
-		query(
-			collection(usersCollection(), uid, "history"),
-			orderBy("__name__", "desc"),
-			limit(HISTORY_PAGE),
-		),
-	);
-	return snapshot.docs.map((entry) => ({ id: entry.id, data: entry.data() }));
+	const days: Array<{ id: string; data: DocumentData }> = [];
+	for (;;) {
+		const last = days.at(-1);
+		const page = await getDocs(
+			query(
+				collection(usersCollection(), uid, "history"),
+				orderBy("__name__", "asc"),
+				...(last ? [startAfter(last.id)] : []),
+				limit(HISTORY_PAGE),
+			),
+		);
+		days.push(...page.docs.map((day) => ({ id: day.id, data: day.data() })));
+		if (page.docs.length < HISTORY_PAGE) return days;
+	}
 }
 
 /** Активність за один день. */
