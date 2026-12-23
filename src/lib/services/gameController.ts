@@ -24,6 +24,8 @@ export class GameController {
 	private lastInteractionTime = 0;
 	private isRefilling = false;
 	private tutorialActive = false;
+	/** Єдиний таймер циклу навчання: новий запуск знімає попередній. */
+	private learningTimer: ReturnType<typeof setTimeout> | undefined;
 
 	constructor(
 		private gameState: typeof GameStateType,
@@ -278,21 +280,23 @@ export class GameController {
 
 	toggleLearningMode(): void {
 		const newState = !this.gameState.isLearningMode;
-		this.gameState.setLearningMode(newState);
+		this.stopLearningMode();
 		if (newState) {
+			this.gameState.setLearningMode(true);
 			this.runLearningLoop();
 		}
 	}
 
-	private async runLearningLoop() {
-		if (!this.gameState.isLearningMode) return;
-		if (this.gameState.isProcessing) {
-			setTimeout(() => this.runLearningLoop(), 500);
-			return;
-		}
+	/** Вимкнути навчання й зняти його таймер — також коли поле гри зникає. */
+	stopLearningMode(): void {
+		clearTimeout(this.learningTimer);
+		this.gameState.setLearningMode(false);
+	}
 
-		const success = this.useHint(true);
-		setTimeout(() => this.runLearningLoop(), success ? 5500 : 1000);
+	private runLearningLoop() {
+		const isBusy = this.gameState.isProcessing;
+		const delay = isBusy ? 500 : this.useHint(true) ? 5500 : 1000;
+		this.learningTimer = setTimeout(() => this.runLearningLoop(), delay);
 	}
 
 	startTutorialMode(): void {

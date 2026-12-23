@@ -66,7 +66,7 @@ const OVERSIZE_CEILINGS: Record<string, number> = {
 	"src/lib/components/settings/LanguageSettings.svelte": 553,
 	"src/lib/components/navigation/modes/PlaylistGrid.svelte": 533,
 	"src/lib/components/profile/Leaderboard.svelte": 503,
-	"src/lib/components/game/GameBoard.svelte": 502,
+	"src/lib/components/game/GameBoard.svelte": 503,
 	"src/lib/components/auth/AuthForm.svelte": 480,
 	"src/lib/controllers/PlaylistStore.svelte.ts": 486,
 	"src/lib/controllers/ProgressStore.svelte.ts": 449,
@@ -87,7 +87,7 @@ const OVERSIZE_CEILINGS: Record<string, number> = {
 	"src/lib/components/navigation/MenuModal.svelte": 305,
 	"src/lib/components/game/swipe/SwipeCard.svelte": 305,
 	"src/lib/components/navigation/UpdateNotification.svelte": 301,
-	"src/lib/services/gameController.ts": 254,
+	"src/lib/services/gameController.ts": 256,
 };
 
 function walk(dir: string, out: string[] = []): string[] {

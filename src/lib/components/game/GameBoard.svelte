@@ -9,7 +9,7 @@
 	import WordCard from "./WordCard.svelte";
 	import CardContextMenu from "./CardContextMenu.svelte";
 	import WordReportModal from "./WordReportModal.svelte";
-	import { untrack } from "svelte";
+	import { onDestroy, untrack } from "svelte";
 	import { fade } from "svelte/transition";
 	import { cubicOut, quadInOut } from "svelte/easing";
 	import { _ } from "svelte-i18n";
@@ -20,6 +20,7 @@
 
 	let { gameData }: { gameData?: GameData } = $props();
 	const gameController = getGameController();
+	onDestroy(() => gameController.stopLearningMode());
 
 	let contextMenu = $state<{
 		cardId: string;
