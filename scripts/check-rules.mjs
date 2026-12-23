@@ -48,6 +48,7 @@ const value = (raw) => {
 			? { integerValue: String(raw) }
 			: { doubleValue: raw };
 	if (typeof raw === "boolean") return { booleanValue: raw };
+	if (Array.isArray(raw)) return { arrayValue: { values: raw.map(value) } };
 	if (raw && typeof raw === "object") {
 		return {
 			mapValue: {
@@ -197,9 +198,8 @@ const CASES = [
 				{
 					uid: me.uid,
 					action: "test",
-					details: {},
+					details: "{}",
 					userAgent: "ua",
-					timestamp: 1,
 				},
 				me.token,
 			),
@@ -286,6 +286,31 @@ const CASES = [
 				"feedback/improvement/messages",
 				"probe",
 				{ title: "Ідея", message: "текст", status: "new" },
+				me.token,
+			),
+	},
+	{
+		name: "відгук із повним контекстом, як його шле форма",
+		allowed: true,
+		run: () =>
+			fsCreate(
+				"feedback/bug/messages",
+				"full",
+				{
+					title: null,
+					message: "текст",
+					status: "new",
+					isGuestReport: false,
+					context: {
+						url: "https://example.test/?modal=about",
+						appVersion: "1.0.0",
+						userAgent: "ua",
+						language: { interface: "uk", source: "en", target: "uk" },
+						currentLevel: ["A1", "A2"],
+						currentTopic: ["nature"],
+					},
+					user: { uid: me.uid, isAnonymous: false, email: "a@example.test" },
+				},
 				me.token,
 			),
 	},
@@ -639,6 +664,83 @@ const CASES = [
 				"long",
 				{ message: "я".repeat(4001) },
 				null,
+			),
+	},
+	{
+		name: "відгук із великим полем у context",
+		allowed: false,
+		run: () =>
+			fsCreate(
+				"feedback/bug/messages",
+				"ctx",
+				{ message: "х", context: { url: "я".repeat(5000) } },
+				null,
+			),
+	},
+	{
+		name: "відгук із великим переліком у context",
+		allowed: false,
+		run: () =>
+			fsCreate(
+				"feedback/bug/messages",
+				"list",
+				{ message: "х", context: { currentTopic: ["я".repeat(5000)] } },
+				null,
+			),
+	},
+	{
+		name: "відгук із довільним ключем у user",
+		allowed: false,
+		run: () =>
+			fsCreate(
+				"feedback/bug/messages",
+				"user",
+				{ message: "х", user: { pwned: "так" } },
+				null,
+			),
+	},
+	{
+		name: "відгук від чужого імені",
+		allowed: false,
+		run: () =>
+			fsCreate(
+				"feedback/bug/messages",
+				"forged",
+				{ message: "х", user: { uid: other.uid } },
+				me.token,
+			),
+	},
+	{
+		name: "скарга, де wordKey не рядок",
+		allowed: false,
+		run: () =>
+			fsCreate(
+				"feedback/word_error/messages",
+				"key",
+				{ wordKey: { a: 1 } },
+				null,
+			),
+	},
+	{
+		name: "журнал із великими details",
+		allowed: false,
+		run: () =>
+			fsCreate(
+				"system_logs",
+				"log-big",
+				{ uid: me.uid, action: "test", details: "я".repeat(5000) },
+				me.token,
+			),
+	},
+	{
+		name: "журнал із мапою в details",
+		allowed: false,
+		run: () =>
+			fsCreate(
+				"system_logs",
+				"log-map",
+				{ uid: me.uid, action: "test", details: { a: "я".repeat(5000) } },
+				me.token,
 			),
 	},
 	{

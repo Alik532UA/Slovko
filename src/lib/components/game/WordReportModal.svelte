@@ -100,6 +100,7 @@
 				<label for="report-comment">{$_("wordReport.commentLabel")}</label>
 				<textarea
 					id="report-comment"
+					maxlength="4000"
 					bind:value={comment}
 					placeholder={$_("wordReport.commentPlaceholder")}
 					rows="3"

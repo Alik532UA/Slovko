@@ -134,6 +134,7 @@
 						<input
 							id="fb-title"
 							type="text"
+							maxlength="200"
 							bind:value={title}
 							placeholder={$_("about.feedback.subjectPlaceholder")}
 							data-testid="feedback-title-input"
@@ -144,6 +145,7 @@
 						<label for="fb-message">{$_("about.feedback.messageLabel")}</label>
 						<textarea
 							id="fb-message"
+							maxlength="4000"
 							bind:value={message}
 							placeholder={$_("about.feedback.messagePlaceholder")}
 							required

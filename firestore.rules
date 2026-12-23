@@ -265,13 +265,59 @@ service cloud.firestore {
                   'title', 'message', 'status', 'isGuestReport', 'context', 'user', 'timestamp',
                   'wordKey', 'errorType', 'comment', 'sourceTranslation', 'targetTranslation'
                 ])
-             && (!('message' in request.resource.data)
-                 || request.resource.data.message.size() <= 4000)
-             && (!('comment' in request.resource.data)
-                 || request.resource.data.comment.size() <= 4000)
-             && (!('title' in request.resource.data)
-                 || request.resource.data.title == null
-                 || request.resource.data.title.size() <= 200);
+             && shortText(request.resource.data, 'message', 4000)
+             && shortText(request.resource.data, 'comment', 4000)
+             && shortText(request.resource.data, 'title', 200)
+             && shortText(request.resource.data, 'status', 20)
+             && shortText(request.resource.data, 'wordKey', 200)
+             && shortText(request.resource.data, 'errorType', 200)
+             && shortText(request.resource.data, 'sourceTranslation', 500)
+             && shortText(request.resource.data, 'targetTranslation', 500)
+             && request.resource.data.get('isGuestReport', false) is bool
+             && request.resource.data.get('timestamp', request.time) == request.time
+             && validFeedbackContext(request.resource.data.get('context', {}))
+             && validFeedbackUser(request.resource.data.get('user', {}));
+    }
+
+    /** Поля немає, воно порожнє, або це рядок не довший за межу. */
+    function shortText(data, key, max) {
+      return data.get(key, null) == null
+             || (data[key] is string && data[key].size() <= max);
+    }
+
+    /** Рядок або перелік рядків: рівні й теми приходять масивом. */
+    function shortList(data, key, max) {
+      return shortText(data, key, max)
+             || (data[key] is list && data[key].join(',').size() <= max);
+    }
+
+    /** Де людина була, коли писала. Кожне значення має межу, а не лише їх число. */
+    function validFeedbackContext(context) {
+      return context is map
+             && context.keys().hasOnly([
+                  'url', 'appVersion', 'userAgent', 'language', 'mode',
+                  'currentLevel', 'currentTopic'
+                ])
+             && shortText(context, 'url', 2000)
+             && shortText(context, 'appVersion', 50)
+             && shortText(context, 'userAgent', 1000)
+             && shortText(context, 'mode', 50)
+             && shortList(context, 'currentLevel', 2000)
+             && shortList(context, 'currentTopic', 2000)
+             && context.get('language', {}) is map
+             && context.get('language', {}).keys().hasOnly(['interface', 'source', 'target'])
+             && shortText(context.get('language', {}), 'interface', 20)
+             && shortText(context.get('language', {}), 'source', 20)
+             && shortText(context.get('language', {}), 'target', 20);
+    }
+
+    /** Хто писав. Назватися чужим ідентифікатором не можна, гостем — можна. */
+    function validFeedbackUser(user) {
+      return user is map
+             && user.keys().hasOnly(['uid', 'isAnonymous', 'email'])
+             && (user.get('uid', 'guest') == 'guest' || isOwner(user.uid))
+             && user.get('isAnonymous', false) is bool
+             && shortText(user, 'email', 320);
     }
 
     /*
@@ -284,7 +330,11 @@ service cloud.firestore {
     match /system_logs/{logId} {
       allow create: if signedIn()
                     && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.keys().hasOnly(['timestamp', 'uid', 'action', 'details', 'userAgent']);
+                    && request.resource.data.keys().hasOnly(['timestamp', 'uid', 'action', 'details', 'userAgent'])
+                    && request.resource.data.get('timestamp', request.time) == request.time
+                    && shortText(request.resource.data, 'action', 100)
+                    && shortText(request.resource.data, 'details', 2000)
+                    && shortText(request.resource.data, 'userAgent', 1000);
       allow read, update, delete: if false;
     }
 

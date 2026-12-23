@@ -272,8 +272,9 @@ class LogService {
 				timestamp: serverTimestamp(),
 				uid,
 				action,
-				details: sanitizedDetails,
-				userAgent: navigator.userAgent,
+				// Рядком, а не мапою: лише довжину рядка правило й може обмежити.
+				details: JSON.stringify(sanitizedDetails).slice(0, 2000),
+				userAgent: navigator.userAgent.slice(0, 512),
 			});
 		} catch (_e: unknown) {
 			this.error("system", "Failed to log to remote");
