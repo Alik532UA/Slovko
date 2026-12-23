@@ -132,6 +132,7 @@
 	}
 
 	let isLoading = $state(true);
+	let loadFailed = $state(false);
 	let leaderboardData = $state<
 		(LeaderboardEntry & { _shuffleWeight?: number })[]
 	>([]);
@@ -147,6 +148,7 @@
 	) {
 		const requestId = ++latestRequestId;
 		isLoading = true;
+		loadFailed = false;
 		try {
 			// Запускаємо оновлення профілю у фоні, тільки якщо користувач залогінений
 			if (!authStore.isGuest && authStore.user?.uid)
@@ -169,8 +171,11 @@
 					// Tertiary sort: random weight (only for exact ties)
 					return a._shuffleWeight - b._shuffleWeight;
 				});
+		} catch {
+			// Причину вже записав сервіс.
+			if (requestId === latestRequestId) loadFailed = true;
 		} finally {
-			isLoading = false;
+			if (requestId === latestRequestId) isLoading = false;
 		}
 	}
 
@@ -274,6 +279,21 @@
 					<div class="loading-state">
 						<Loader2 size={32} class="spinner" />
 						<p>{$_("leaderboard.loading")}</p>
+					</div>
+				{:else if loadFailed}
+					<div
+						class="loading-state"
+						role="alert"
+						data-testid="leaderboard-error"
+					>
+						<p>{$_("errors.loadFailed")}</p>
+						<button
+							class="retry-btn"
+							onclick={() => loadLeaderboard(selectedMetric, selectedLevel)}
+							data-testid="leaderboard-retry-btn"
+						>
+							{$_("common.retry")}
+						</button>
 					</div>
 				{:else if leaderboardData.length === 0}
 					<div class="empty-state">
@@ -447,6 +467,15 @@
 		padding: 3rem 1rem;
 		gap: 1rem;
 		color: var(--text-secondary);
+	}
+
+	.retry-btn {
+		padding: 0.5rem 1rem;
+		background: var(--bg-secondary);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		color: var(--text-primary);
+		cursor: pointer;
 	}
 
 	:global(.spinner) {

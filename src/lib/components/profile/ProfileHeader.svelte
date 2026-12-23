@@ -137,21 +137,21 @@
 		<!-- Social Counts -->
 		<div class="social-counts" data-testid="profile-social-counts-container">
 			<span class="count-item" data-testid="following-count">
-				<span class="count-val">{followingCount}</span>
-				<span class="count-lbl"
-					>{$_("friends.following", {
+				<span class="count-val">{followingCount ?? "–"}</span>
+				<span class="count-lbl">
+					{$_("friends.following", {
 						default: "Підписки",
-					})}</span
-				>
+					})}
+				</span>
 			</span>
 			<span class="divider">•</span>
 			<span class="count-item" data-testid="followers-count">
-				<span class="count-val">{followersCount}</span>
-				<span class="count-lbl"
-					>{$_("friends.followers", {
+				<span class="count-val">{followersCount ?? "–"}</span>
+				<span class="count-lbl">
+					{$_("friends.followers", {
 						default: "Підписники",
-					})}</span
-				>
+					})}
+				</span>
 			</span>
 		</div>
 	</div>

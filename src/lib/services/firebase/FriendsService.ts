@@ -26,6 +26,7 @@ import {
 } from "./sdk";
 import { getDb, currentUser } from "./config";
 import { hiddenStats, publicDisplayName } from "./profileUpdate";
+import { readDocs } from "./serverReads";
 import { PROFILES_PAGE, readRankedProfiles } from "./leaderboardPages";
 /*
  * Ліниві акцесори до Firebase.
@@ -88,7 +89,10 @@ const COLLECTIONS = {
 };
 
 /**
- * Сервіс для керування друзями та підписками
+ * Сервіс для керування друзями та підписками.
+ *
+ * Читання списків КИДАЮТЬ, а не віддають порожнє: «не прочиталося» і «нікого
+ * немає» — різні відповіді, і екран показує їх по-різному.
  */
 const LEADERBOARD_CACHE: Record<
 	string,
@@ -268,7 +272,7 @@ export const FriendsService = {
 				targetUid,
 				COLLECTIONS.FOLLOWING,
 			);
-			const snapshot = await getDocs(followingRef);
+			const snapshot = await readDocs(followingRef);
 			const results = snapshot.docs.map((doc) => doc.data() as FollowRecord);
 
 			logService.log(
@@ -283,7 +287,7 @@ export const FriendsService = {
 				targetUid,
 				error: (error as Error).message,
 			});
-			return [];
+			throw error;
 		}
 	},
 
@@ -428,7 +432,7 @@ export const FriendsService = {
 				targetUid,
 				COLLECTIONS.FOLLOWERS,
 			);
-			const snapshot = await getDocs(followersRef);
+			const snapshot = await readDocs(followersRef);
 			const results = snapshot.docs.map((doc) => doc.data() as FollowRecord);
 
 			logService.log(
@@ -443,7 +447,7 @@ export const FriendsService = {
 				targetUid,
 				error: (error as Error).message,
 			});
-			return [];
+			throw error;
 		}
 	},
 
@@ -464,7 +468,7 @@ export const FriendsService = {
 			return following.filter((f) => followerUids.has(f.uid));
 		} catch (error) {
 			logService.error("sync", "Error getting mutual friends:", error);
-			return [];
+			throw error;
 		}
 	},
 
@@ -527,7 +531,7 @@ export const FriendsService = {
 				limit(maxResults),
 			);
 
-			const emailSnapshot = await getDocs(emailQuery);
+			const emailSnapshot = await readDocs(emailQuery);
 			if (!emailSnapshot.empty) {
 				return emailSnapshot.docs.map(
 					(doc) => ({ ...doc.data(), uid: doc.id }) as UserProfile,
@@ -559,7 +563,7 @@ export const FriendsService = {
 			return [];
 		} catch (error) {
 			logService.error("sync", "Error searching users:", error);
-			return [];
+			throw error;
 		}
 	},
 
@@ -715,7 +719,7 @@ export const FriendsService = {
 			};
 		} catch (error) {
 			logService.error("sync", "Error getting counts:", error);
-			return { following: 0, followers: 0 };
+			throw error;
 		}
 	},
 
@@ -900,7 +904,7 @@ export const FriendsService = {
 			return finalPublicResults;
 		} catch (error: unknown) {
 			logService.error("sync", "Error getting leaderboard:", error);
-			return [];
+			throw error;
 		}
 	},
 

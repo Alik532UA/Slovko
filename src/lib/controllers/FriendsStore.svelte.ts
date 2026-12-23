@@ -27,6 +27,7 @@ class FriendsStoreClass {
 	private unsubs: (() => void)[] = [];
 	private isFirstFollowerLoad = $state(true);
 	private followersLoaded = $state(false);
+	private followingLoaded = $state(false);
 	private isCheckingNotifications = false;
 
 	constructor() {
@@ -130,6 +131,7 @@ class FriendsStoreClass {
 		this.stop(); // Очищуємо попередні підписки
 		this.isFirstFollowerLoad = true;
 		this.followersLoaded = false;
+		this.followingLoaded = false;
 
 		logService.log("sync", "Initializing real-time FriendsStore for:", uid);
 
@@ -142,6 +144,7 @@ class FriendsStoreClass {
 		const unsubscribe = watchFollows(uid, (kind, docs) => {
 			if (kind === "following") {
 				this.following = docs as FollowRecord[];
+				this.followingLoaded = true;
 				this.lastUpdated = Date.now();
 				this.refreshProfiles(this.following);
 				return;
@@ -282,10 +285,14 @@ class FriendsStoreClass {
 	}
 
 	/**
-	 * Лічильники (реактивно)
+	 * Лічильники (реактивно). `null` — список іще не прочитано, і це не нуль.
 	 */
-	followingCount = $derived(this.following.length);
-	followersCount = $derived(this.followers.length);
+	followingCount = $derived(
+		this.followingLoaded ? this.following.length : null,
+	);
+	followersCount = $derived(
+		this.followersLoaded ? this.followers.length : null,
+	);
 
 	/**
 	 * Взаємні друзі (реактивно)

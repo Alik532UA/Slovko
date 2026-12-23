@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 const { getDocs } = vi.hoisted(() => ({ getDocs: vi.fn() }));
+vi.mock("./serverReads", () => ({ readDocs: getDocs }));
 vi.mock("./sdk", () => ({
-	getDocs,
 	limit: (count: number) => ({ limit: count }),
 	startAfter: (entry: unknown) => ({ after: entry }),
 	query: (base: unknown, ...constraints: object[]) =>
@@ -22,7 +22,9 @@ const enough = (data: { totalAttempts?: number }) =>
 const read = (wanted = 20) =>
 	readRankedProfiles("ranked" as never, wanted, enough);
 
-beforeEach(() => getDocs.mockReset());
+beforeEach(() => {
+	getDocs.mockReset();
+});
 
 it("гортає далі, коли верх зайняли новачки зі ста відсотками", async () => {
 	const first = newcomers(PROFILES_PAGE);

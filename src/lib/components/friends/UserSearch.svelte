@@ -28,6 +28,7 @@
 	let searchQuery = $state("");
 	let searchResults = $state<UserProfile[]>([]);
 	let isSearching = $state(false);
+	let searchFailed = $state(false);
 	let searchTimeout: ReturnType<typeof setTimeout>;
 	const searchRequests = createLatestRequestTracker();
 
@@ -66,12 +67,16 @@
 		}
 		const requestId = searchRequests.next();
 		isSearching = true;
+		searchFailed = false;
 		try {
 			const results = await FriendsService.searchUsers(query);
 			if (searchRequests.isCurrent(requestId)) searchResults = results;
 		} catch (error) {
-			if (searchRequests.isCurrent(requestId))
+			if (searchRequests.isCurrent(requestId)) {
+				searchResults = [];
+				searchFailed = true;
 				logService.error("sync", "Search failed", error);
+			}
 		} finally {
 			if (searchRequests.isCurrent(requestId)) isSearching = false;
 		}
@@ -195,9 +200,20 @@
 		</div>
 	{:else if searchQuery.length >= 2 && !isSearching}
 		<div class="empty-state" data-testid="user-search-empty-message">
-			<p>
-				{$_("friends.noResults")}
-			</p>
+			{#if searchFailed}
+				<p role="alert">{$_("errors.loadFailed")}</p>
+				<button
+					class="toggle-btn"
+					onclick={performSearch}
+					data-testid="user-search-retry-btn"
+				>
+					{$_("common.retry")}
+				</button>
+			{:else}
+				<p>
+					{$_("friends.noResults")}
+				</p>
+			{/if}
 		</div>
 	{/if}
 

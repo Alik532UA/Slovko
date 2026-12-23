@@ -3,7 +3,8 @@ import type {
 	Query,
 	QueryDocumentSnapshot,
 } from "firebase/firestore";
-import { getDocs, limit, query, startAfter } from "./sdk";
+import { limit, query, startAfter } from "./sdk";
+import { readDocs } from "./serverReads";
 
 /** Межа одного запиту: `request.query.limit <= 50` у правилі `profiles`. */
 export const PROFILES_PAGE = 50;
@@ -26,7 +27,7 @@ export async function readRankedProfiles(
 	let qualified = 0;
 	for (let page = 0; page < MAX_PAGES; page++) {
 		const last = found.at(-1);
-		const { docs } = await getDocs(
+		const { docs } = await readDocs(
 			query(ranked, ...(last ? [startAfter(last)] : []), limit(PROFILES_PAGE)),
 		);
 		found.push(...docs);

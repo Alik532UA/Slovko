@@ -1,4 +1,8 @@
-import type { DocumentData, Unsubscribe } from "firebase/firestore";
+import type {
+	DocumentData,
+	QuerySnapshot,
+	Unsubscribe,
+} from "firebase/firestore";
 import {
 	collection,
 	doc,
@@ -12,7 +16,9 @@ import {
 	startAfter,
 	where,
 } from "./sdk";
+import { logService } from "../logService.svelte";
 import { getDb } from "./config";
+import { isUnknown } from "./serverReads";
 
 /**
  * Читання й запис особистих даних користувача.
@@ -53,21 +59,30 @@ export function watchFollows(
 	onChange: (kind: "following" | "followers", docs: DocumentData[]) => void,
 ): Unsubscribe {
 	const db = getDb();
+	// `includeMetadataChanges` — щоб після порожнього знімка без мережі прийшов
+	// серверний, навіть коли він теж порожній.
+	const live = { includeMetadataChanges: true };
+	const report =
+		(kind: "following" | "followers") => (snapshot: QuerySnapshot) => {
+			if (isUnknown(snapshot)) return;
+			onChange(
+				kind,
+				snapshot.docs.map((entry) => entry.data()),
+			);
+		};
+	const failed = (error: unknown) =>
+		logService.error("sync", "Follows listener error:", error);
 	const unsubFollowing = onSnapshot(
 		query(collection(db, "users", uid, "following"), limit(FOLLOWS_WINDOW)),
-		(snapshot) =>
-			onChange(
-				"following",
-				snapshot.docs.map((entry) => entry.data()),
-			),
+		live,
+		report("following"),
+		failed,
 	);
 	const unsubFollowers = onSnapshot(
 		query(collection(db, "users", uid, "followers"), limit(FOLLOWS_WINDOW)),
-		(snapshot) =>
-			onChange(
-				"followers",
-				snapshot.docs.map((entry) => entry.data()),
-			),
+		live,
+		report("followers"),
+		failed,
 	);
 	return () => {
 		unsubFollowing();
