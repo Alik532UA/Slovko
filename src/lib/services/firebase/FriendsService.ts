@@ -186,10 +186,7 @@ export const FriendsService = {
 			logService.log("sync", `Followed user: ${targetUid}`);
 
 			// Remote logging for analysis
-			logService.logToRemote("friend_follow_success", {
-				targetUid,
-				targetName: targetProfile.displayName,
-			});
+			logService.logToRemote("friend_follow_success", { targetUid });
 
 			return true;
 		} catch (error: unknown) {

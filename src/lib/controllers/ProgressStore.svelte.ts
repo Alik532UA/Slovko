@@ -89,10 +89,6 @@ class ProgressStoreClass {
 	}
 
 	recordCorrect(wordKey: string, levelId: string = "unknown"): void {
-		logService.log("debug", "[DEBUG-LEADER] recordCorrect called", {
-			wordKey,
-			levelId,
-		});
 		try {
 			const today = this.getTodayDate();
 			if (this._dailyActivity.date !== today) {
@@ -203,11 +199,7 @@ class ProgressStoreClass {
 
 			this.saveProgress();
 		} catch (e) {
-			logService.error(
-				"debug",
-				"[DEBUG-LEADER] CRITICAL ERROR in recordCorrect",
-				e,
-			);
+			logService.error("debug", "Failed to record a correct answer", e);
 		}
 	}
 
@@ -323,11 +315,7 @@ class ProgressStoreClass {
 				}
 			}
 		} catch (err) {
-			logService.error(
-				"debug",
-				"[DEBUG-LEADER] Error in checkLeaderboard",
-				err,
-			);
+			logService.error("debug", "Failed to check the leaderboard", err);
 		}
 	}
 

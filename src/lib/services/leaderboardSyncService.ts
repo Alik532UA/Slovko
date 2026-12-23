@@ -56,11 +56,8 @@ class LeaderboardSyncService {
 					totalCorrect: top.totalCorrect || 0,
 					timestamp: now,
 				};
-				logService.log(
-					"sync",
-					"Leader updated from leaderboard",
-					this.leaderCache,
-				);
+				// Лише ідентифікатор: журнал людина надсилає розробнику, а ім'я — чуже.
+				logService.log("sync", `Leader updated from leaderboard: ${top.uid}`);
 				return this.leaderCache;
 			}
 		} catch (e) {
