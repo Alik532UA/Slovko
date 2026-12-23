@@ -189,6 +189,7 @@ class AuthStore {
 
 	private updateState(user: User | null) {
 		const oldUid = this._state.uid;
+		const isSameUser = user !== null && user.uid === oldUid;
 
 		this.firebaseUser = user;
 		localStorageProvider.setItem(
@@ -198,6 +199,15 @@ class AuthStore {
 		void import("../services/firebase/FriendsService").then(
 			({ FriendsService }) => FriendsService.clearCache(),
 		);
+		/*
+		 * Та сама людина з новим ім'ям, фото чи прив'язаним входом: скидати нема
+		 * чого. Повторний скид обнуляв `lastSeenFollowerAt`, а хмарні налаштування
+		 * вдруге не приїжджали — тож сповіщення про підписників показувалися знову.
+		 */
+		if (isSameUser) {
+			this._state = serializeUser(user);
+			return;
+		}
 		statisticsState.clearCache();
 		notificationStore.clear();
 		settingsStore.resetUserSpecificData();
