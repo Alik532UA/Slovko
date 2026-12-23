@@ -20,6 +20,7 @@ vi.mock("../services/storagePrefix", () => ({
 const KEY = "slovko_playlists_v2";
 const BACKUP = "slovko_playlists_v2_backup";
 let data: Map<string, string>;
+let otherTab: (event: { key: string; newValue: string }) => void;
 
 const playlist = (id: string, extra: object = {}) => ({
 	id,
@@ -59,7 +60,12 @@ beforeEach(() => {
 		setItem: (key: string, value: string) => data.set(key, value),
 		removeItem: (key: string) => data.delete(key),
 	};
-	vi.stubGlobal("window", { localStorage, addEventListener: vi.fn() });
+	vi.stubGlobal("window", {
+		localStorage,
+		addEventListener: (_: string, listener: typeof otherTab) => {
+			otherTab = listener;
+		},
+	});
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -150,6 +156,24 @@ describe("хмара після невдалого завантаження", ()
 		const cloud = record([playlist("long", { name: "н".repeat(60) })]);
 		const result = mergePlaylists(local, cloud as never, null);
 		expect(result?.customPlaylists.map((p) => p.id)).toEqual(["mine", "long"]);
+	});
+});
+
+describe("запис з іншої вкладки", () => {
+	it.each([
+		["нерозбірний", "{broken"],
+		["порожнє значення", "null"],
+		["неповний", JSON.stringify({ customPlaylists: 3 })],
+	])("%s не чіпає стану", async (_label, newValue) => {
+		const store = await load(record([playlist("good")]));
+		expect(() => otherTab({ key: KEY, newValue })).not.toThrow();
+		expect(store.customPlaylists.map((p) => p.id)).toEqual(["good"]);
+	});
+
+	it("цілий приймається", async () => {
+		const store = await load(record([playlist("good")]));
+		otherTab({ key: KEY, newValue: JSON.stringify(record([playlist("b")])) });
+		expect(store.customPlaylists.map((p) => p.id)).toEqual(["b"]);
 	});
 });
 

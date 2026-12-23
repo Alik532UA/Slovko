@@ -138,5 +138,22 @@ export class SessionStorageProvider extends BrowserStorageProvider {
 	}
 }
 
+/**
+ * Запис, який змінила інша вкладка. `null` — подія не про цей ключ або значення
+ * не розібралося: тоді лишаємо те, що вже в пам'яті.
+ */
+export function readStorageEvent(
+	event: Pick<StorageEvent, "key" | "newValue">,
+	key: string,
+): object | null {
+	if (event.key !== STORAGE_PREFIX + key || !event.newValue) return null;
+	try {
+		const value: unknown = JSON.parse(event.newValue);
+		return value && typeof value === "object" ? value : null;
+	} catch {
+		return null;
+	}
+}
+
 export const localStorageProvider = new LocalStorageProvider();
 export const sessionStorageProvider = new SessionStorageProvider();

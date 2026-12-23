@@ -6,8 +6,10 @@ import { browser } from "$app/env";
 import { SyncService } from "../services/firebase/SyncService.svelte";
 import { streakService } from "../services/streakService";
 import { logService } from "../services/logService.svelte";
-import { localStorageProvider } from "../services/storage/storageProvider";
-import { STORAGE_PREFIX } from "../services/storagePrefix";
+import {
+	localStorageProvider,
+	readStorageEvent,
+} from "../services/storage/storageProvider";
 import { localEventsStore } from "./LocalEventsStore.svelte";
 import { isMagicGap } from "../utils/gapSequence";
 import { localDayKey } from "../utils/dayKey";
@@ -36,15 +38,16 @@ class ProgressStoreClass {
 	constructor() {
 		if (browser) {
 			window.addEventListener("storage", (e) => {
-				if (e.key === STORAGE_PREFIX + STORAGE_KEY && e.newValue) {
-					const parsed = JSON.parse(e.newValue);
-					const result = ProgressStateSchema.safeParse(parsed);
+				const progress = readStorageEvent(e, STORAGE_KEY);
+				if (progress) {
+					const result = ProgressStateSchema.safeParse(progress);
 					if (result.success) {
 						this._progress = result.data;
 					}
 				}
-				if (e.key === STORAGE_PREFIX + ACTIVITY_STORAGE_KEY && e.newValue) {
-					const result = DailyActivitySchema.safeParse(JSON.parse(e.newValue));
+				const activity = readStorageEvent(e, ACTIVITY_STORAGE_KEY);
+				if (activity) {
+					const result = DailyActivitySchema.safeParse(activity);
 					if (result.success) {
 						this._dailyActivity = result.data;
 					}

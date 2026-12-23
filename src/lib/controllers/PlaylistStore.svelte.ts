@@ -6,8 +6,11 @@ import { browser } from "$app/env";
 import { SyncService } from "../services/firebase/SyncService.svelte";
 import { settingsStore } from "./SettingsStore.svelte";
 import { logService } from "../services/logService.svelte";
-import { localStorageProvider } from "../services/storage/storageProvider";
-import { STORAGE_ENV, STORAGE_PREFIX } from "../services/storagePrefix";
+import {
+	localStorageProvider,
+	readStorageEvent,
+} from "../services/storage/storageProvider";
+import { STORAGE_ENV } from "../services/storagePrefix";
 import { migrateLegacyPlaylists } from "../utils/storageMigration";
 import {
 	parseSyncBase,
@@ -127,14 +130,13 @@ function createPlaylistStore() {
 
 	if (browser) {
 		window.addEventListener("storage", (e: StorageEvent) => {
-			if (e.key === STORAGE_PREFIX + STORAGE_KEY && e.newValue) {
-				const record: unknown = JSON.parse(e.newValue);
-				const result = PlaylistStateSchema.safeParse(record);
-				if (result.success) {
-					state = result.data;
-					syncBase = parseSyncBase(record);
-				}
-			}
+			const record = readStorageEvent(e, STORAGE_KEY);
+			if (!record) return;
+			const stored = readStoredPlaylists(record);
+			// Неповний запис гірший за той, що в пам'яті: пропуск став би видаленням.
+			if (stored.incomplete) return;
+			state = stored.state;
+			syncBase = parseSyncBase(record);
 		});
 	}
 

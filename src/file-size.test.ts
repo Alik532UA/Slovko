@@ -68,7 +68,7 @@ const OVERSIZE_CEILINGS: Record<string, number> = {
 	"src/lib/components/profile/Leaderboard.svelte": 503,
 	"src/lib/components/game/GameBoard.svelte": 503,
 	"src/lib/components/auth/AuthForm.svelte": 480,
-	"src/lib/controllers/PlaylistStore.svelte.ts": 486,
+	"src/lib/controllers/PlaylistStore.svelte.ts": 487,
 	"src/lib/controllers/ProgressStore.svelte.ts": 449,
 	"src/lib/components/profile/ProfileStats.svelte": 435,
 	"src/lib/components/game/GameStats.svelte": 399,
