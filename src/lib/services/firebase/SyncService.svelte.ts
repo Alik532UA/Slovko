@@ -279,9 +279,15 @@ class SyncServiceClass {
 			// і міграція тихо перестала б прибирати за собою.
 			localStorageProvider.removeItem("playlists");
 		} catch (err) {
-			logService.error("sync", "Migration to v2 failed:", err);
-			this.status = "error";
+			/*
+			 * `hasInitialData` ставиться й після збою: на ньому стоїть заставка, і без
+			 * нього людина з відмовою бази не потрапила б у гру взагалі. Неповним
+			 * набір від цього не стає — відправка сама читає хмару, зливає старий масив
+			 * і пише його в підколекцію, тобто завершує перенесення. Тому потрібен
+			 * саме повтор, а доти його не призначав ніхто.
+			 */
 			this.hasInitialData = true;
+			this.handleSyncError("Migration to v2 failed:", err);
 		} finally {
 			this.migrationInProgress = false;
 		}
