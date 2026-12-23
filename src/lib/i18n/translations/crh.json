@@ -10,6 +10,7 @@
 		"copyFailed": "Almaşuv tahtası mevcut degil — aşağıdaki metinni saylap qolnen kopiyalañız"
 	},
 	"a11y": {
+		"skipToContent": "Mündericege keç",
 		"friendsSettings": "Dostlar ayarları",
 		"levelNavigation": "Seviye navigatsiyası",
 		"userActions": "Qullanıcı amelleri",

@@ -10,6 +10,7 @@
 		"copyFailed": "Clipboard unavailable — select the text below and copy it manually"
 	},
 	"a11y": {
+		"skipToContent": "Skip to content",
 		"friendsSettings": "Friends settings",
 		"levelNavigation": "Level navigation",
 		"userActions": "User actions",

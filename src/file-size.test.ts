@@ -62,7 +62,7 @@ const OVERSIZE_CEILINGS: Record<string, number> = {
 	"src/lib/components/onboarding/OnboardingModal.svelte": 647,
 	"src/lib/components/navigation/PlaylistModal.svelte": 618,
 	"src/lib/services/firebase/FriendsService.ts": 696,
-	"src/routes/+layout.svelte": 558,
+	"src/routes/+layout.svelte": 562,
 	"src/lib/components/settings/LanguageSettings.svelte": 553,
 	"src/lib/components/navigation/modes/PlaylistGrid.svelte": 533,
 	"src/lib/components/profile/Leaderboard.svelte": 529,

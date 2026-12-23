@@ -10,6 +10,7 @@
 		"copyFailed": "Schowek niedostępny — zaznacz tekst poniżej i skopiuj go ręcznie"
 	},
 	"a11y": {
+		"skipToContent": "Przejdź do treści",
 		"friendsSettings": "Ustawienia znajomych",
 		"levelNavigation": "Nawigacja po poziomach",
 		"userActions": "Działania na użytkowniku",

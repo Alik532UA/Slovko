@@ -20,6 +20,7 @@
 	import { unregisterOwnServiceWorkers } from "#lib/services/ownScope.ts";
 	import LogCopyButton from "#lib/components/debug/LogCopyButton.svelte";
 	import JsonLd from "#lib/components/seo/JsonLd.svelte";
+	import SkipLink from "#lib/components/ui/SkipLink.svelte";
 	import {
 		initGA,
 		trackPageView,
@@ -595,6 +596,11 @@
 -->
 {#if !isHidden}
 	<JsonLd data={jsonLdData} />
+{/if}
+
+<!-- Перша зупинка табуляції; лише там, де на екрані є сама гра. -->
+{#if appVisible && !isHidden && !page.error}
+	<SkipLink />
 {/if}
 
 <LogCopyButton />

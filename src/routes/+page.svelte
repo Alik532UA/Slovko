@@ -92,7 +92,7 @@
 		<TopBar />
 	</ErrorBoundary>
 
-	<main data-testid="main-panel">
+	<main id="main-content" tabindex="-1" data-testid="main-panel">
 		<ErrorBoundary>
 			<GameStats />
 		</ErrorBoundary>

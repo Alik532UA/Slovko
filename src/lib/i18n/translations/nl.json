@@ -10,6 +10,7 @@
 		"copyFailed": "Klembord niet beschikbaar — selecteer de tekst hieronder en kopieer deze handmatig"
 	},
 	"a11y": {
+		"skipToContent": "Naar de inhoud gaan",
 		"friendsSettings": "Vrienden-instellingen",
 		"levelNavigation": "Niveaunavigatie",
 		"userActions": "Gebruikersacties",

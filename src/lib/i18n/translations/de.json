@@ -10,6 +10,7 @@
 		"copyFailed": "Zwischenablage nicht verfügbar — markieren Sie den Text unten und kopieren Sie ihn manuell"
 	},
 	"a11y": {
+		"skipToContent": "Zum Inhalt springen",
 		"friendsSettings": "Freunde-Einstellungen",
 		"levelNavigation": "Niveau-Navigation",
 		"userActions": "Nutzeraktionen",
