@@ -6,6 +6,7 @@
 	import { AuthService } from "../../services/firebase/AuthService";
 	import { page } from "$app/state";
 	import { navigationState } from "../../controllers/NavigationState.svelte";
+	import { notificationStore } from "../../controllers/NotificationStore.svelte";
 
 	// Sub-components
 	import AvatarEditor from "../profile/AvatarEditor.svelte";
@@ -194,9 +195,13 @@
 
 	async function handleLogout() {
 		if (!confirm($_("profile.confirmLogout"))) return;
-		if (await authStore.logout()) return;
-		if (confirm($_("profile.confirmLogoutUnsaved")))
-			await authStore.logout(true);
+		try {
+			if (await authStore.logout()) return;
+			if (confirm($_("profile.confirmLogoutUnsaved")))
+				await authStore.logout(true);
+		} catch (e) {
+			notificationStore.error($_(errorToMessageKey(e)));
+		}
 	}
 </script>
 

@@ -344,7 +344,8 @@ class AuthStore {
 	 * Вийти з акаунта. Місцеві дані стираються, тож спершу остання відправка.
 	 *
 	 * `false` — вона не вдалася, і нічого не зроблено: людина або лишається, або
-	 * виходить свідомо, з `discardUnsaved`.
+	 * виходить свідомо, з `discardUnsaved`. Збій самого виходу кидає, і місцеві
+	 * дані при цьому цілі.
 	 */
 	async logout(discardUnsaved = false): Promise<boolean> {
 		logService.log("debug", "[AuthStore] Logging out...");
@@ -352,8 +353,9 @@ class AuthStore {
 			logService.warn("debug", "[AuthStore] Final sync failed, logout held");
 			return false;
 		}
-		SyncService.resetLocalData();
+		// Спершу вихід: якщо він не вдався, людина лишається зі своїми даними.
 		await AuthService.logout();
+		SyncService.resetLocalData();
 		return true;
 	}
 }

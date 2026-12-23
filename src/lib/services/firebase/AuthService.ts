@@ -178,7 +178,8 @@ export const AuthService = {
 	},
 
 	/**
-	 * Вихід
+	 * Вихід. Кидає, коли сеанс лишився: викликач не мусить стирати дані того,
+	 * хто насправді не вийшов.
 	 */
 	async logout() {
 		try {
@@ -187,6 +188,7 @@ export const AuthService = {
 			// Після виходу onAuthStateChanged автоматично викличе loginAnonymously
 		} catch (error) {
 			logService.error("debug", "Firebase SignOut Error:", error);
+			throw asAuthError(error);
 		}
 	},
 

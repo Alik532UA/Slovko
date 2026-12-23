@@ -32,3 +32,11 @@ it("виходить після вдалої відправки або за св
 	expect(resetLocalData).toHaveBeenCalledTimes(2);
 	expect(signOut).toHaveBeenCalledTimes(2);
 });
+
+it("невдалий вихід не стирає даних і доходить до викликача", async () => {
+	const { authStore } = await import("./AuthStore.svelte");
+	flush.mockResolvedValue(true);
+	signOut.mockRejectedValueOnce(new Error("network"));
+	await expect(authStore.logout()).rejects.toThrow("network");
+	expect(resetLocalData).not.toHaveBeenCalled();
+});
