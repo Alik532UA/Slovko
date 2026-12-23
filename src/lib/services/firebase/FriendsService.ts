@@ -26,6 +26,7 @@ import {
 } from "./sdk";
 import { getDb, currentUser } from "./config";
 import { hiddenStats, publicDisplayName } from "./profileUpdate";
+import { PROFILES_PAGE, readRankedProfiles } from "./leaderboardPages";
 /*
  * Ліниві акцесори до Firebase.
  *
@@ -104,6 +105,14 @@ export const LEADERBOARD_THRESHOLDS = {
 	accuracy: 100, // min totalAttempts
 	activeDaysCount: 1, // DEBUG: потім поставити 5
 };
+
+/** Чи пройдено поріг. Дивимося ГЛОБАЛЬНІ дані; точність міряється спробами. */
+const meetsThreshold = (
+	metric: keyof typeof LEADERBOARD_THRESHOLDS,
+	profile: Record<string, unknown>,
+) =>
+	((profile[metric === "accuracy" ? "totalAttempts" : metric] as number) ||
+		0) >= LEADERBOARD_THRESHOLDS[metric];
 
 export const FriendsService = {
 	/**
@@ -746,9 +755,6 @@ export const FriendsService = {
 		try {
 			const profilesRef = collection(db(), COLLECTIONS.PROFILES);
 
-			// Межа 50 документів: відповідає правилу `request.query.limit <= 50` у firestore.rules
-			const fetchLimit = 50;
-
 			// Визначаємо поле для сортування
 			let sortField: string = metric;
 			if (cefrLevel !== "all") {
@@ -757,44 +763,36 @@ export const FriendsService = {
 			}
 
 			// Створюємо базовий запит
-			let q = query(profilesRef, orderBy(sortField, "desc"), limit(fetchLimit));
+			let q = query(
+				profilesRef,
+				orderBy(sortField, "desc"),
+				limit(PROFILES_PAGE),
+			);
 
 			// Якщо обрано рівень, ми також можемо додати фільтр, щоб прибрати тих, хто ще не грав на ньому
 			if (cefrLevel !== "all") {
 				q = query(q, where(sortField, ">", 0));
 			}
 
-			const snapshot = await getDocs(q);
-			const results: LeaderboardEntry[] = snapshot.docs.map((doc) => {
+			// Поріг за спробами стоїть не на полі сортування лише в точності: в інших
+			// метриках той, хто нижче, порогу вже не пройде, і гортати нема куди.
+			const docs = await readRankedProfiles(
+				q,
+				metric === "accuracy" ? limitCount : 0,
+				(profile) =>
+					profile.isAnonymous !== true && meetsThreshold(metric, profile),
+			);
+			const results: LeaderboardEntry[] = docs.map((doc) => {
 				const data = doc.data() as Record<string, unknown>;
 				const isAnonymous =
 					data.isAnonymous === true ||
 					(data.isAnonymous === undefined && !data.searchableEmailHash);
 
 				// Перевірка порогу на основі ГЛОБАЛЬНИХ даних (SSoT)
-				let meetsThreshold = true;
 				const globalTotalCorrect = (data.totalCorrect as number) || 0;
 				const globalBestStreak = (data.bestStreak as number) || 0;
 				const globalBestCorrectStreak = (data.bestCorrectStreak as number) || 0;
 				const globalTotalAttempts = (data.totalAttempts as number) || 0;
-
-				if (metric === "totalCorrect") {
-					meetsThreshold =
-						globalTotalCorrect >= LEADERBOARD_THRESHOLDS.totalCorrect;
-				} else if (metric === "bestStreak") {
-					meetsThreshold =
-						globalBestStreak >= LEADERBOARD_THRESHOLDS.bestStreak;
-				} else if (metric === "bestCorrectStreak") {
-					meetsThreshold =
-						globalBestCorrectStreak >= LEADERBOARD_THRESHOLDS.bestCorrectStreak;
-				} else if (metric === "accuracy") {
-					meetsThreshold =
-						globalTotalAttempts >= LEADERBOARD_THRESHOLDS.accuracy;
-				} else if (metric === "activeDaysCount") {
-					meetsThreshold =
-						((data.activeDaysCount as number) || 0) >=
-						LEADERBOARD_THRESHOLDS.activeDaysCount;
-				}
 
 				return {
 					uid: doc.id,
@@ -803,7 +801,7 @@ export const FriendsService = {
 					photoURL: (data.photoURL as string) || null,
 					isMe: doc.id === currentUid,
 					isAnonymous,
-					meetsThreshold,
+					meetsThreshold: meetsThreshold(metric, data),
 					rank: null,
 					// Додаткові поля для діагностики та UI
 					totalAttempts: globalTotalAttempts,
@@ -824,25 +822,6 @@ export const FriendsService = {
 						(data.bestCorrectStreak as number) || 0;
 					const globalTotalAttempts = (data.totalAttempts as number) || 0;
 
-					let meetsThreshold = true;
-					if (metric === "totalCorrect")
-						meetsThreshold =
-							globalTotalCorrect >= LEADERBOARD_THRESHOLDS.totalCorrect;
-					else if (metric === "bestStreak")
-						meetsThreshold =
-							globalBestStreak >= LEADERBOARD_THRESHOLDS.bestStreak;
-					else if (metric === "bestCorrectStreak")
-						meetsThreshold =
-							globalBestCorrectStreak >=
-							LEADERBOARD_THRESHOLDS.bestCorrectStreak;
-					else if (metric === "accuracy")
-						meetsThreshold =
-							globalTotalAttempts >= LEADERBOARD_THRESHOLDS.accuracy;
-					else if (metric === "activeDaysCount")
-						meetsThreshold =
-							((data.activeDaysCount as number) || 0) >=
-							LEADERBOARD_THRESHOLDS.activeDaysCount;
-
 					// Детекція анонімності для себе
 					const isAnonymous =
 						data.isAnonymous === true ||
@@ -855,7 +834,7 @@ export const FriendsService = {
 						photoURL: (data.photoURL as string) || null,
 						isMe: true,
 						isAnonymous,
-						meetsThreshold,
+						meetsThreshold: meetsThreshold(metric, data),
 						rank: null,
 						totalAttempts: globalTotalAttempts,
 						totalCorrect: globalTotalCorrect,
