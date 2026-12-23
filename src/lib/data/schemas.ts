@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { ALL_LANGUAGES } from "../types";
+import { PLAYLIST_LIMITS, clipPlaylist } from "./playlistLimits";
 
 // ========================================
 // БАЗОВІ СХЕМИ
@@ -46,19 +47,19 @@ export const SemanticsSchema = z.object({
 
 export const CustomWordSchema = z.object({
 	id: z.string(),
-	left: z.string().max(200, "Too long"),
-	right: z.string().max(200, "Too long"),
-	transcription: z.string().max(200, "Too long").optional(),
+	left: z.string().max(PLAYLIST_LIMITS.word, "Too long"),
+	right: z.string().max(PLAYLIST_LIMITS.word, "Too long"),
+	transcription: z.string().max(PLAYLIST_LIMITS.word, "Too long").optional(),
 });
 
 export const PlaylistWordSchema = z.union([z.string(), CustomWordSchema]);
 
 export const PlaylistSchema = z.object({
 	id: z.string(),
-	name: z.string().max(50, "Name too long"),
+	name: z.string().max(PLAYLIST_LIMITS.name, "Name too long"),
 	description: z
 		.string()
-		.max(200, "Description too long")
+		.max(PLAYLIST_LIMITS.description, "Description too long")
 		.optional()
 		.default(""),
 	color: z.string().optional().default("#3a8fd6"),
@@ -103,7 +104,7 @@ const DEFAULT_EXTRA = createDefaultSystemPlaylist(
 /**
  * Схема стану плейлістів.
  */
-const PlaylistStateCoreSchema = z.object({
+export const PlaylistStateCoreSchema = z.object({
 	customPlaylists: z.array(PlaylistSchema).default([]),
 	systemPlaylists: z
 		.object({
@@ -121,8 +122,8 @@ const PlaylistStateCoreSchema = z.object({
 	dbVersion: z.number().default(1),
 });
 
-export const PlaylistStateSchema = z.preprocess((val: unknown) => {
-	if (!val || typeof val !== "object") return {};
+export function normalizePlaylistState(val: unknown) {
+	if (!val || typeof val !== "object") return null;
 
 	const v = val as Record<string, unknown>;
 
@@ -231,7 +232,33 @@ export const PlaylistStateSchema = z.preprocess((val: unknown) => {
 		customPlaylists,
 		mistakeMetadata: (v.mistakeMetadata as Record<string, number>) || {},
 	};
-}, PlaylistStateCoreSchema);
+}
+
+/** Нормалізований стан, у якому задовгі тексти вкорочено, а не відкинуто. */
+function clipPlaylistState(val: unknown) {
+	const state = normalizePlaylistState(val);
+	if (!state) return {};
+	const { favorites, mistakes, extra } = state.systemPlaylists;
+	return {
+		...state,
+		systemPlaylists: {
+			favorites: clipPlaylist(favorites),
+			mistakes: clipPlaylist(mistakes),
+			extra: clipPlaylist(extra),
+		},
+		customPlaylists: state.customPlaylists.map(clipPlaylist),
+	};
+}
+
+/*
+ * Задовга назва ВКОРОЧУЄТЬСЯ, а не валить розбір. Доти одна назва на 51 символ
+ * відкидала весь запис: після перезавантаження зникали всі плейлисти, обране й
+ * помилки, а хмарний стан із нею не розбирався взагалі.
+ */
+export const PlaylistStateSchema = z.preprocess(
+	clipPlaylistState,
+	PlaylistStateCoreSchema,
+);
 
 // ========================================
 // СХЕМИ НАЛАШТУВАНЬ (AppSettings)

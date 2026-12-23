@@ -19,8 +19,19 @@ import {
 	type PlaylistState,
 	type Playlist,
 } from "../data/schemas";
+import {
+	PLAYLIST_LIMITS,
+	clipPlaylist,
+	clipText,
+} from "../data/playlistLimits";
+import { readStoredPlaylists } from "../data/playlistRepair";
+import {
+	PLAYLISTS_BACKUP_KEY,
+	PLAYLISTS_KEY as STORAGE_KEY,
+	loadStoredPlaylists,
+} from "../services/storage/playlistStorage";
 
-const STORAGE_KEY = "playlists_v2"; // Increment version for new structure
+const IMPORT_SUFFIX = " (Import)";
 const MISTAKE_REMOVAL_THRESHOLD = 3;
 
 export interface MistakeEntry {
@@ -87,11 +98,10 @@ function createPlaylistStore() {
 		if (!browser) return DEFAULT_STATE;
 		try {
 			// Try new structure first
-			const validated = localStorageProvider.getJson(STORAGE_KEY);
-			if (validated) {
-				syncBase = parseSyncBase(validated);
-				// Use Zod to validate and fill defaults/missing fields
-				return PlaylistStateSchema.parse(validated);
+			const stored = loadStoredPlaylists();
+			if (stored) {
+				syncBase = stored.syncBase;
+				return stored.state;
 			}
 
 			const migrated =
@@ -180,7 +190,7 @@ function createPlaylistStore() {
 			color: string = "#FF5733",
 			icon: string = "Bookmark",
 		) {
-			const newPlaylist: Playlist = {
+			const newPlaylist: Playlist = clipPlaylist({
 				id: crypto.randomUUID(),
 				name,
 				description,
@@ -189,13 +199,14 @@ function createPlaylistStore() {
 				isSystem: false,
 				words: [],
 				createdAt: Date.now(),
-			};
+			});
 			state.customPlaylists = [...state.customPlaylists, newPlaylist];
 			saveState();
 			return newPlaylist;
 		},
 
-		updatePlaylist(id: PlaylistId, data: Partial<Playlist>) {
+		updatePlaylist(id: PlaylistId, changes: Partial<Playlist>) {
+			const data = clipPlaylist(changes);
 			if (id === "favorites" || id === "mistakes" || id === "extra") {
 				// Only allow updating words/metadata for system playlists
 				const key = id as keyof typeof state.systemPlaylists;
@@ -412,22 +423,29 @@ function createPlaylistStore() {
 					throw new Error("Invalid playlist data");
 				}
 
+				// Файл пише хто завгодно: беремо з нього лише те, що прочитається й потім
+				const [imported] = readStoredPlaylists({
+					customPlaylists: [{ ...data, id: "import" }],
+				}).state.customPlaylists;
+				if (!imported) throw new Error("Invalid playlist data");
+
 				// Перевірка на конфлікт імен
-				let finalName = data.name;
+				let finalName = imported.name;
 				const exists = this.allPlaylists.some((p) => p.name === finalName);
 				if (exists) {
-					finalName = `${finalName} (Import)`;
+					const room = PLAYLIST_LIMITS.name - IMPORT_SUFFIX.length;
+					finalName = clipText(finalName, room) + IMPORT_SUFFIX;
 				}
 
 				const newPlaylist = this.createPlaylist(
 					finalName,
-					data.description || "",
-					data.color || "#3a8fd6",
-					data.icon || "Bookmark",
+					imported.description,
+					imported.color,
+					imported.icon,
 				);
 
 				if (newPlaylist) {
-					this.updatePlaylist(newPlaylist.id, { words: data.words });
+					this.updatePlaylist(newPlaylist.id, { words: imported.words });
 					return this.getPlaylist(newPlaylist.id) || null;
 				}
 			} catch (e) {
@@ -511,6 +529,8 @@ function createPlaylistStore() {
 			// і наступна відправка стерла б хмару.
 			syncBase = null;
 			if (browser) {
+				// Копія зіпсованого запису — теж дані того, хто виходить.
+				localStorageProvider.removeItem(PLAYLISTS_BACKUP_KEY);
 				// An empty prefixed state prevents legacy reimport without deleting
 				// the unowned shared-origin key.
 				persist();

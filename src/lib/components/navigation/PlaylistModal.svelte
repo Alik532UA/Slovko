@@ -11,6 +11,7 @@
 		TranslationDictionary,
 	} from "#lib/types/index.ts";
 	import { THEME_COLORS } from "#lib/config/colors.ts";
+	import { PLAYLIST_LIMITS } from "#lib/data/playlistLimits.ts";
 	import { slide } from "svelte/transition";
 	import { untrack } from "svelte";
 	import BaseModal from "../ui/BaseModal.svelte";
@@ -207,6 +208,7 @@
 					<input
 						type="text"
 						bind:value={name}
+						maxlength={PLAYLIST_LIMITS.name}
 						placeholder={$_("playlists.namePlaceholder")}
 						disabled={isSystem}
 						data-testid="playlist-name-input"
@@ -218,9 +220,9 @@
 						<span>{$_("playlists.description")}</span>
 						<textarea
 							bind:value={description}
+							maxlength={PLAYLIST_LIMITS.description}
 							placeholder={$_("playlists.descPlaceholder")}
-							data-testid="playlist-desc-input"
-						></textarea>
+							data-testid="playlist-desc-input"></textarea>
 					</label>
 				{/if}
 			</section>
@@ -352,12 +354,14 @@
 							<input
 								type="text"
 								bind:value={newWordLeft}
+								maxlength={PLAYLIST_LIMITS.word}
 								placeholder={$_("playlists.leftColumn")}
 								data-testid="new-word-left-input"
 							/>
 							<input
 								type="text"
 								bind:value={newWordRight}
+								maxlength={PLAYLIST_LIMITS.word}
 								placeholder={$_("playlists.rightColumn")}
 								data-testid="new-word-right-input"
 							/>
