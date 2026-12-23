@@ -330,19 +330,21 @@ class AuthStore {
 		}
 	}
 
-	async logout() {
+	/**
+	 * Вийти з акаунта. Місцеві дані стираються, тож спершу остання відправка.
+	 *
+	 * `false` — вона не вдалася, і нічого не зроблено: людина або лишається, або
+	 * виходить свідомо, з `discardUnsaved`.
+	 */
+	async logout(discardUnsaved = false): Promise<boolean> {
 		logService.log("debug", "[AuthStore] Logging out...");
-		try {
-			await SyncService.uploadAll(true);
-		} catch (e) {
-			logService.error(
-				"debug",
-				"[AuthStore] Final sync failed, proceeding with logout",
-				e,
-			);
+		if (!discardUnsaved && !(await SyncService.flush())) {
+			logService.warn("debug", "[AuthStore] Final sync failed, logout held");
+			return false;
 		}
 		SyncService.resetLocalData();
 		await AuthService.logout();
+		return true;
 	}
 }
 

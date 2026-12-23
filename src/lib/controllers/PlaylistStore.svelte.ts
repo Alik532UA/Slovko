@@ -9,6 +9,10 @@ import { logService } from "../services/logService.svelte";
 import { localStorageProvider } from "../services/storage/storageProvider";
 import { STORAGE_ENV, STORAGE_PREFIX } from "../services/storagePrefix";
 import { migrateLegacyPlaylists } from "../utils/storageMigration";
+import {
+	parseSyncBase,
+	type SyncBase,
+} from "../services/firebase/playlistMerge";
 import type { WordPair, PlaylistId, CustomWord, WordKey } from "../types";
 import {
 	PlaylistStateSchema,
@@ -67,7 +71,17 @@ const DEFAULT_STATE: PlaylistState = {
 };
 
 function createPlaylistStore() {
+	let syncBase: SyncBase | null = null;
 	let state = $state<PlaylistState>(loadState());
+
+	/*
+	 * База злиття лежить в ОДНОМУ записі зі станом, і це умова правильності.
+	 * Окремий ключ інша вкладка читала б уже новим, маючи в пам'яті ще старий
+	 * стан, — і різниця між ними виглядала б як видалення.
+	 */
+	function persist() {
+		localStorageProvider.setJson(STORAGE_KEY, { ...state, syncBase });
+	}
 
 	function loadState(): PlaylistState {
 		if (!browser) return DEFAULT_STATE;
@@ -75,6 +89,7 @@ function createPlaylistStore() {
 			// Try new structure first
 			const validated = localStorageProvider.getJson(STORAGE_KEY);
 			if (validated) {
+				syncBase = parseSyncBase(validated);
 				// Use Zod to validate and fill defaults/missing fields
 				return PlaylistStateSchema.parse(validated);
 			}
@@ -95,7 +110,7 @@ function createPlaylistStore() {
 	function saveState() {
 		if (browser) {
 			state = { ...state, updatedAt: Date.now() };
-			localStorageProvider.setJson(STORAGE_KEY, state);
+			persist();
 			SyncService.uploadAll();
 		}
 	}
@@ -103,9 +118,11 @@ function createPlaylistStore() {
 	if (browser) {
 		window.addEventListener("storage", (e: StorageEvent) => {
 			if (e.key === STORAGE_PREFIX + STORAGE_KEY && e.newValue) {
-				const result = PlaylistStateSchema.safeParse(JSON.parse(e.newValue));
+				const record: unknown = JSON.parse(e.newValue);
+				const result = PlaylistStateSchema.safeParse(record);
 				if (result.success) {
 					state = result.data;
+					syncBase = parseSyncBase(record);
 				}
 			}
 		});
@@ -130,18 +147,27 @@ function createPlaylistStore() {
 			];
 		},
 
+		/** Стан, спільний із хмарою цього акаунта; `null` — ще не синхронізувалися. */
+		syncBaseFor(uid: string): PlaylistState | null {
+			return syncBase?.uid === uid ? syncBase.state : null;
+		},
+
 		/** Internal set for SyncService */
-		_internalSet(newData: unknown) {
+		_internalSet(newData: unknown, base?: { uid: string; state: unknown }) {
 			if (!newData) return;
 
 			try {
 				// Validate and normalize incoming cloud data using Zod
 				const validData = PlaylistStateSchema.parse(newData);
 				state = validData;
-
-				if (browser) {
-					localStorageProvider.setJson(STORAGE_KEY, state);
+				if (base) {
+					syncBase = {
+						uid: base.uid,
+						state: PlaylistStateSchema.parse(base.state),
+					};
 				}
+
+				if (browser) persist();
 			} catch (e: unknown) {
 				logService.error("debug", "Failed to sync playlists: invalid data", e);
 			}
@@ -481,10 +507,13 @@ function createPlaylistStore() {
 				...DEFAULT_STATE,
 				systemPlaylists: { ...DEFAULT_SYSTEM_PLAYLISTS },
 			};
+			// Порожній стан поруч зі старою базою читався б як «людина видалила все»,
+			// і наступна відправка стерла б хмару.
+			syncBase = null;
 			if (browser) {
 				// An empty prefixed state prevents legacy reimport without deleting
 				// the unowned shared-origin key.
-				localStorageProvider.setJson(STORAGE_KEY, state);
+				persist();
 			}
 		},
 

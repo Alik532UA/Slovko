@@ -313,6 +313,7 @@
 		"login": "Zaloguj się",
 		"logout": "Wyloguj się",
 		"confirmLogout": "Czy na pewno chcesz się wylogować?",
+		"confirmLogoutUnsaved": "Nie udało się zapisać ostatnich zmian w chmurze. Jeśli wylogujesz się teraz, zostaną utracone. Wylogować się mimo to?",
 		"back": "Wstecz",
 		"register": "Zarejestruj się",
 		"signin": "Logowanie przez e-mail",

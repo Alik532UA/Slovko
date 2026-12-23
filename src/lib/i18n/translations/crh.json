@@ -282,6 +282,7 @@
 		"login": "Kirmege",
 		"logout": "Çıqmaq",
 		"confirmLogout": "Çıqmağa isteysiñizmi?",
+		"confirmLogoutUnsaved": "Soñki deñişmelerni bulutqa saqlap olmadı. Şimdi çıqsañız, olar ğayıp olacaq. Yine de çıqmağa isteysiñizmi?",
 		"back": "Artqa",
 		"register": "Qeydiyat",
 		"signin": "E-mail ilen kiriş",

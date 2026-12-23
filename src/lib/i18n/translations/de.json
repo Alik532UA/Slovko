@@ -282,6 +282,7 @@
 		"login": "Anmelden",
 		"logout": "Abmelden",
 		"confirmLogout": "Sind Sie sicher, dass Sie sich abmelden möchten?",
+		"confirmLogoutUnsaved": "Ihre letzten Änderungen konnten nicht in der Cloud gespeichert werden. Wenn Sie sich jetzt abmelden, gehen sie verloren. Trotzdem abmelden?",
 		"back": "Zurück",
 		"register": "Registrieren",
 		"signin": "Anmelden mit E-Mail",

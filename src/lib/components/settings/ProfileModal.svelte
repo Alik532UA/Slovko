@@ -193,9 +193,10 @@
 	}
 
 	async function handleLogout() {
-		if (confirm($_("profile.confirmLogout"))) {
-			await authStore.logout();
-		}
+		if (!confirm($_("profile.confirmLogout"))) return;
+		if (await authStore.logout()) return;
+		if (confirm($_("profile.confirmLogoutUnsaved")))
+			await authStore.logout(true);
 	}
 </script>
 

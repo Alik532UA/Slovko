@@ -282,6 +282,7 @@
 		"login": "Inloggen",
 		"logout": "Uitloggen",
 		"confirmLogout": "Weet je zeker dat je wilt uitloggen?",
+		"confirmLogoutUnsaved": "Je laatste wijzigingen konden niet in de cloud worden opgeslagen. Als je nu uitlogt, gaan ze verloren. Toch uitloggen?",
 		"back": "Terug",
 		"register": "Registreren",
 		"signin": "Inloggen met e-mail",

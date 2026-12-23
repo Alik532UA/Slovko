@@ -25,6 +25,7 @@ import {
 	deleteField,
 } from "./sdk";
 import { getDb, currentUser } from "./config";
+import { hiddenStats, publicDisplayName } from "./profileUpdate";
 /*
  * Ліниві акцесори до Firebase.
  *
@@ -571,11 +572,11 @@ export const FriendsService = {
 				const chunk = uids.slice(i, i + 30);
 				const q = query(
 					profilesRef,
-					// unbounded-query: межа тут не `limit()`, а сам оператор `in` —
-					// він приймає щонайбільше 30 значень, тож запит не може повернути
-					// більше за розмір чанка. Позначка лишає це видимим і для
-					// інваріанта, і для наступного читача.
 					where(documentId(), "in", chunk),
+					// `in` і так не поверне більше за чанк, але правило `profiles`
+					// дивиться на сам запит: без явної межі база відмовляє, і
+					// список друзів був би завжди порожній.
+					limit(chunk.length),
 				);
 				batches.push(getDocs(q));
 			}
@@ -626,9 +627,9 @@ export const FriendsService = {
 
 			// Визначаємо найкраще ім'я для відображення
 			const displayName =
-				user.displayName ||
-				user.email?.split("@")[0] ||
-				(user.isAnonymous ? "Гість" : "User");
+				user.displayName || !user.isAnonymous
+					? publicDisplayName(user)
+					: "Гість";
 
 			// Дефолтні налаштування приватності, якщо вони відсутні
 			const privacy = currentData.privacy || {
@@ -936,9 +937,14 @@ export const FriendsService = {
 		if (!user) return false;
 		try {
 			const profileRef = doc(db(), COLLECTIONS.PROFILES, user.uid);
+			// Згоду відкликано — опубліковане прибираємо тим самим записом. Коли її
+			// повернуть, статистику знову покладе найближча синхронізація.
+			const published = (await getDoc(profileRef)).data();
+			const hidden = hiddenStats({ ...published, privacy: settings });
 			await setDoc(
 				profileRef,
 				{
+					...Object.fromEntries(hidden.map((key) => [key, deleteField()])),
 					privacy: settings,
 					updatedAt: serverTimestamp(),
 				},

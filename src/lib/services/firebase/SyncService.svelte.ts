@@ -44,11 +44,15 @@ import { logService } from "../logService.svelte";
 import { localStorageProvider } from "../storage/storageProvider";
 import { statisticsState } from "../../controllers/StatisticsState.svelte";
 import { dev } from "$app/env";
-import { mergePlaylists, mergeProgress, mergeSettings } from "./syncMerge";
+import { mergeDailyActivity, mergeProgress, mergeSettings } from "./syncMerge";
+import { mergePlaylists } from "./playlistMerge";
+import { localDayKey } from "../../utils/dayKey";
+import { hiddenStats, profileFromProgress } from "./profileUpdate";
 
 import {
 	ProgressStateSchema,
 	type AppSettings,
+	type DailyActivity,
 	type ProgressState,
 	type PlaylistState,
 	type Playlist,
@@ -115,7 +119,10 @@ class SyncServiceClass {
 	private isDownloading = false;
 	private isUploading = false;
 	private pendingUpload = false;
-	private pendingCloudUpdate: UserCloudData | null = null;
+	/** Відправка, що триває: вихід з акаунта мусить дочекатися саме її. */
+	private uploadRun: Promise<boolean> = Promise.resolve(true);
+	private hasPendingCloudUpdate = false;
+	private historyCheckedFor: string | null = null;
 	private consecutiveFailures = 0;
 	private currentUid: string | null = null;
 	private boundHandleVisibilityChange: (() => void) | null = null;
@@ -308,9 +315,17 @@ class SyncServiceClass {
 			"playlists_v2",
 		);
 
+		/*
+		 * Знімок із кешу тут не факт: без мережі SDK віддає порожнє або застаріле, і
+		 * злиття прочитало б це як «у хмарі видалено», а міграція — як «плейлистів
+		 * немає». `includeMetadataChanges` потрібен, щоб після такого знімка прийшов
+		 * серверний, навіть якщо вміст не змінився.
+		 */
 		this.unsubscribe = onSnapshot(
 			userDocRef,
+			{ includeMetadataChanges: true },
 			async (snapshot) => {
+				if (snapshot.metadata.fromCache) return;
 				const cloudData = snapshot.exists()
 					? (snapshot.data() as UserCloudData)
 					: {};
@@ -366,10 +381,14 @@ class SyncServiceClass {
 				this.latestCloudMainDoc = cloudData;
 				this.triggerCombinedCloudUpdate();
 
+				// Один раз за сеанс: відновлення саме пише в документ, тож інакше воно
+				// запускало б себе знову кожним знімком.
+				if (this.historyCheckedFor === uid) return;
 				if (
 					!snapshot.exists() ||
 					(cloudData.progress?.totalCorrect || 0) === 0
 				) {
+					this.historyCheckedFor = uid;
 					this.checkForOrphanedHistory(uid);
 				} else if (
 					cloudData.progress &&
@@ -377,6 +396,7 @@ class SyncServiceClass {
 					(cloudData.progress.activeDaysCount || 0) === 0 &&
 					(cloudData.progress.totalCorrect || 0) > 0
 				) {
+					this.historyCheckedFor = uid;
 					this.checkForMissingActiveDays();
 				}
 			},
@@ -385,7 +405,9 @@ class SyncServiceClass {
 
 		this.unsubscribePlaylists = onSnapshot(
 			playlistsV2Ref,
+			{ includeMetadataChanges: true },
 			(snapshot) => {
+				if (snapshot.metadata.fromCache) return;
 				const customPlaylists = snapshot.docs.map(
 					(doc) => doc.data() as Playlist,
 				);
@@ -546,22 +568,44 @@ class SyncServiceClass {
 		playlistStore.reset();
 	}
 
-	async uploadAll(force = false) {
+	uploadAll() {
 		if (!currentUser() || !this.isOnline) return;
 
 		this.pendingUpload = true;
 		if (this.uploadTimeout) clearTimeout(this.uploadTimeout);
+		this.uploadTimeout = setTimeout(() => {
+			this.performUpload();
+		}, 3000);
+	}
 
-		if (force) {
-			return await this.performUpload();
-		} else {
-			this.uploadTimeout = setTimeout(() => {
-				this.performUpload();
-			}, 3000);
+	/**
+	 * Відправити все зараз і сказати, чи воно справді доїхало.
+	 *
+	 * `false` — ні (немає мережі, відмова, вийшов час). Після виходу місцеві дані
+	 * стираються, тож викликач мусить знати про це ДО стирання.
+	 */
+	async flush(timeoutMs = 10000): Promise<boolean> {
+		if (!currentUser()) return true;
+		if (!this.isOnline) return false;
+		if (this.uploadTimeout) clearTimeout(this.uploadTimeout);
+		const run = async () => {
+			// Відправка, що вже триває, могла прочитати стан до останньої відповіді.
+			while (this.isUploading) await this.uploadRun;
+			return this.performUpload();
+		};
+		// Без зв'язку, про який браузер іще не знає, SDK чекає мовчки й без кінця.
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const expired = new Promise<boolean>((resolve) => {
+			timer = setTimeout(() => resolve(false), timeoutMs);
+		});
+		try {
+			return await Promise.race([run(), expired]);
+		} finally {
+			clearTimeout(timer);
 		}
 	}
 
-	private async performUpload() {
+	private performUpload(): Promise<boolean> {
 		// Захоплюємо один раз: між перевіркою й записом лежить `await`, і за цей
 		// час `currentUser` може стати іншим — тоді дані поїхали б у чужий документ.
 		const user = currentUser();
@@ -572,9 +616,16 @@ class SyncServiceClass {
 			!this.isOnline ||
 			this.isUploading
 		) {
-			return;
+			return Promise.resolve(false);
 		}
 
+		this.uploadRun = this.upload(user);
+		return this.uploadRun;
+	}
+
+	private async upload(
+		user: NonNullable<ReturnType<typeof currentUser>>,
+	): Promise<boolean> {
 		this.isUploading = true;
 		this.pendingUpload = false;
 		this.status = "syncing";
@@ -590,7 +641,9 @@ class SyncServiceClass {
 		);
 
 		try {
-			const today = new Date().toISOString().split("T")[0];
+			// Той самий день, що й у `todayActivity`: місцевий, а не за UTC. Інакше
+			// після півночі новий день писав би поверх учорашнього.
+			const today = localDayKey();
 			const historyRef = doc(
 				db(),
 				COLLECTIONS.USERS,
@@ -606,19 +659,21 @@ class SyncServiceClass {
 			 * одного шарда замість усього прогресу.
 			 */
 			const wordsCollection = collection(db(), COLLECTIONS.USERS, uid, "words");
-			const [snapshot, historySnap, shardSnaps] = await Promise.all([
-				getDoc(userDocRef),
-				getDoc(historyRef),
-				Promise.all(
-					allShardIds().map((id) => getDoc(doc(wordsCollection, id))),
-				),
-			]);
+			const [snapshot, historySnap, profileSnap, shardSnaps] =
+				await Promise.all([
+					getDoc(userDocRef),
+					getDoc(historyRef),
+					getDoc(profileRef),
+					Promise.all(
+						allShardIds().map((id) => getDoc(doc(wordsCollection, id))),
+					),
+				]);
 
 			const cloudData = snapshot.exists()
 				? (snapshot.data() as UserCloudData)
 				: {};
 			const cloudHistory = historySnap.exists()
-				? (historySnap.data() as ProgressState)
+				? (historySnap.data() as DailyActivity)
 				: null;
 
 			/*
@@ -648,13 +703,21 @@ class SyncServiceClass {
 				logService.warn("sync", "Aborting upload: playlists_v2 not loaded.");
 				this.isUploading = false;
 				this.status = "error";
-				return;
+				return false;
 			}
 
+			const cloudCustom = this.latestCloudCustomPlaylists;
 			const localProgress = progressStore.value;
 			const localSettings = settingsStore.value;
-			const localActivity = progressStore.todayActivity;
+			// Застосунок міг простояти відкритим через північ: тоді в пам'яті ще
+			// вчорашній день, і йому не місце в сьогоднішньому документі.
+			const stored = progressStore.todayActivity;
+			const activity = mergeDailyActivity(
+				stored.date === today ? stored : null,
+				cloudHistory,
+			);
 			const localPlaylists = playlistStore.getSnapshotState();
+			const playlistBase = playlistStore.syncBaseFor(uid);
 
 			const mergedProgress = mergeProgress(
 				localProgress,
@@ -665,22 +728,35 @@ class SyncServiceClass {
 				cloudData.settings || null,
 				(m, e) => logService.error("sync", m, e),
 			);
+			/*
+			 * У v2 власні плейлисти лежать у підколекції, а головний документ їх не
+			 * містить. Без цього рядка злиття бачило б «у хмарі плейлистів немає».
+			 */
+			const cloudPlaylists = {
+				...cloudData.playlists,
+				...(isV2 && { customPlaylists: cloudCustom }),
+			} as PlaylistState;
 			const mergedPlaylists = mergePlaylists(
 				localPlaylists,
-				(cloudData.playlists || {}) as PlaylistState,
+				cloudPlaylists,
+				playlistBase,
 				(m, e) => logService.error("sync", m, e),
 			);
 
-			if (
-				(cloudData.progress?.totalCorrect || 0) > localProgress.totalCorrect
-			) {
+			/*
+			 * Порівнюємо сам прогрес, а не лічильник: слухач документа щойно зрівняв
+			 * `totalCorrect`, а слова приїжджають лише тут, із шардів. За умовою на
+			 * лічильник новий пристрій лишався з «вивчено 0» назавжди.
+			 */
+			if (JSON.stringify(mergedProgress) !== JSON.stringify(localProgress)) {
 				progressStore._internalSet(mergedProgress);
-				if (cloudHistory) {
-					progressStore._internalSetActivity(cloudHistory);
-				}
+			}
+			if (activity && activity !== stored) {
+				progressStore._internalSetActivity(activity);
 			}
 
-			const mainDocPlaylists = {
+			// `null` — хмарні плейлисти не розібралися: не пишемо їх, решту пишемо.
+			const mainDocPlaylists = mergedPlaylists && {
 				dbVersion: 2,
 				systemPlaylists: mergedPlaylists.systemPlaylists,
 				mistakeMetadata: mergedPlaylists.mistakeMetadata,
@@ -700,11 +776,14 @@ class SyncServiceClass {
 			const mergedData = {
 				settings: mergedSettings,
 				progress: { ...progressWithoutWords, dbVersion: WORDS_SCHEMA_VERSION },
-				playlists: mainDocPlaylists,
+				...(mainDocPlaylists && { playlists: mainDocPlaylists }),
 				lastSync: Date.now(),
 			};
 
-			const profileUpdate = this.prepareProfileUpdate(mergedProgress);
+			const profileUpdate = profileFromProgress(user, mergedProgress);
+			// Згоду дивимося в самому профілі: її могли відкликати на іншому пристрої.
+			const hidden = hiddenStats(profileSnap.data(), profileUpdate);
+			for (const key of hidden) delete profileUpdate[key];
 			const batch = writeBatch(db());
 			batch.set(userDocRef, mergedData, { merge: true });
 
@@ -741,18 +820,23 @@ class SyncServiceClass {
 				);
 			}
 			this.latestCloudWords = mergedWords ?? {};
-			batch.set(profileRef, profileUpdate, { merge: true });
-			if (localActivity) {
-				batch.set(historyRef, localActivity, { merge: true });
+			batch.set(
+				profileRef,
+				{
+					...profileUpdate,
+					...Object.fromEntries(hidden.map((key) => [key, deleteField()])),
+					updatedAt: serverTimestamp(),
+				},
+				{ merge: true },
+			);
+			if (activity) {
+				batch.set(historyRef, activity, { merge: true });
 			}
 
-			const mergedIds = new Set(
-				mergedPlaylists.customPlaylists.map((p: Playlist) => p.id),
-			);
-			for (const playlist of mergedPlaylists.customPlaylists) {
-				const cloudPlaylist = this.latestCloudCustomPlaylists?.find(
-					(p) => p.id === playlist.id,
-				);
+			const mergedCustom = mergedPlaylists?.customPlaylists ?? [];
+			const mergedIds = new Set(mergedCustom.map((p: Playlist) => p.id));
+			for (const playlist of mergedCustom) {
+				const cloudPlaylist = cloudCustom?.find((p) => p.id === playlist.id);
 				if (
 					!cloudPlaylist ||
 					JSON.stringify(cloudPlaylist) !== JSON.stringify(playlist)
@@ -762,18 +846,28 @@ class SyncServiceClass {
 				}
 			}
 
-			if (isV2 && this.latestCloudCustomPlaylists) {
-				for (const cloudPlaylist of this.latestCloudCustomPlaylists) {
+			// Сюди потрапляє лише те, що видалив сам користувач: злиття не викидає
+			// плейлист, якого цей пристрій просто ще не бачив.
+			if (mergedPlaylists && isV2 && cloudCustom) {
+				for (const cloudPlaylist of cloudCustom) {
 					if (!mergedIds.has(cloudPlaylist.id)) {
 						batch.delete(doc(playlistsV2Ref, cloudPlaylist.id));
 					}
 				}
 			}
 
-			// Захоплюємо один раз: `currentUser` може змінитися між зверненнями.
-			const user = currentUser();
-			if (!user) return;
+			// Поки читали хмару, акаунт міг змінитися.
+			if (currentUser()?.uid !== uid) return false;
 			await batch.commit();
+
+			if (mergedPlaylists && this.currentUid === uid) {
+				// Слухач підколекції приходить окремо від слухача документа. Якщо він
+				// ще мовчить, «свіжий документ і старий список» видалили б новий плейлист.
+				if (this.latestCloudCustomPlaylists === cloudCustom) {
+					this.latestCloudCustomPlaylists = mergedPlaylists.customPlaylists;
+				}
+				this.adoptPlaylists(uid, mergedPlaylists, localPlaylists);
+			}
 
 			this.retryCount = 0;
 			this.consecutiveFailures = 0;
@@ -783,18 +877,40 @@ class SyncServiceClass {
 			this.status = "up-to-date";
 			logService.log("sync", "Upload successful");
 
-			if (this.pendingCloudUpdate) {
-				const data = this.pendingCloudUpdate;
-				this.pendingCloudUpdate = null;
-				this.handleCloudUpdate(data);
+			if (this.hasPendingCloudUpdate) {
+				this.hasPendingCloudUpdate = false;
+				// Інакше `handleCloudUpdate` побачить «ще відправляю» і відкладе знову.
+				this.isUploading = false;
+				this.triggerCombinedCloudUpdate();
 			}
+			return true;
 		} catch (e: unknown) {
 			this.isUploading = false;
 			this.handleSyncError("Sync Upload Error:", e, true);
+			return false;
 		} finally {
 			this.isUploading = false;
 			if (this.pendingUpload) this.performUpload();
 		}
+	}
+
+	/**
+	 * Прийняти стан, який щойно став спільним із хмарою.
+	 *
+	 * `before` — місцевий стан, із якого його злито. Те, що людина встигла змінити
+	 * за час запиту, порівнюється саме з ним і лишається незмінним.
+	 */
+	private adoptPlaylists(
+		uid: string,
+		shared: PlaylistState,
+		before: PlaylistState,
+	) {
+		const next = mergePlaylists(
+			playlistStore.getSnapshotState(),
+			shared,
+			before,
+		);
+		if (next) playlistStore._internalSet(next, { uid, state: shared });
 	}
 
 	private handleCloudUpdate(cloudData: UserCloudData) {
@@ -802,7 +918,7 @@ class SyncServiceClass {
 		const user = currentUser();
 		if (!user) return;
 		if (this.isUploading) {
-			this.pendingCloudUpdate = cloudData;
+			this.hasPendingCloudUpdate = true;
 			return;
 		}
 
@@ -830,13 +946,20 @@ class SyncServiceClass {
 
 			if (cloudData.playlists) {
 				const localPlaylists = playlistStore.getSnapshotState();
+				const cloudPlaylists = cloudData.playlists as PlaylistState;
 				const merged = mergePlaylists(
 					localPlaylists,
-					cloudData.playlists as PlaylistState,
+					cloudPlaylists,
+					playlistStore.syncBaseFor(user.uid),
 					(m, e) => logService.error("sync", m, e),
 				);
-				if (merged.updatedAt > (localPlaylists.updatedAt || 0)) {
-					playlistStore._internalSet(merged);
+				if (merged) {
+					// Спільне з хмарою — рівно те, що в ній лежить. Місцеві правки, яких
+					// там іще немає, лишаються різницею з базою і поїдуть наступною відправкою.
+					playlistStore._internalSet(merged, {
+						uid: user.uid,
+						state: cloudPlaylists,
+					});
 				}
 			}
 			friendsStore.checkFollowerNotifications();
@@ -860,40 +983,6 @@ class SyncServiceClass {
 			),
 		});
 		this.uploadAll();
-	}
-
-	private prepareProfileUpdate(progress: ProgressState) {
-		const user = currentUser();
-		const displayName =
-			user?.displayName || user?.email?.split("@")[0] || "User";
-		const update: Record<
-			string,
-			string | number | boolean | null | ReturnType<typeof serverTimestamp>
-		> = {
-			displayName,
-			displayNameLower: displayName.toLowerCase(),
-			photoURL: user?.photoURL || null,
-			isAnonymous: user?.isAnonymous || false,
-			totalCorrect: progress.totalCorrect,
-			totalAttempts: progress.totalAttempts,
-			bestStreak: progress.bestStreak,
-			bestCorrectStreak: progress.bestCorrectStreak,
-			accuracy: Math.round(
-				(progress.totalCorrect / (progress.totalAttempts || 1)) * 100,
-			),
-			updatedAt: serverTimestamp(),
-			activeDaysCount: progress.activeDaysCount || 0,
-		};
-		for (const [lvl, stats] of Object.entries(progress.levelStats)) {
-			update[`level_${lvl}_totalCorrect`] = stats.totalCorrect;
-			update[`level_${lvl}_bestCorrectStreak`] = stats.bestCorrectStreak;
-
-			update[`level_${lvl}_accuracy`] =
-				stats.totalAttempts > 0
-					? Math.round((stats.totalCorrect / stats.totalAttempts) * 100)
-					: 0;
-		}
-		return update;
 	}
 
 	private scheduleRetry() {

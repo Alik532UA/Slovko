@@ -1,15 +1,13 @@
 import {
 	AppSettingsSchema,
-	PlaylistStateSchema,
 	type AppSettings,
+	type DailyActivity,
 	type LevelStats,
-	type Playlist,
-	type PlaylistState,
 	type ProgressState,
 	type WordProgress,
 } from "../../data/schemas";
 
-type MergeErrorReporter = (message: string, error: unknown) => void;
+export type MergeErrorReporter = (message: string, error: unknown) => void;
 
 export function mergeArrays<T>(
 	local: T[],
@@ -84,6 +82,27 @@ function mergeLevelStats(
 	return merged;
 }
 
+/**
+ * Лічильник має сенс лише разом зі своєю датою, тому беремо пару цілком — з боку
+ * з новішою датою. Окремий максимум склеював учорашню серію 30 із сьогоднішнім
+ * днем, і перервана серія воскресала на всіх пристроях.
+ */
+function newerPair(
+	localDate: string | null,
+	localValue: number,
+	cloudDate: string | null | undefined,
+	cloudValue: number,
+): { date: string | null; value: number } {
+	const mine = localDate || "";
+	const theirs = cloudDate || "";
+	if (mine === theirs) {
+		return { date: localDate, value: Math.max(localValue, cloudValue) };
+	}
+	return mine > theirs
+		? { date: localDate, value: localValue }
+		: { date: cloudDate ?? null, value: cloudValue };
+}
+
 export function mergeProgress(
 	local: ProgressState,
 	cloud: ProgressState,
@@ -106,22 +125,29 @@ export function mergeProgress(
 		sumLevelCorrect + restored,
 	);
 
+	const daily = newerPair(
+		local.lastCorrectDate,
+		local.dailyCorrect || 0,
+		cloud.lastCorrectDate,
+		cloud.dailyCorrect || 0,
+	);
+	const streak = newerPair(
+		local.lastStreakUpdateDate,
+		local.streak || 0,
+		cloud.lastStreakUpdateDate,
+		cloud.streak || 0,
+	);
+
 	return {
 		...local,
 		...cloud,
 		totalCorrect: validatedTotalCorrect,
 		totalAttempts: Math.max(local.totalAttempts, cloud.totalAttempts || 0),
 		restoredPoints: restored,
-		streak: Math.max(local.streak || 0, cloud.streak || 0),
-		dailyCorrect: Math.max(local.dailyCorrect || 0, cloud.dailyCorrect || 0),
-		lastCorrectDate:
-			(local.lastCorrectDate || "") >= (cloud.lastCorrectDate || "")
-				? local.lastCorrectDate
-				: cloud.lastCorrectDate,
-		lastStreakUpdateDate:
-			(local.lastStreakUpdateDate || "") >= (cloud.lastStreakUpdateDate || "")
-				? local.lastStreakUpdateDate
-				: cloud.lastStreakUpdateDate,
+		streak: streak.value,
+		dailyCorrect: daily.value,
+		lastCorrectDate: daily.date,
+		lastStreakUpdateDate: streak.date,
 		restorationHistory: mergeArrays(
 			local.restorationHistory || [],
 			cloud.restorationHistory || [],
@@ -142,53 +168,14 @@ export function mergeProgress(
 	};
 }
 
-function mergePlaylistObjects(local: Playlist, cloud: Playlist): Playlist {
-	return {
-		...cloud,
-		...local,
-		words: mergeArrays(local.words || [], cloud.words || [], (w) =>
-			typeof w === "string" ? w : w.id,
-		),
-	};
-}
-
-export function mergePlaylists(
-	local: PlaylistState,
-	cloud: PlaylistState | null,
-	onParseError?: MergeErrorReporter,
-): PlaylistState {
-	if (!cloud) return local;
-	try {
-		const validCloud = PlaylistStateSchema.parse(cloud);
-		if ((validCloud.updatedAt || 0) > (local.updatedAt || 0)) return validCloud;
-		if ((local.updatedAt || 0) > (validCloud.updatedAt || 0)) return local;
-		return {
-			...local,
-			customPlaylists: mergeArrays(
-				local.customPlaylists,
-				validCloud.customPlaylists,
-			),
-			systemPlaylists: {
-				favorites: mergePlaylistObjects(
-					local.systemPlaylists.favorites,
-					validCloud.systemPlaylists.favorites,
-				),
-				extra: mergePlaylistObjects(
-					local.systemPlaylists.extra,
-					validCloud.systemPlaylists.extra,
-				),
-				mistakes: mergePlaylistObjects(
-					local.systemPlaylists.mistakes,
-					validCloud.systemPlaylists.mistakes,
-				),
-			},
-			mistakeMetadata: {
-				...validCloud.mistakeMetadata,
-				...local.mistakeMetadata,
-			},
-		};
-	} catch (e) {
-		onParseError?.("Failed to parse playlists", e);
-		return local;
-	}
+/**
+ * Активність за один день із двох пристроїв. Скласти їх не можна — відповіді
+ * могли бути ті самі, — тож береться повніша; обидві мусять бути за той самий день.
+ */
+export function mergeDailyActivity(
+	local: DailyActivity | null,
+	cloud: DailyActivity | null,
+): DailyActivity | null {
+	if (!local || !cloud) return local ?? cloud;
+	return (cloud.totalAttempts || 0) > local.totalAttempts ? cloud : local;
 }

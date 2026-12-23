@@ -10,6 +10,7 @@ import { localStorageProvider } from "../services/storage/storageProvider";
 import { STORAGE_PREFIX } from "../services/storagePrefix";
 import { localEventsStore } from "./LocalEventsStore.svelte";
 import { isMagicGap } from "../utils/gapSequence";
+import { localDayKey } from "../utils/dayKey";
 import { leaderboardSyncService } from "../services/leaderboardSyncService";
 import { authStore } from "./AuthStore.svelte";
 import {
@@ -331,7 +332,7 @@ class ProgressStoreClass {
 	}
 
 	private getTodayDate(): string {
-		return new Date().toLocaleDateString("en-CA");
+		return localDayKey();
 	}
 
 	private loadProgress(): ProgressState {
