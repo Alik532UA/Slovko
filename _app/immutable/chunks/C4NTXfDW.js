@@ -1,0 +1,1 @@
+import"./CP-mMNmr.js";import{i,r}from"./DZuzp58c.js";import{r as n}from"./BB54mNo9.js";var t={name:`info`,size:24,node:[[`circle`,{cx:`12`,cy:`12`,r:`10`}],[`path`,{d:`M12 16v-4`}],[`path`,{d:`M12 8h.01`}]]};t.node;var e=new Set([`$$slots`,`$$events`,`$$legacy`]);function a(a,o){let s=r(o,e);n(a,i(()=>s,{get icon(){return t}}))}export{a as t};
