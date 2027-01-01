@@ -96,6 +96,16 @@
 
 					var stored = localStorage.getItem(config.key);
 					var parsed = stored ? JSON.parse(stored) : null;
+					// Шрифт: той самий умовний вибір, що й у layoutSettings.ts.
+					if (
+						parsed &&
+						(parsed.font === "previous" ||
+							[parsed.sourceLanguage, parsed.targetLanguage].some(function (l) {
+								return l && config.zakonLangs.indexOf(l) === -1;
+							}))
+					) {
+						document.documentElement.setAttribute("data-font", "previous");
+					}
 					var theme = parsed && parsed.theme;
 					if (Object.prototype.hasOwnProperty.call(config.aliases, theme)) {
 						theme = config.aliases[theme];

@@ -1,0 +1,117 @@
+/*
+ * Шрифт Zakon, типовий. Український національний шрифт (текстова гарнітура):
+ * О. Чекаль, Г. Заречнюк, Д. Растворцев, А. Шевченко; Мінкульт за підтримки
+ * Work.ua. Джерело: https://mincult.gov.ua/zakon/. Умови там: «відкрита для
+ * вільного використання необмеженого кола осіб»; окремого файлу ліцензії немає
+ * (перевірено 2027-01-01). Файли .woff2 — лише перепаковані офіційні .ttf.
+ *
+ * Є лише два накреслення, тому діапазони: 1–500 звичайний, 501–900 жирний, і
+ * браузер нічого не домальовує. `Zakon Nd` — той самий шрифт без цифр 0–9: для
+ * таймерів, рахунків і таблиць, де цифри беруться зі старого шрифту (у Zakon
+ * вони різної ширини). Мови в селекторі — лише ті, для яких у шрифті є всі
+ * літери; решта лишається на старому. Вибір людини: data-font="previous".
+ */
+@font-face {
+	font-family: "Zakon";
+	src: url("../assets/fonts/zakon/Zakon-Regular.woff2") format("woff2");
+	font-weight: 1 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Zakon";
+	src: url("../assets/fonts/zakon/Zakon-Bold.woff2") format("woff2");
+	font-weight: 501 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Zakon";
+	src: url("../assets/fonts/zakon/Zakon-Italic.woff2") format("woff2");
+	font-weight: 1 500;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Zakon";
+	src: url("../assets/fonts/zakon/Zakon-BoldItalic.woff2") format("woff2");
+	font-weight: 501 900;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Zakon Nd";
+	src: url("../assets/fonts/zakon/Zakon-Regular.woff2") format("woff2");
+	font-weight: 1 500;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0000-002F, U+003A-10FFFF;
+}
+
+@font-face {
+	font-family: "Zakon Nd";
+	src: url("../assets/fonts/zakon/Zakon-Bold.woff2") format("woff2");
+	font-weight: 501 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0000-002F, U+003A-10FFFF;
+}
+
+@font-face {
+	font-family: "Zakon Nd";
+	src: url("../assets/fonts/zakon/Zakon-Italic.woff2") format("woff2");
+	font-weight: 1 500;
+	font-style: italic;
+	font-display: swap;
+	unicode-range: U+0000-002F, U+003A-10FFFF;
+}
+
+@font-face {
+	font-family: "Zakon Nd";
+	src: url("../assets/fonts/zakon/Zakon-BoldItalic.woff2") format("woff2");
+	font-weight: 501 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range: U+0000-002F, U+003A-10FFFF;
+}
+
+:root:not([data-font="previous"]):is(:lang(uk), :lang(en), :lang(pl)) {
+	--font-family:
+		"Zakon", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+		sans-serif;
+}
+
+/* Кнопки й поля не успадковують шрифт самі. Нульова специфічність: власне
+ * правило компонента (скажімо, monospace) завжди сильніше. */
+:where(:root:not([data-font="previous"]):is(:lang(uk), :lang(en), :lang(pl)))
+	:where(button, input, select, textarea) {
+	font-family: inherit;
+}
+
+/* Таймери, рахунки, таблиці: цифри зі старого шрифту, щоб не стрибали. */
+:root:not([data-font="previous"]):is(:lang(uk), :lang(en), :lang(pl))
+	:is(table, time, [class*="score"], [class*="timer"]) {
+	font-family:
+		"Zakon Nd",
+		"Inter",
+		-apple-system,
+		BlinkMacSystemFont,
+		"Segoe UI",
+		Roboto,
+		sans-serif;
+}
+
+/* Транскрипція — знаки IPA, яких у Zakon немає. */
+:root .transcription {
+	font-family:
+		"Inter",
+		-apple-system,
+		BlinkMacSystemFont,
+		"Segoe UI",
+		Roboto,
+		sans-serif;
+}

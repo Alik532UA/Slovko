@@ -1,3 +1,4 @@
+import { isZakonCovered } from "../config/font";
 import { themeColorScheme, themeForSystem } from "../config/themeFirstFrame";
 import type { AppSettings } from "../data/schemas";
 import type { AppTheme } from "../types";
@@ -20,6 +21,11 @@ export function applyLayoutSettings(settings: AppSettings): void {
 	root.setAttribute("data-bg-type", settings.bgType);
 	root.setAttribute("data-bg-blur", settings.bgBlur);
 	root.lang = settings.interfaceLanguage;
+	const zakon =
+		settings.font !== "previous" &&
+		isZakonCovered([settings.sourceLanguage, settings.targetLanguage]);
+	if (zakon) root.removeAttribute("data-font");
+	else root.setAttribute("data-font", "previous");
 
 	const meta = document.querySelector('meta[name="color-scheme"]');
 	if (meta) meta.setAttribute("content", themeColorScheme(settings.theme));

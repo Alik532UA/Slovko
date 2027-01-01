@@ -1,4 +1,5 @@
 ﻿<script lang="ts">
+	import { isZakonCovered } from "#lib/config/font.ts";
 	import { settingsStore } from "#lib/controllers/SettingsStore.svelte.ts";
 	import type { AppTheme } from "#lib/types/index.ts";
 	import { Check } from "@lucide/svelte";
@@ -6,6 +7,15 @@
 	import BaseModal from "../ui/BaseModal.svelte";
 
 	let { onclose }: { onclose: () => void } = $props();
+
+	/** Де хоч одній із мов бракує літер у Zakon, перемикати нічого. */
+	const canUseZakon = $derived(
+		isZakonCovered([
+			settingsStore.value.interfaceLanguage,
+			settingsStore.value.sourceLanguage,
+			settingsStore.value.targetLanguage,
+		]),
+	);
 
 	const themes: { id: AppTheme; color: string }[] = [
 		{ id: "dark-gray", color: "#1a1a2e" },
@@ -118,6 +128,30 @@
 						onclick={() => setBgBlur("sharp")}
 					>
 						{$_("settings.bg_sharp")}
+					</button>
+				</div>
+			</div>
+		{/if}
+
+		{#if canUseZakon}
+			<div class="settings-section">
+				<h3>{$_("settings.font")}</h3>
+				<div class="segmented-control horizontal">
+					<button
+						class={[settingsStore.value.font === "zakon" && "active"]}
+						aria-pressed={settingsStore.value.font === "zakon"}
+						onclick={() => settingsStore.update({ font: "zakon" })}
+						data-testid="font-zakon-btn"
+					>
+						Zakon
+					</button>
+					<button
+						class={[settingsStore.value.font === "previous" && "active"]}
+						aria-pressed={settingsStore.value.font === "previous"}
+						onclick={() => settingsStore.update({ font: "previous" })}
+						data-testid="font-previous-btn"
+					>
+						{$_("settings.fontPrevious")}
 					</button>
 				</div>
 			</div>

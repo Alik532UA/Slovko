@@ -205,6 +205,8 @@
 		"image_style": "Image Style",
 		"bg_blurred": "Blurred",
 		"bg_sharp": "Sharp",
+		"font": "Font",
+		"fontPrevious": "Previous",
 		"privacyTitle": "Privacy Settings",
 		"privacySubtitle": "Manage who can see you and interact with you",
 		"showInSearch": "Show me in search",

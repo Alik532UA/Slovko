@@ -1,4 +1,5 @@
 import type { AppTheme } from "../types";
+import { ZAKON_LANGUAGES } from "./font";
 
 export const THEME_SCHEME = {
 	"dark-gray": "dark",
@@ -31,5 +32,6 @@ export function themeFirstFrame(storagePrefix: string): string {
 		scheme: THEME_SCHEME,
 		system: SYSTEM_THEMES,
 		aliases: LEGACY_THEMES,
+		zakonLangs: ZAKON_LANGUAGES,
 	});
 }

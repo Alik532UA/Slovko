@@ -40,6 +40,7 @@
 	import SpeechErrorModal from "#lib/components/ui/SpeechErrorModal.svelte";
 
 	import "../app.css";
+	import "#lib/styles/zakon.css";
 
 	// Services Context Setup
 	import { gameController } from "#lib/services/gameController.ts";
