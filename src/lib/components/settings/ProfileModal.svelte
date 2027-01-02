@@ -3,7 +3,6 @@
 	import { LayoutGrid, Users, TriangleAlert } from "@lucide/svelte";
 	import { logService } from "../../services/logService.svelte";
 	import { authStore } from "../../controllers/AuthStore.svelte";
-	import { AuthService } from "../../services/firebase/AuthService";
 	import { page } from "$app/state";
 	import { navigationState } from "../../controllers/NavigationState.svelte";
 	import { notificationStore } from "../../controllers/NotificationStore.svelte";
@@ -76,12 +75,19 @@
 		{ id: "search", label: "friends.tabs.search", testId: "subtab-search" },
 	];
 
-	// Auth Handlers
+	/*
+	 * Auth Handlers — усі три через `authStore`, жоден повз нього.
+	 *
+	 * Форма не має права ходити в `AuthService` навпростець: на прив'язці
+	 * (анонім → пошта, пошта → Google) `onAuthStateChanged` не спрацьовує, і
+	 * підхопити новий стан може лише сам стор. Причина розписана над
+	 * `AuthStore.loginWithGoogle`.
+	 */
 	async function handleEmailAuth(email: string, pass: string) {
 		isLoading = true;
 		errorMessage = "";
 		try {
-			await AuthService.signInWithEmail(email, pass);
+			await authStore.signInWithEmail(email, pass);
 			loginMethod = null;
 		} catch (e: unknown) {
 			errorMessage = $_(errorToMessageKey(e));
@@ -94,12 +100,9 @@
 		isLoading = true;
 		errorMessage = "";
 		try {
-			/*
-			 * Ім'я, яке гість дав собі до реєстрації, переїжджає в новий акаунт —
-			 * але лише якщо в того імені немає (`claimGuestName` перевіряє це сам).
-			 */
-			const user = await AuthService.linkWithEmail(email, pass);
-			await authStore.claimGuestName(user);
+			// Ім'я, яке гість дав собі до реєстрації, переїжджає в новий акаунт
+			// усередині стора — тут про це знати нема потреби.
+			await authStore.registerWithEmail(email, pass);
 			loginMethod = null;
 		} catch (e: unknown) {
 			errorMessage = $_(errorToMessageKey(e));
@@ -112,8 +115,7 @@
 		isLoading = true;
 		errorMessage = "";
 		try {
-			const user = await AuthService.linkWithGoogle();
-			await authStore.claimGuestName(user);
+			await authStore.loginWithGoogle();
 			loginMethod = null;
 		} catch (e: unknown) {
 			errorMessage = $_(errorToMessageKey(e));

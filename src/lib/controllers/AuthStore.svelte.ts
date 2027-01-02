@@ -238,22 +238,59 @@ class AuthStore {
 		});
 	}
 
+	/**
+	 * ВХІД І РЕЄСТРАЦІЯ ЙДУТЬ ЛИШЕ ЧЕРЕЗ ЦІ ТРИ МЕТОДИ — і причина не в
+	 * охайності шарів, а в тому, що `onAuthStateChanged` МОВЧИТЬ НА ПРИВ'ЯЗЦІ.
+	 *
+	 * Слухач у Firebase будиться лише тоді, коли змінився `uid`
+	 * (`notifyAuthListeners`: `if (this.lastNotifiedUid !== currentUid)` —
+	 * `idTokenSubscription` смикається щоразу, `authStateSubscription` ні).
+	 * А прив'язка — це той самий акаунт із новим провайдером, тобто `uid` той
+	 * самий ЗА ВИЗНАЧЕННЯМ. Отже `linkWithCredential` і `linkWithPopup`
+	 * проходять повз слухача, і стан оновити нікому.
+	 *
+	 * Ціна була видима. Анонім — а він заводиться рівно в того, хто надіслав
+	 * відгук (`FeedbackService` єдиний кличе `signInAnonymously`) —
+	 * реєструвався поштою і ЛИШАВСЯ ДЛЯ ЗАСТОСУНКУ ГОСТЕМ: попередження гостя
+	 * на місці, вкладки замкнені, і так до перезавантаження сторінки.
+	 *
+	 * Через це `updateState` тут викликається БЕЗУМОВНО, а не «якщо слухач не
+	 * спрацював»: відрізнити ці два випадки по `uid` неможливо — на прив'язці
+	 * він не змінився саме тому, що вже дорівнює тому, який лежить у стані.
+	 * Повторний виклик на шляху, де слухач таки спрацював, безпечний:
+	 * `updateState` на тому самому `uid` лише оновлює знімок користувача й не
+	 * скидає дані та не переініціалізує сервіси.
+	 */
 	async loginWithGoogle() {
-		const result = await AuthService.linkWithGoogle();
-		if (result) this.updateState(result);
-		return result;
+		return await this.adoptNewAccount(await AuthService.linkWithGoogle());
 	}
 
 	async registerWithEmail(email: string, password: string) {
-		const result = await AuthService.linkWithEmail(email, password);
-		if (result) this.updateState(result);
-		return result;
+		return await this.adoptNewAccount(
+			await AuthService.linkWithEmail(email, password),
+		);
 	}
 
+	/**
+	 * Вхід у СВІЙ акаунт — і тому єдиний із трьох без `claimGuestName`.
+	 *
+	 * Гостьове ім'я віддається лише щойно створеному акаунту. Той, що існував
+	 * до цього входу, — сутність поза цим браузером: підставити йому ім'я,
+	 * набране тут гостем, означало б перейменувати чужий акаунт за спиною
+	 * власника.
+	 */
 	async signInWithEmail(email: string, password: string) {
-		const result = await AuthService.signInWithEmail(email, password);
-		if (result) this.updateState(result);
-		return result;
+		const user = await AuthService.signInWithEmail(email, password);
+		if (user) this.updateState(user);
+		return user;
+	}
+
+	/** Спільний хвіст реєстрації: підхопити стан і віддати гостьове ім'я. */
+	private async adoptNewAccount(user: User | null) {
+		if (!user) return user;
+		this.updateState(user);
+		await this.claimGuestName(user);
+		return user;
 	}
 
 	async changePassword(currentPassword: string, newPassword: string) {
@@ -314,13 +351,16 @@ class AuthStore {
 	 * локальний ключ прибирається — інакше те саме ім'я лежало б у двох місцях і
 	 * розійшлося б із першою ж правкою.
 	 *
-	 * Кличе це ФОРМА, одразу після успішної реєстрації, і `user` тут — той, що
-	 * вона отримала. Не `this.firebaseUser`: його ставить `onAuthStateChanged`,
-	 * тобто на цей момент він може бути ще не встановлений, і перевірка
-	 * всередині `updateProfile()` відкинула б передачу саме на реєстрації —
-	 * єдиному моменті, для якого вона й існує.
+	 * Кличе це `adoptNewAccount()` — і ніхто ззовні: з форми цей крок легко
+	 * забути в одному з двох шляхів реєстрації, а мовчазна втрата імені нічим
+	 * себе не виявляє.
+	 *
+	 * `user` приходить параметром, а не береться з `this.firebaseUser`, щоб не
+	 * залежати від порядку оновлення стану: на прив'язці `onAuthStateChanged`
+	 * не спрацьовує зовсім, і перевірка всередині `updateProfile()` відкинула б
+	 * передачу саме на реєстрації — єдиному моменті, для якого вона й існує.
 	 */
-	async claimGuestName(user: User | null) {
+	private async claimGuestName(user: User | null) {
 		if (!user || user.displayName || !this._guestName) return;
 		const claimed = this._guestName;
 		this._guestName = null;
