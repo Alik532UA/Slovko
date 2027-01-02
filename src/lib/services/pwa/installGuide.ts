@@ -1,5 +1,5 @@
 /**
- * ЯКУ ІНСТРУКЦІЮ ВСТАНОВЛЕННЯ ПОКАЗАТИ (канон FULLSCREEN-INSTALL § 5, product_criteria/v10).
+ * ЯКУ ІНСТРУКЦІЮ ВСТАНОВЛЕННЯ ПОКАЗАТИ (канон FULLSCREEN-INSTALL § 5, product_criteria/archive/v10).
  *
  * Чиста функція від рядка браузера й кількості точок дотику плюс ДАНІ кроків. Доти рішення
  * жило у двох місцях — `PwaStore` розрізняв «iOS / Android / решта», а `InstallGuide`

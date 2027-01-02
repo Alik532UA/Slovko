@@ -97,12 +97,19 @@ describe("безпека", () => {
 			for (const m of text.matchAll(/\{@html\s+([\s\S]*?)\}\s*(?:<|$)/g)) {
 				total += 1;
 				const expression = m[1];
-				// Ознака обробки: викликана функція із «sanit/escape/plain» в імені
-				// або серіалізація в JSON.
+				// Голий JSON.stringify у {@html} заборонено (SECURITY-v11 § 5.3):
+				// потрібна обгортка jsonLdScript(), що екранує <, >, &, U+2028, U+2029.
+				if (/JSON\.stringify\s*\(/.test(expression)) {
+					bad.push(
+						`${short(file)}: голий JSON.stringify у {@html} — використовуй jsonLdScript()`,
+					);
+					continue;
+				}
+				// Ознака обробки: викликана функція санітизації або jsonLdScript().
 				const processed =
-					/\b\w*(?:sanit\w*|escape\w*|asPlain\w*|Plain\w*)\s*\(/i.test(
+					/\b(?:jsonLdScript|\w*(?:sanit\w*|escape\w*|asPlain\w*|Plain\w*))\s*\(/i.test(
 						expression,
-					) || /JSON\.stringify\s*\(/.test(expression);
+					);
 				if (!processed) {
 					bad.push(
 						`${short(file)}: {@html ${expression.replace(/\s+/g, " ").slice(0, 80)}…}`,

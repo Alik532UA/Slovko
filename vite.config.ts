@@ -37,7 +37,7 @@ const usesEmulator = process.env.VITE_USE_FIREBASE_EMULATOR === "true";
  * тож він створював би оманливе відчуття запасного варіанта.
  */
 function inlineScriptHashes(): `sha256-${string}`[] {
-	const html = readFileSync("src/app.html", "utf8");
+	const html = readFileSync(new URL("./src/app.html", import.meta.url), "utf8");
 	const open = "<script>";
 	const close = "</" + "script>";
 
@@ -48,14 +48,9 @@ function inlineScriptHashes(): `sha256-${string}`[] {
 		if (start < 0) break;
 		const end = html.indexOf(close, start);
 		if (end < 0) break;
-		// CRLF → LF перед хешуванням: браузер хешує текстовий вузол ПІСЛЯ розбору
-		// HTML, а розбір нормалізує переноси («preprocessing the input stream»).
-		// Тут `app.html` наразі з LF, тож рядок нічого не змінює — але без нього
-		// правильність трималася б на випадковості: один свіжий клон на Windows, і
-		// в політику поїде хеш, якого браузер не приймає, а заблокований скрипт
-		// першого кадру нічого видимого не ламає. Заміряно 2026-08-23 у
-		// `teatralo4ka` (зникла заставка) і `DigitalWorkshop` (мигала тема).
-		const body = html.slice(start + open.length, end).replace(/\r\n/g, "\n");
+		// CRLF/CR → LF перед хешуванням: браузер хешує текстовий вузол ПІСЛЯ розбору
+		// HTML, а розбір нормалізує переноси («normalize newlines»).
+		const body = html.slice(start + open.length, end).replace(/\r\n?/g, "\n");
 		hashes.push(`sha256-${createHash("sha256").update(body).digest("base64")}`);
 		from = end + close.length;
 	}

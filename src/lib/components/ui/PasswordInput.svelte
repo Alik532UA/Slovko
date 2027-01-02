@@ -67,6 +67,9 @@
 			class="form-input"
 			placeholder=" "
 			{autocomplete}
+			spellcheck="false"
+			autocapitalize="none"
+			autocorrect="off"
 			{required}
 			{disabled}
 			data-testid="{testId}-input"
@@ -158,6 +161,12 @@
 	.form-input:focus {
 		outline: none;
 		border-color: var(--accent, #3b82f6);
+	}
+
+	/* Власна кнопка показу вже є: вбудовані кнопки Edge дали б дві. */
+	.form-input::-ms-reveal,
+	.form-input::-ms-clear {
+		display: none;
 	}
 
 	.floating-label {
