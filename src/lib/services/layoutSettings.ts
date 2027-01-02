@@ -22,10 +22,10 @@ export function applyLayoutSettings(settings: AppSettings): void {
 	root.setAttribute("data-bg-blur", settings.bgBlur);
 	root.lang = settings.interfaceLanguage;
 	const zakon =
-		settings.font !== "previous" &&
+		settings.zakonFont &&
 		isZakonCovered([settings.sourceLanguage, settings.targetLanguage]);
-	if (zakon) root.removeAttribute("data-font");
-	else root.setAttribute("data-font", "previous");
+	if (zakon) root.setAttribute("data-font", "zakon");
+	else root.removeAttribute("data-font");
 
 	const meta = document.querySelector('meta[name="color-scheme"]');
 	if (meta) meta.setAttribute("content", themeColorScheme(settings.theme));

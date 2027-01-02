@@ -99,12 +99,12 @@
 					// Шрифт: той самий умовний вибір, що й у layoutSettings.ts.
 					if (
 						parsed &&
-						(parsed.font === "previous" ||
-							[parsed.sourceLanguage, parsed.targetLanguage].some(function (l) {
-								return l && config.zakonLangs.indexOf(l) === -1;
-							}))
+						parsed.zakonFont === true &&
+						[parsed.sourceLanguage, parsed.targetLanguage].every(function (l) {
+							return !l || config.zakonLangs.indexOf(l) !== -1;
+						})
 					) {
-						document.documentElement.setAttribute("data-font", "previous");
+						document.documentElement.setAttribute("data-font", "zakon");
 					}
 					var theme = parsed && parsed.theme;
 					if (Object.prototype.hasOwnProperty.call(config.aliases, theme)) {

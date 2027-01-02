@@ -293,8 +293,8 @@ const AppSettingsCoreSchema = z.object({
 		.default("dark-gray"),
 	bgType: z.enum(["solid", "image"]).default("image"),
 	bgBlur: z.enum(["blurred", "sharp"]).default("blurred"),
-	/** `zakon` — типовий шрифт; `previous` — той, що був до нього. */
-	font: z.enum(["zakon", "previous"]).default("zakon"),
+	/** Шрифт Zakon замість типового Inter: вмикає людина. */
+	zakonFont: z.boolean().default(false),
 	lastSeenFollowerAt: z.number().default(0),
 	/**
 	 * Чи діють одиночні літерні скорочення (`T`, `L`).
