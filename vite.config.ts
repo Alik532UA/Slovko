@@ -16,7 +16,8 @@ const pkg = JSON.parse(readFileSync("./package.json", "utf-8")) as {
  * (`csp-hash.test.ts`), виявилося шість латентних невідповідностей — усі
  * саме такого роду.
  */
-const basePath = (process.env.BASE_PATH || "/Slovko") as `/${string}`;
+const basePath = (process.env.BASE_PATH ?? "/Slovko") as "" | `/${string}`;
+const usesEmulator = process.env.VITE_USE_FIREBASE_EMULATOR === "true";
 
 /**
  * Хеші інлайн-скриптів `app.html` обчислюються зі збірки, а не вписуються
@@ -84,6 +85,14 @@ export const kitCsp = {
 		],
 		"connect-src": [
 			"self",
+			...(usesEmulator
+				? ([
+						"http://localhost:*",
+						"ws://localhost:*",
+						"http://127.0.0.1:*",
+						"ws://127.0.0.1:*",
+					] as const)
+				: ([] as const)),
 			// Firestore і решта Google API.
 			"https://*.googleapis.com",
 			// Realtime Database — і https, і сокет: SDK тримає постійне

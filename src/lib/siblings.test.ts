@@ -65,7 +65,7 @@ describe("рядок цього сайту в таблиці сусідів", ()
 
 	it("несе базу, з якою збирається сайт", () => {
 		const config = readFileSync("vite.config.ts", "utf8");
-		const declared = /BASE_PATH \|\| "([^"]+)"/.exec(config)?.[1];
+		const declared = /BASE_PATH (?:\|\||\?\?) "([^"]+)"/.exec(config)?.[1];
 		expect(declared, "vite.config.ts більше не оголошує базу").toBeTruthy();
 		expect(ROW.base).toBe(declared);
 	});

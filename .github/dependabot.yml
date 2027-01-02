@@ -12,6 +12,8 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     # Патчі й мінори — одним PR: поодинці вони створюють шум, а ризик однаковий.
     # Мажори — окремими, бо кожен вимагає читання changelog
     # (DEPENDENCIES-v8 § 3.2: мажор не їде разом з іншими змінами).
@@ -24,4 +26,6 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: monthly
+      interval: weekly
+    cooldown:
+      default-days: 7

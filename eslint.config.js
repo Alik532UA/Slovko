@@ -67,7 +67,6 @@ export default [
 					caughtErrorsIgnorePattern: "^_",
 				},
 			],
-			"@typescript-eslint/ban-ts-comment": "off",
 		},
 	},
 	{
@@ -103,7 +102,6 @@ export default [
 					caughtErrorsIgnorePattern: "^_",
 				},
 			],
-			"svelte/no-at-html-tags": "warn",
 		},
 	},
 	{
@@ -142,6 +140,11 @@ export default [
 							name: "$app/stores",
 							message:
 								'Deprecated із SvelteKit 2.12: `import { page } from "$app/state"`. SVELTE-CORE-v8 § 1.8.',
+						},
+						{
+							name: "svelte",
+							importNames: ["createEventDispatcher"],
+							message: "Колбек-пропси замість подій компонента (SVELTE-UI).",
 						},
 					],
 				},
@@ -196,6 +199,9 @@ export default [
 
 			// SECURITY-v8 § 5. Єдиний {@html} винесено у файловий виняток нижче.
 			"svelte/no-at-html-tags": "error",
+
+			// Не залишаємо $inspect() у комітах (SVELTE-CORE).
+			"svelte/no-inspect": "error",
 
 			// --- Борг, що мігрується окремими комітами ---
 
@@ -333,6 +339,16 @@ export default [
 				},
 				{
 					object: "window",
+					property: "sessionStorage",
+					message: "STORAGE-NAMESPACE-v8: лише через фасад storage.",
+				},
+				{
+					object: "globalThis",
+					property: "localStorage",
+					message: "STORAGE-NAMESPACE-v8: лише через фасад storage.",
+				},
+				{
+					object: "globalThis",
 					property: "sessionStorage",
 					message: "STORAGE-NAMESPACE-v8: лише через фасад storage.",
 				},

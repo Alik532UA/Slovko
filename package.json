@@ -1,7 +1,7 @@
 {
 	"name": "slovko",
 	"private": true,
-	"version": "0.7.792",
+	"version": "0.7.793",
 	"type": "module",
 	"engines": {
 		"node": ">=24"
